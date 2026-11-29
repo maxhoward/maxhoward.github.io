@@ -1,7 +1,7 @@
 {
   "name": "boop.tool",
   "short_name": "boop.tool",
-  "description": "Unofficial fan-made tool for the board game boop.: rules, lessons, shapes, drills and an AI opponent.",
+  "description": "Unofficial fan-made tool for the board game boop.: rules, lessons, shapes, puzzles and an AI opponent.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="description" content="Unofficial fan-made tool for the board game boop.: rules, lessons, shapes, drills and an AI opponent.">
+<meta name="description" content="Unofficial fan-made tool for the board game boop.: rules, lessons, shapes, puzzles and an AI opponent.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -140,6 +140,10 @@ details.rules li{margin:4px 0}
 .seg{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:7px 14px;font:600 14px var(--display);cursor:pointer}
 .seg[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #drill-msg{color:var(--muted);margin:4px 0 14px;min-height:1.5em}
+.deck-empty{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:16px 18px;margin-bottom:16px}
+.deck-empty h3{margin:0 0 8px}
+.deck-empty p{margin:0 0 10px}
+.deck-empty-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
 .skillcard{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:12px 16px;margin-bottom:10px}
 .skill-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .skill-label{margin:0;color:var(--muted);font:600 14px var(--display)}
@@ -197,6 +201,8 @@ details.rules li{margin:4px 0}
 .lg.shp{background:linear-gradient(135deg,var(--me) 45%,var(--quilt) 46%)}
 .lg.gshp{background:linear-gradient(45deg,var(--them) 45%,var(--quilt) 46%)}
 @media (max-width:420px){[role=tab]{padding:8px 9px;font-size:14px}}
+@media (max-width:370px){[role=tab]{padding:7px 6px;font-size:13px}}
+@media (max-width:330px){[role=tab]{padding:7px 4px;font-size:12px}}
 .opp{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 .opp-label{font:600 13px var(--display)}
 .opp-item{display:inline-flex;align-items:center;gap:5px;color:var(--ink);font-weight:700}
@@ -278,6 +284,16 @@ ul.legend .lg{margin:0}
 .lr-tag{flex:none;font:600 12px var(--display);color:var(--muted)}
 #lesson-app.menu-open{display:none}
 .minis .more{align-self:center;font:600 12px var(--display);color:var(--muted)}
+.rv-sum{margin:2px 0 8px}.rv-line{margin:2px 0;font-size:14.5px}
+.g-bl{color:var(--danger);font-weight:700}.g-mi{color:#C9671C;font-weight:700}.g-in{color:var(--muted);font-weight:700}
+.rv-gwrap{margin:6px 0 12px}.rv-glab{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}
+.rv-graph{display:block;width:100%;height:64px;border-radius:8px;cursor:pointer;overflow:hidden}
+.rv-graph .gbg{fill:var(--rule);opacity:.45}.rv-graph .gmid{stroke:var(--muted);stroke-dasharray:3 3;stroke-width:1;opacity:.6}
+.rv-graph .garea{fill:var(--me);opacity:.25}.rv-graph .gline{fill:none;stroke:var(--me);stroke-width:2;vector-effect:non-scaling-stroke}
+.rv-graph .gd{stroke:var(--panel);stroke-width:1.5;vector-effect:non-scaling-stroke}.rv-graph .gd.att{fill:var(--gold)}.rv-graph .gd.def{fill:var(--danger)}.rv-graph .gd.swg{fill:var(--ink)}
+.rv-graph .gcur{stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.an-acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.an-acts .btn{margin:0}
+ol.pv{margin:4px 0 8px;padding-left:22px}ol.pv li{margin:2px 0}
 .an-dock{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:6px 12px;margin-top:12px}
 .cmp{margin:6px 0 8px}
 .cmp-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted);margin-bottom:4px}
@@ -332,7 +348,7 @@ ul.legend .lg{margin:0}
       <button role="tab" data-tab="rules">Rules</button>
       <button role="tab" data-tab="patterns">Lessons</button>
       <button role="tab" data-tab="shapes">Shapes</button>
-      <button role="tab" data-tab="drills">Drills</button>
+      <button role="tab" data-tab="drills">Puzzles</button>
       <button role="tab" data-tab="play">Play</button>
     </div>
   </header>
@@ -362,12 +378,13 @@ ul.legend .lg{margin:0}
   </section>
 
   <section class="panel" id="drills" hidden>
-    <div class="lesson-head"><h2>Drills</h2></div>
+    <div class="lesson-head"><h2>Puzzles</h2></div>
     <label class="mode-pick">Puzzle type
       <select id="drill-kind">
         <optgroup label="Attack"><option value="shapes">Build a shape</option><option value="c0">Cats vs kittens</option><option value="c1">Gray holds a cat</option><option value="k">Kitten graduation</option></optgroup>
-        <optgroup label="Defence"><option value="defend">Stop Gray’s shape</option></optgroup>
-        <optgroup label="Review"><option value="deck">My mistakes</option></optgroup>
+        <optgroup label="Defense"><option value="defend">Stop Gray’s shape</option></optgroup>
+        <optgroup label="From real games"><option value="pz-win2">Win in 2</option><option value="pz-win3">Win in 3</option><option value="pz-save">Save the game</option></optgroup>
+        <optgroup label="My mistakes"><option value="deck">All my mistakes</option><option value="deck-att">Missed wins</option><option value="deck-def">Missed defenses</option></optgroup>
       </select></label>
     <p class="mode-desc" id="drill-desc"></p>
     <details id="shape-pick-wrap" class="settings-box" hidden><summary id="pick-summary">Shape settings</summary>
@@ -375,17 +392,23 @@ ul.legend .lg{margin:0}
         <span class="bar-label">Pieces</span><button class="seg" data-dph="cat">Cats</button><button class="seg" data-dph="kit">Kittens (early game)</button></div>
       <p class="grp-text" id="pick-note"></p><div id="shape-picks"></div></details>
     <p id="drill-msg" aria-live="polite"></p>
+    <div class="deck-empty" id="deck-empty" hidden>
+      <h3 id="deck-empty-title">No mistakes saved yet</h3>
+      <p>This deck is built from your own games. After each game in Play, missed wins and attacks you allowed are added here automatically, and each one clears once you solve it cleanly twice.</p>
+      <p>In the meantime, try the other puzzles and lessons, or play a few games against Gray and come back later.</p>
+      <div class="deck-empty-actions"><button class="btn" id="deck-to-drills">Other puzzles</button><button class="btn ghost" id="deck-to-play">Play Gray</button></div>
+    </div>
     <div class="app" id="drill-app"></div>
   </section>
 
   <section class="panel" id="play" hidden>
     <div class="app" id="play-app"></div>
   </section>
-  <p class="foot">You are orange, Gray is the AI. Coach marks and drills come from an exhaustive search of every reply, so “forces” here means guaranteed, not likely.</p>
+  <p class="foot">You are orange, Gray is the AI. Coach marks and puzzles come from an exhaustive search of every reply, so “forces” here means guaranteed, not likely.</p>
   <p class="foot meta">Version <span id="app-version"></span>.<span id="feedback-wrap"> Found a bug or have an idea? <a id="feedback-link" href="#" target="_blank" rel="noopener">Send feedback on GitHub</a>.</span></p>
   <p class="foot fan">Unofficial fan project. Not affiliated with or endorsed by Smirk &amp; Dagger Games; boop. is their trademark. Get the real game and support them!</p>
 </main>
-<script>
+<script id="engine-src">
 // ===== Engine =====
 const N=6;
 const DIRS=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
@@ -554,7 +577,7 @@ function chooseCfg(s,cfg){
   if(cfg.blunder&&Math.random()<cfg.blunder){const ok=ms.slice(0,cfg.topK).filter(m=>cfg.unsafe||m.raw===undefined||m.raw>-WIN/2);if(ok.length)return ok[Math.floor(Math.random()*ok.length)];}
   return ms[0];
 }
-// continuous strength x in [0, LADDER.length-1]: mix neighbouring levels per move
+// continuous strength x in [0, LADDER.length-1]: mix neighboring levels per move
 function quickValue(s){ // side to move's value, searched 2 moves ahead (capped at 250 ms)
   const ms=genMoves(s);if(ms.some(m=>m.win))return WIN;
   DEADLINE=Date.now()+250;NODE_CAP=Infinity;let best=-Infinity;
@@ -582,6 +605,62 @@ function chooseAIMove(s,level){
   const i=level&&level[0]==='L'?+level.slice(1):level==='easy'?3:level==='medium'?5:9;
   return chooseCfg(s,Object.assign({},LADDER[Math.max(0,Math.min(LADDER.length-1,i))],{time:4000}));
 }
+</script>
+<script>
+const MAIN_SRC=document.currentScript.textContent;
+// ===== Background thinking: Gray searches in a Web Worker so the page stays responsive =====
+// Falls back to thinking on the page if workers aren't available (some sandboxed hosts block them).
+const Think=(()=>{let w=null,ok=true,seq=0;const pending=new Map();
+  function make(){try{const src=document.getElementById('engine-src').textContent+`
+      onmessage=e=>{const {id,s,cfg,level}=e.data;s.b=Int8Array.from(s.b);
+        const m=cfg?chooseCfg(s,cfg):chooseAIMove(s,level);postMessage({id,m:{cell:m.cell,cat:m.cat,opt:m.opt||null}});};`;
+      w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+      w.onmessage=e=>{const p=pending.get(e.data.id);if(p){pending.delete(e.data.id);p.res(e.data.m);}setTimeout(()=>typeof Analyst!=='undefined'&&Analyst.pump(),0);};
+      w.onerror=e=>{e.preventDefault&&e.preventDefault();ok=false;w=null;for(const [id,p] of pending){pending.delete(id);p.res(p.local());}};
+    }catch(e){ok=false;w=null;}}
+  const plain=s=>({b:Array.from(s.b),pool:s.pool.map(x=>x.slice()),turn:s.turn,winner:s.winner});
+  return {
+    // resolves to {cell,cat,opt}; spec is {cfg} or {level}
+    move(s,spec){const local=()=>{const m=spec.cfg?chooseCfg(clone(s),spec.cfg):chooseAIMove(clone(s),spec.level);return {cell:m.cell,cat:m.cat,opt:m.opt||null};};
+      if(ok&&!w)make();
+      if(!ok||!w)return new Promise(res=>setTimeout(()=>res(local()),0));
+      const id=++seq;return new Promise(res=>{pending.set(id,{res,local});w.postMessage({id,s:plain(s),cfg:spec.cfg||null,level:spec.level||null});});},
+    // abandon any search in progress (new game, undo): restart the worker so the next search starts at once
+    cancel(){if(w&&pending.size){w.terminate();w=null;pending.clear();}},
+    busy:()=>pending.size>0
+  };})();
+
+// ===== Background analysis: each move is analyzed in a second worker while you think, so reviews are instant =====
+// It pauses while Gray is thinking, and falls back to analyzing at review time if workers aren't available.
+const Analyst=(()=>{let w=null,ok=true,running=null,seq=0;const queue=[];let onIdle=[];
+  // sections are found by their headings at the start of a line (so this code's own mentions don't match)
+  const sec=(a,b)=>{const t=MAIN_SRC;const i=t.indexOf('\n'+a),j=t.indexOf(b,i+1+a.length);return i>=0&&j>i?t.slice(i+1,j):'';};
+  function make(){try{const src=document.getElementById('engine-src').textContent+'\n'+sec('const FILES=','const sqi=')+'\n'+sec('const mkey=','\n')+'\n'+
+        sec('// ===== Shape library =====','// ===== Shapes tab =====')+'\n'+sec('// ===== Game analysis =====','// ===== Puzzles from engine games =====')+
+        `\nonmessage=e=>{const {id,p}=e.data;const fix=x=>{x.b=Int8Array.from(x.b);return x;};fix(p.s);if(p.m&&p.m.s)fix(p.m.s);
+          let r=null;try{r=analyzeStep(p);}catch(err){r={ev:null,mo:null,sw:null,err:String(err)};}postMessage({id,r});};`;
+      w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+      w.onmessage=e=>{const job=running;running=null;if(job&&job.id===e.data.id)job.done(e.data.r);pump();};
+      w.onerror=e=>{e.preventDefault&&e.preventDefault();ok=false;w=null;running=null;queue.length=0;flush();};
+    }catch(e){ok=false;w=null;}}
+  const plainState=x=>({b:Array.from(x.b),pool:x.pool.map(y=>y.slice()),turn:x.turn,winner:x.winner});
+  const plain=p=>({who:p.who,s:plainState(p.s),m:{cell:p.m.cell,cat:p.m.cat,opt:p.m.opt||null,win:!!p.m.win,s:p.m.s?plainState(p.m.s):null}});
+  function flush(){const f=onIdle;onIdle=[];f.forEach(x=>x());}
+  function pump(){if(!ok||running)return;if(typeof Think!=='undefined'&&Think.busy())return;
+    while(queue.length){const j=queue.shift();if(!j.valid())continue;
+      if(!w)make();if(!ok||!w){queue.length=0;break;}
+      running=j;j.id=++seq;w.postMessage({id:j.id,p:plain(j.p)});return;}
+    if(!running&&!queue.length)flush();}
+  return {
+    available:()=>ok&&typeof Worker!=='undefined',
+    // analyze one move; done(result) is called later, valid() is checked before starting
+    add(p,valid,done){if(!ok)return;queue.push({p,valid,done});pump();},
+    pump,
+    // run cb once the queue is empty (immediately if nothing is pending)
+    whenIdle(cb){if(!running&&!queue.length)cb();else onIdle.push(cb);},
+    clear(){queue.length=0;}
+  };})();
+
 // ===== Board view =====
 const FILES='abcdef';
 const nm=i=>FILES[i%6]+(6-((i/6)|0));
@@ -612,7 +691,8 @@ class BoardView{
     if(!el){el=this.root.querySelector('.toast');const wrap=this.root.closest('.board-wrap');const tray=wrap&&wrap.querySelector('.tray');
       const slot=document.createElement('div');slot.className='toast-slot';(tray||this.root).after(slot);slot.appendChild(el);this.toastEl=el;}
     el.textContent=t;el.classList.add('show');clearTimeout(this.tt);this.tt=setTimeout(()=>el.classList.remove('show'),1800);}
-  setState(s){if(this.cancelChoose){const c=this.cancelChoose;this.cancelChoose=null;c();}this.s=clone(s);this.ids=this.ids.map((_,i)=>s.b[i]?PID++:0);
+  setState(s){this.epoch=(this.epoch||0)+1; // anything still animating on the old position sees this and stops
+    if(this.cancelChoose){const c=this.cancelChoose;this.cancelChoose=null;c();}this.s=clone(s);this.ids=this.ids.map((_,i)=>s.b[i]?PID++:0);
     this.piecesEl.innerHTML='';this.els.clear();this.render(true);this.clearMarks();}
   pos(el,i,dr=0,dc=0){const r=((i/6)|0)+dr,c=i%6+dc;el.style.left=(c*100/6)+'%';el.style.top=(r*100/6)+'%';}
   render(instant){
@@ -643,7 +723,7 @@ class BoardView{
   async animResolve(R,o){
     const cells=R.win?(R.winLine||[]):o?o.cells:[];
     for(const c of cells){const el=this.els.get(this.ids[c]);if(el)el.classList.add('glow');}
-    if(cells.length)await sleep(520*T);
+    const ep=this.epoch;if(cells.length)await sleep(520*T);if(ep!==this.epoch)return null;
     if(R.win){const u=finish(this.s,R,null);this.s=u;return u;}
     for(const c of cells){const el=this.els.get(this.ids[c]);if(el){el.classList.add('grad');this.els.delete(this.ids[c]);setTimeout(()=>el.remove(),420*T+20);}this.ids[c]=0;}
     const u=finish(this.s,R,o);this.s=u;if(cells.length)await sleep(300*T);return u;
@@ -666,7 +746,7 @@ function chooseOption(view,R,ui){
         return `<line x1="${a%6+.5}" y1="${((a/6)|0)+.5}" x2="${c%6+.5}" y2="${((c/6)|0)+.5}" stroke="${LINE_COLORS[k%LINE_COLORS.length]}" stroke-width="${on?.84:.66}" stroke-linecap="round" opacity="${on?.9:dim?.22:.6}"/>`;}).join('');
       view.clearMarks();ones.forEach(o=>view.mark(o.cells[0],sel===o?'pick':'pickable'));glow(sel);
       const shared=lines.some(a=>lines.some(b=>a!==b&&a.cells.some(x=>b.cells.includes(x))));
-      if(!sel){msg.textContent=ones.length?(lines.length?'All 8 of your pieces are on the bed. Tap a coloured line to graduate it, or tap one of your pieces to take it back.':'All 8 of your pieces are on the bed. Tap one to take it back (a kitten comes back as a cat).')
+      if(!sel){msg.textContent=ones.length?(lines.length?'All 8 of your pieces are on the bed. Tap a colored line to graduate it, or tap one of your pieces to take it back.':'All 8 of your pieces are on the bed. Tap one to take it back (a kitten comes back as a cat).')
         :`You made ${lines.length} lines. Tap the one you want to graduate${shared?' (tap a shared piece again to switch lines)':''}.`;
         go.disabled=true;go.textContent=ones.length&&!lines.length?'Take this piece back':'Graduate this line';pill.hidden=true;}
       else{const line=sel.kind==='line';const kit=view.s.b[sel.cells[0]]===1;
@@ -677,7 +757,7 @@ function chooseOption(view,R,ui){
     view.cancelChoose=()=>finish(null); // Reset, Next puzzle, a new game etc. abandon the choice
     go.onclick=pill.onclick=()=>{if(sel)finish(sel);};
     view.onCell=i=>{const cands=[...lines.filter(o=>o.cells.includes(i)),...ones.filter(o=>o.cells[0]===i)];
-      if(!cands.length){view.toast(lines.length?'Tap a coloured line':'Tap one of your pieces');return;}
+      if(!cands.length){view.toast(lines.length?'Tap a colored line':'Tap one of your pieces');return;}
       multi=cands.length>1;
       if(sel&&cands.includes(sel)){if(cands.length===1){finish(sel);return;}sel=cands[(cands.indexOf(sel)+1)%cands.length];}
       else sel=cands[0];draw();};
@@ -687,14 +767,15 @@ function chooseOption(view,R,ui){
 // Play one move with animation. opt: option object, or 'ask' for human.
 async function playMove(view,cell,cat,opt,chooserUI){
   if(view.s.turn===1)view.toast(`Gray: ${cat?'cat':'kitten'} on ${nm(cell)}`);
-  const {t}=await view.animPlace(cell,cat);
+  const ep=view.epoch;
+  const {t}=await view.animPlace(cell,cat);if(ep!==view.epoch)return {aborted:true};
   const R=resolutions(t);
   let o=null;
   if(!R.win&&R.opts.length){
     if(opt==='ask'){o=R.opts.length===1?R.opts[0]:await chooseOption(view,R,chooserUI);if(o===null)return {aborted:true};}
     else o=R.opts.find(x=>opt&&x.cells.join()===opt.cells.join())||R.opts[0];
   }
-  const u=await view.animResolve(R,o);
+  const u=await view.animResolve(R,o);if(u===null||ep!==view.epoch)return {aborted:true};
   return {cell,cat,opt:o,s:u,win:R.win};
 }
 const mkey=m=>m.cell+'|'+(m.cat?1:0)+'|'+(m.opt?m.opt.cells.join('-'):'');
@@ -716,7 +797,7 @@ function explainFinish(before,m){
   const pushedIn=moves.filter(([f,to])=>to>=0&&line.includes(to)&&before.b[f]>0);
   if(pushedIn.length)return `Push-in: ${nm(m.cell)} booped your piece from ${nm(pushedIn[0][0])} into ${nm(pushedIn[0][1])} to complete ${line.map(nm).join('–')}.`;
   const idx=line.indexOf(m.cell);
-  if(idx===1)return `Backed gap: ${nm(m.cell)} filled the middle and both neighbours were blocked from sliding away.`;
+  if(idx===1)return `Backed gap: ${nm(m.cell)} filled the middle and both neighbors were blocked from sliding away.`;
   return `End extension: ${nm(m.cell)} pushed the pair into itself, so it held and made ${line.map(nm).join('–')}.`;
 }
 function threatSquares(s,goal){ // squares where side to move succeeds immediately
@@ -744,6 +825,9 @@ function oppHTML(s,who){who=who==null?1:who;const p=s.pool[who];return `<span cl
 function oppText(s){const p=s.pool[1];return `Gray’s hand: ${p[0]} kitten${p[0]===1?'':'s'}, ${p[1]} cat${p[1]===1?'':'s'}`;}
 
 // ===== Puzzle controller (lessons + drills) =====
+const PLACE_GAMES=5; // rated games that use the analysis to find your level faster
+const STALE={stale:true}; // thrown to end an async puzzle flow after a reset
+addEventListener('unhandledrejection',e=>{if(e.reason===STALE)e.preventDefault();});
 class Puzzle{
   constructor(root){
     this.root=root;
@@ -794,44 +878,44 @@ class Puzzle{
   maybeAuto(){if(!this.onAuto||this.usedSolve||!autoNext())return;clearTimeout(this.autoT);
     this.autoT=setTimeout(()=>{this.autoT=null;this.onAuto();},1800);setTimeout(()=>this.view.toast('Next one coming up…'),900);}
   resetHint(){this.hintLevel=0;const hb=this.root.querySelector('[data-a=hint]');if(hb)hb.textContent='Hint';}
-  reset(){clearTimeout(this.autoT);this.resetHint();this.busy=false;this.stage=1;this.done=false;this.view.setState(this.start);this.chooser.innerHTML='';
+  reset(){this.gen=(this.gen||0)+1;clearTimeout(this.autoT);this.resetHint();this.busy=false;this.stage=1;this.done=false;this.view.setState(this.start);this.chooser.innerHTML='';
     this.explainEl.hidden=true;this.sync();this.tray.reset();this.applyMarks();
     const g=this.def.goal==='line'?'graduate three kittens':'make three cats in a row';
     if(this.def.mode==='defend'){this.say(`Gray has a move that forces ${this.def.goal==='line'?'a graduation':'a win'}. Find a move that stops it.`);return;}
     this.say(this.def.n===1?`Your move: ${g} right now.`:this.def.n===2?`Your move: find the move that guarantees you ${g} next turn, whatever Gray does.`:`Your move: force it in ${this.def.n} moves, whatever Gray does.`);}
-  async click(i){
+  async click(i){const _g=this.gen;
     if(this.def&&this.def.mode==='defend')return this.clickDefend(i);
     if(this.busy||this.done||this.view.s.b[i])return;
     const cat=this.tray.sel==='cat';const s=this.view.s;
     if(this.tray.blocked()){const w=this.tray.sel==='cat'?'cats':'kittens',o=this.tray.sel==='cat'?'Kitten':'Cat';this.say(`You’re out of ${w}. Tap ${o} to switch.`);this.view.toast(`Out of ${w}`);return;}
     this.busy=true;const before=clone(s);
-    const m=await playMove(this.view,i,cat,'ask',this.chooser);if(m.aborted)return;this.sync();
+    const m=await playMove(this.view,i,cat,'ask',this.chooser).then(x=>{if(_g!==this.gen)throw STALE;return x;});if(m.aborted)return;this.sync();
     if(succ(m,this.def.goal)){this.solved(before,m);this.busy=false;return;}
     const left=this.def.n-(this.stage-1),goal=this.def.goal;
     if(left<=1){
       this.wrong=true;this.view.toast('Not quite');
       this.say(`No line from ${nm(i)}. ${this.stage>1?'One of your squares still wins here — look for an end, a backed gap or a push-in.':'Watch where the boop sent your pieces, then try again.'}`);
-      await sleep(900*T);this.view.setState(this.stage>1?this.stage2:this.start);this.sync();if(this.stage===1)this.applyMarks();this.busy=false;return;
+      await sleep(900*T).then(x=>{if(_g!==this.gen)throw STALE;return x;});this.view.setState(this.stage>1?this.stage2:this.start);this.sync();if(this.stage===1)this.applyMarks();this.busy=false;return;
     }
     let forcing=null,ref=null;
     if(this.stage===1&&this.def.firstKeys)forcing=this.def.firstKeys.includes(mkey(m))||null;
     else if(this.stage===1&&left===2)forcing=new Set(this.ensureWins().map(mkey)).has(mkey(m))||null;
-    if(forcing!==true){if(left>2)this.say('Checking every reply…');await sleep(20);
+    if(forcing!==true){if(left>2)this.say('Checking every reply…');await sleep(20).then(x=>{if(_g!==this.gen)throw STALE;return x;});
       for(const r of genMoves(m.s)){if(r.win||!forcedG(r.s,left-1,goal)){ref=r;if(r.win)break;}}forcing=!ref;}
     if(forcing){
       const rs=genMoves(m.s);let best=null,bc=1e9;
       for(const r of rs){const c=genMoves(r.s).filter(x=>succ(x,goal)).length+(r.cat?0:0.6)+Math.random()*.5;if(c<bc){bc=c;best=r;}}
       const sc=this.stage===1&&this.def.script&&this.def.script[mkey(m)];
       if(sc)best=rs.find(r=>r.cell===sqi(sc.cell)&&r.cat===sc.cat)||best;
-      this.say('That forces it. Gray’s best try is coming…');await sleep(500*T);
-      const r=await playMove(this.view,best.cell,best.cat,best.opt);this.sync();
+      this.say('That forces it. Gray’s best try is coming…');await sleep(500*T).then(x=>{if(_g!==this.gen)throw STALE;return x;});
+      const r=await playMove(this.view,best.cell,best.cat,best.opt).then(x=>{if(_g!==this.gen)throw STALE;return x;});this.sync();
       if(this.stage===1){this.firstMove=m;this.firstBefore=before;}
       this.stage++;this.stage2=clone(this.view.s);this.resetHint();
       if(left-1===1){const busy=this.busy;this.busy=false;this.autoPiece(genMoves(this.view.s).filter(x=>succ(x,goal)));this.busy=busy;}
       this.say(sc&&sc.say?sc.say:`Gray placed a ${pieceWord(r.cat)} on ${nm(r.cell)}. ${left-1>1?'Keep going.':'Finish it.'}`);
     }else{
-      this.wrong=true;await sleep(400*T);
-      if(ref){await playMove(this.view,ref.cell,ref.cat,ref.opt);this.sync();
+      this.wrong=true;await sleep(400*T).then(x=>{if(_g!==this.gen)throw STALE;return x;});
+      if(ref){await playMove(this.view,ref.cell,ref.cat,ref.opt).then(x=>{if(_g!==this.gen)throw STALE;return x;});this.sync();
         this.say(ref.win?`Gray wins with a ${pieceWord(ref.cat)} on ${nm(ref.cell)}. Reset and look for a forcing move.`:`Gray answers with a ${pieceWord(ref.cat)} on ${nm(ref.cell)}, and your attack runs dry. That move wasn’t forcing — reset and try another.`);}
       else this.say('That move doesn’t force it. Reset and try another.');
     }
@@ -854,32 +938,32 @@ class Puzzle{
     this.explainEl.innerHTML=(shapeNote?`<p><b>${shapeNote}</b></p>`:'')+(this.def.after?`<p>${this.def.after}</p>`:'')+`<p class="how">${how}</p>`+(first?`<p class="how">${first}</p>`:'');
     this.report(!this.wrong&&!this.usedSolve&&!this.hinted);this.def.onSolved&&this.def.onSolved(!this.usedSolve);this.view.toast(this.def.goal==='line'?'Graduated!':'Three in a row!');this.maybeAuto();
   }
-  async clickDefend(i){
+  async clickDefend(i){const _g=this.gen;
     if(this.busy||this.done||this.view.s.b[i])return;
     const cat=this.tray.sel==='cat';const s=this.view.s;if(this.tray.blocked()){const w=this.tray.sel==='cat'?'cats':'kittens',o=this.tray.sel==='cat'?'Kitten':'Cat';this.say(`You’re out of ${w}. Tap ${o} to switch.`);this.view.toast(`Out of ${w}`);return;}
     this.busy=true;const goal=this.def.goal;
-    const m=await playMove(this.view,i,cat,'ask',this.chooser);if(m.aborted)return;this.sync();
+    const m=await playMove(this.view,i,cat,'ask',this.chooser).then(x=>{if(_g!==this.gen)throw STALE;return x;});if(m.aborted)return;this.sync();
     let safe=m.win;if(!safe){DEADLINE=Infinity;safe=!genMoves(m.s).some(x=>succ(x,goal))&&!sideForces(m.s,goal);}
-    if(safe){await this.defendSuccess(m);this.busy=false;return;}
-    this.wrong=true;await sleep(350*T);
+    if(safe){await this.defendSuccess(m).then(x=>{if(_g!==this.gen)throw STALE;return x;});this.busy=false;return;}
+    this.wrong=true;await sleep(350*T).then(x=>{if(_g!==this.gen)throw STALE;return x;});
     const f=forcingMove(m.s,goal);
-    if(f){const r1=await playMove(this.view,f.cell,f.cat,f.opt);this.sync();
-      if(!succ(r1,goal)){this.say(`Gray plays a ${pieceWord(f.cat)} on ${nm(f.cell)}${this.threatShapeNote(m.s,f)}. Every reply loses now…`);await sleep(900*T);
+    if(f){const r1=await playMove(this.view,f.cell,f.cat,f.opt).then(x=>{if(_g!==this.gen)throw STALE;return x;});this.sync();
+      if(!succ(r1,goal)){this.say(`Gray plays a ${pieceWord(f.cat)} on ${nm(f.cell)}${this.threatShapeNote(m.s,f)}. Every reply loses now…`);await sleep(900*T).then(x=>{if(_g!==this.gen)throw STALE;return x;});
         const {r}=stubbornReply(this.view.s,goal);
-        if(r){const y=await playMove(this.view,r.cell,r.cat,r.opt);this.sync();await sleep(350*T);
-          const fin=genMoves(this.view.s).find(x=>succ(x,goal));if(fin){await playMove(this.view,fin.cell,fin.cat,fin.opt);this.sync();}}}
+        if(r){const y=await playMove(this.view,r.cell,r.cat,r.opt).then(x=>{if(_g!==this.gen)throw STALE;return x;});this.sync();await sleep(350*T).then(x=>{if(_g!==this.gen)throw STALE;return x;});
+          const fin=genMoves(this.view.s).find(x=>succ(x,goal));if(fin){await playMove(this.view,fin.cell,fin.cat,fin.opt).then(x=>{if(_g!==this.gen)throw STALE;return x;});this.sync();}}}
       const eight=f.win&&f.s.b.filter(v=>v===-2).length===8;
       this.say(eight?'That didn’t stop it: Gray wins by getting all 8 cats onto the bed. Press Reset and look for a move that knocks some of its cats off.':`That didn’t stop it: Gray’s attack started with ${nm(f.cell)}. Press Reset and look for a move that breaks the shape or takes the key square.`);}
     else this.say('That move doesn’t stop Gray. Press Reset and try another.');
     this.busy=false;
   }
   threatShapeNote(before,f){const k=this.def.goal==='line';const sh=shapesFormed(mirror(before),mirror(f.s),k);return sh.length?` (building the ${sh[0].name})`:'';}
-  async defendSuccess(m){
+  async defendSuccess(m){const _g=this.gen;
     this.done=true;
     if(m.win){this.say('You won outright. That stops Gray too!');}
-    else{await sleep(400*T);const goal=this.def.goal;let best=null,bc=-1;
+    else{await sleep(400*T).then(x=>{if(_g!==this.gen)throw STALE;return x;});const goal=this.def.goal;let best=null,bc=-1;
       for(const r of genMoves(m.s)){if(r.win){best=r;break;}const t=clone(r.s);t.turn=1;const c=genMoves(t).filter(x=>succ(x,goal)).length+Math.random()*.5;if(c>bc){bc=c;best=r;}}
-      const r=await playMove(this.view,best.cell,best.cat,best.opt);this.sync();
+      const r=await playMove(this.view,best.cell,best.cat,best.opt).then(x=>{if(_g!==this.gen)throw STALE;return x;});this.sync();
       this.say(`Stopped. Gray tried a ${pieceWord(r.cat)} on ${nm(r.cell)}, but can’t force ${goal==='line'?'a graduation':'a win'} from here.`);}
     const t=this.def.threat&&this.def.threat.length?`Gray’s threat was ${this.def.shape?'the '+this.def.shape.name+', built ':''}with a ${this.def.goal==='line'?'kitten':'cat'} on ${this.def.threat.map(nm).join(' or ')}.`:'';
     const g=this.def.good?`Moves that worked: ${[...new Set(this.def.good.map(x=>x.cell))].map(nm).join(', ')}.`:'';
@@ -887,18 +971,18 @@ class Puzzle{
     this.report(!this.wrong&&!this.usedSolve&&!this.hinted);this.def.onSolved&&this.def.onSolved(!this.usedSolve);this.view.toast('Stopped!');this.maybeAuto();
   }
   async solveDefend(){
-    if(this.busy&&!this.view.cancelChoose)return;this.reset();this.busy=true;this.usedSolve=true;this.say('Working out a defence…');await sleep(30);
+    if(this.busy&&!this.view.cancelChoose)return;this.reset();const _g=this.gen;this.busy=true;this.usedSolve=true;this.say('Working out a defense…');await sleep(30).then(x=>{if(_g!==this.gen)throw STALE;return x;});
     let good=this.def.good;
     if(!good){const goal=this.def.goal;good=genMoves(this.start).filter(m=>m.win||(!genMoves(m.s).some(x=>succ(x,goal))&&!sideForces(m.s,goal)));this.def.good=good;}
-    if(!good.length){this.say('No defence exists here: Gray’s attack can’t be stopped.');this.busy=false;return;}
+    if(!good.length){this.say('No defense exists here: Gray’s attack can’t be stopped.');this.busy=false;return;}
     const g0=good[0];this.say(`A ${pieceWord(g0.cat)} on ${nm(g0.cell)} stops it.`);
-    const m=await playMove(this.view,g0.cell,g0.cat,g0.opt);this.sync();await this.defendSuccess(m);this.busy=false;
+    const m=await playMove(this.view,g0.cell,g0.cat,g0.opt).then(x=>{if(_g!==this.gen)throw STALE;return x;});this.sync();await this.defendSuccess(m).then(x=>{if(_g!==this.gen)throw STALE;return x;});this.busy=false;
   }
   async solve(){
     if(this.def&&this.def.mode==='defend')return this.solveDefend();
     // a pending line choice is abandoned by the reset below
     if(this.busy&&!this.view.cancelChoose)return;this.busy=true;this.reset();this.busy=true;
-    this.say('Working out the line…');await sleep(30);
+    const _g=this.gen;this.say('Working out the line…');await sleep(30).then(x=>{if(_g!==this.gen)throw STALE;return x;});
     this.usedSolve=true;const goal=this.def.goal;
     for(let left=this.def.n;left>=1;left--){
       let c;
@@ -910,14 +994,14 @@ class Puzzle{
       const m0=(this.def.shape&&c.find(w=>shapeIn(w.s.b,this.def.shape,goal==='line')))||c.find(w=>!w.opt)||c[0];
       const before=clone(this.view.s);if(left===this.def.n)this.firstBefore=before;
       this.say(`${left===this.def.n?'Solution: a':'Then a'} ${pieceWord(m0.cat)} on ${nm(m0.cell)}${m0.opt&&m0.opt.kind==='one'?`, taking back ${nm(m0.opt.cells[0])}`:''}.`);
-      const m=await playMove(this.view,m0.cell,m0.cat,m0.opt);this.sync();
+      const m=await playMove(this.view,m0.cell,m0.cat,m0.opt).then(x=>{if(_g!==this.gen)throw STALE;return x;});this.sync();
       if(left===this.def.n)this.firstMove=m;
       if(succ(m,goal)){this.solved(before,m);this.busy=false;return;}
-      await sleep(500*T);
+      await sleep(500*T).then(x=>{if(_g!==this.gen)throw STALE;return x;});
       let best=null,bc=1e9;for(const r of genMoves(m.s)){const k=genMoves(r.s).filter(x=>succ(x,goal)).length+(r.cat?0:0.6);if(k<bc){bc=k;best=r;}}
       const sc=left===this.def.n&&this.def.script&&this.def.script[mkey(m)];if(sc)best=genMoves(m.s).find(r=>r.cell===sqi(sc.cell)&&r.cat===sc.cat)||best;
-      const r=await playMove(this.view,best.cell,best.cat,best.opt);this.sync();this.stage++;
-      this.say(`Gray tries a ${pieceWord(r.cat)} on ${nm(r.cell)}…`);await sleep(700*T);
+      const r=await playMove(this.view,best.cell,best.cat,best.opt).then(x=>{if(_g!==this.gen)throw STALE;return x;});this.sync();this.stage++;
+      this.say(`Gray tries a ${pieceWord(r.cat)} on ${nm(r.cell)}…`);await sleep(700*T).then(x=>{if(_g!==this.gen)throw STALE;return x;});
     }
     this.busy=false;
   }
@@ -926,13 +1010,13 @@ class Puzzle{
 // ===== Lessons =====
 const LESSONS=[
  {ch:'Boop basics',mode:'intro',title:'How boops win games',rulesLink:true,
-  intro:'Every piece you place pushes its neighbours one square away. Lines form, break and slide around because of it. This chapter covers the three ways a line actually lands: extending a pair, filling a gap that can’t slide, and booping a piece into place. If you don’t know the rules yet, start with How to play: it takes a couple of minutes.'},
+  intro:'Every piece you place pushes its neighbors one square away. Lines form, break and slide around because of it. This chapter covers the three ways a line actually lands: extending a pair, filling a gap that can’t slide, and booping a piece into place. If you don’t know the rules yet, start with How to play: it takes a couple of minutes.'},
  {ch:'Boop basics',title:'Ends hold, gaps split',n:1,goal:'win',you:['B2','D2','E5','E4'],them:['a6','c5','f1'],pool:[[3,1],[5,0]],
   intro:'Dropping a cat on c2 would push b2 and d2 apart. Make three cats in a row right now.',
   after:'Add to the end of a pair and the near cat gets pushed into the far one. It’s blocked, so the line holds: e6 or e3. Sneaky bonus: c1 boops d2 up into e3.'},
  {ch:'Boop basics',title:'Backed gaps work',n:1,goal:'win',you:['B3','D3','a3'],them:['e3','c5','f1'],pool:[[3,2],[5,0]],
-  intro:'Same gap, different neighbours. Check what’s behind each cat before you fill the middle.',
-  after:'On c3, b3 can’t slide into your kitten and d3 can’t slide into Gray’s. Anything behind a cat pins it, either colour. The edge pins nothing: a boop off the bed just sends the piece home.'},
+  intro:'Same gap, different neighbors. Check what’s behind each cat before you fill the middle.',
+  after:'On c3, b3 can’t slide into your kitten and d3 can’t slide into Gray’s. Anything behind a cat pins it, either color. The edge pins nothing: a boop off the bed just sends the piece home.'},
  {ch:'Boop basics',title:'Slide into an open pair',n:2,goal:'win',you:['C3','E3'],them:['a6','f6','b1','e1'],pool:[[4,2],[4,0]],shape:'pair',
   intro:'Gray has no cats, and kittens can’t boop cats. So two cats side by side with both ends open can’t be stopped. Make one.',
   after:'Placing next to your own cat pushes it. b3 slides c3 over to d3, and d3–e3 threatens both ends; Gray can only block one. b2, b4, f2 and f3 work too.'},
@@ -1000,11 +1084,11 @@ const LESSONS=[
  {ch:'Strategy',mode:'intro',title:'Beyond the next move',
   intro:'Tactics win positions; strategy decides who gets the tactics. These notes come from the engine’s tuned scoring, 644 engine-vs-engine games at about Medium strength and 20,000 games with the engine looking three moves ahead, so treat them as strong tendencies, not laws.'},
  {ch:'Strategy',mode:'intro',title:'The opening is flexible',
-  intro:'Your very first kitten barely matters: whoever moved first won 48% of games whether it went in the centre, the next ring or on the edge, and moving first was no advantage overall. Spend early moves putting pieces in contact rather than racing for one perfect square. As the bed fills, though, the centre is worth more: the engine values a kitten in the centre about twice as much as one on the edge, because edge pieces get booped off.'},
+  intro:'Your very first kitten barely matters: whoever moved first won 48% of games whether it went in the center, the next ring or on the edge, and moving first was no advantage overall. Spend early moves putting pieces in contact rather than racing for one perfect square. As the bed fills, though, the center is worth more: the engine values a kitten in the center about twice as much as one on the edge, because edge pieces get booped off.'},
  {ch:'Strategy',mode:'intro',title:'Race to the first graduation',
-  intro:'Whoever graduated first won 65% of the 20,000 deeper games, and the first graduation came around move 9 for each player. Cats are power: kittens can’t move them, and only cats win. To the engine, a cat in hand is worth about as much as a kitten in the centre and twice one on the edge, so cashing in edge kittens is a clear gain. A line of centre kittens is worth nearly as much on the bed: there, graduate when it gives you cats you can use soon.'},
+  intro:'Whoever graduated first won 65% of the 20,000 deeper games, and the first graduation came around move 9 for each player. Cats are power: kittens can’t move them, and only cats win. To the engine, a cat in hand is worth about as much as a kitten in the center and twice one on the edge, so cashing in edge kittens is a clear gain. A line of center kittens is worth nearly as much on the bed: there, graduate when it gives you cats you can use soon.'},
  {ch:'Strategy',mode:'intro',title:'Stay on the bed, stay in touch',
-  intro:'Cats do their work on the bed: the engine values a cat on the bed about 1.3 times one in hand on the edge and twice as much in the centre, so don’t hoard them without a reason. It also docks points for pieces with no friendly neighbour. Pieces in contact can be booped into lines and back each other up; lone ones mostly can’t. When nothing sharp is on, a quiet move that touches your other pieces is rarely wrong.'},
+  intro:'Cats do their work on the bed: the engine values a cat on the bed about 1.3 times one in hand on the edge and twice as much in the center, so don’t hoard them without a reason. It also docks points for pieces with no friendly neighbor. Pieces in contact can be booped into lines and back each other up; lone ones mostly can’t. When nothing sharp is on, a quiet move that touches your other pieces is rarely wrong.'},
  {ch:'Strategy',mode:'intro',title:'Cats when Gray has none',
   intro:'Count Gray’s cats, in hand and on the bed. While Gray has no cat in hand, your cats can only be blocked, never booped, so every open pair of cats is a win. That’s why spending Gray’s cats (lesson 14) is so strong, and why you shouldn’t boop Gray’s cats off the bed: that hands them back.'},
  {ch:'Strategy',mode:'intro',title:'The eight-cat win is real',
@@ -1109,7 +1193,7 @@ class Play{
       this.ask('Leaving a rated game counts as a loss. Start a new game anyway?','Leave game',()=>{this.recordResult(0,true);this.levelSel.value=wanted;this.newGame(false,true);});
       return;
     }
-    this.gen++;this.busy=false;this.hist=[];this.plies=0;this.chooser.innerHTML='';this.plyLog=[];this.reviewing=false;this.an=null;{const dk=this.root.querySelector('.an-dock');if(dk)dk.remove();this.root.querySelector('.tray').hidden=false;}
+    this.gen++;Think.cancel();this.gameId=(this.gameId||0)+1;this.steps=[];this.deckAdded=null;Analyst.clear();this.busy=false;this.hist=[];this.plies=0;this.chooser.innerHTML='';this.plyLog=[];this.reviewing=false;this.an=null;{const dk=this.root.querySelector('.an-dock');if(dk)dk.remove();this.root.querySelector('.tray').hidden=false;}
     if(this.reviewBtn){this.reviewBtn.hidden=true;this.reviewBox.hidden=true;}
     const ad=this.adaptive;
     this.root.querySelector('.first-wrap').hidden=ad;const pv=this.pvp;this.root.querySelector('.coach-wrap').hidden=ad||pv;this.root.querySelector('.evalbar-wrap').hidden=ad||pv;
@@ -1128,7 +1212,7 @@ class Play{
     const g=this.game;
     c.querySelector('.skill-opp').textContent=`This game: Gray is set to about ${g.belo} (${tierText(g.x)}). ${g.first===0?'You move first.':'Gray moves first.'}`;
     const last=k.hist.slice(-10),w=last.filter(h=>h.r===1).length,l=last.filter(h=>h.r===0).length;
-    c.querySelector('.skill-rec').textContent=k.games?`${k.games} rated game${k.games===1?'':'s'}. Last ${last.length}: ${w} won, ${l} lost.${k.games<3?' Early games move your score a lot.':''}`:'No rated games yet. Your first few games move your score a lot while it finds your level.';
+    c.querySelector('.skill-rec').textContent=k.games?`${k.games} rated game${k.games===1?'':'s'}. Last ${last.length}: ${w} won, ${l} lost.${k.games<PLACE_GAMES?` Placement: ${PLACE_GAMES-k.games} more game${PLACE_GAMES-k.games===1?'':'s'} use how you played, not just the result, to find your level.`:''}`:`No rated games yet. Your first ${PLACE_GAMES} games use how you played, not just whether you won, to find your level quickly.`;
     const pts=[1100,...k.hist.map(h=>h.after)].slice(-20);const sp=c.querySelector('.spark');
     if(pts.length>1){const lo=Math.min(...pts)-20,hi=Math.max(...pts)+20;
       const d=pts.map((v,i)=>`${(i*120/(pts.length-1)).toFixed(1)},${(38-(v-lo)/(hi-lo)*36).toFixed(1)}`).join(' ');
@@ -1141,20 +1225,51 @@ class Play{
     let K=k.games<3?200:k.games<6?120:k.games<12?60:40;
     let n=0;for(let j=k.hist.length-1;j>=0&&k.hist[j].r===S;j--)n++;
     if(n>=1)K*=Math.min(3,1+0.5*n);
-    const err=g.missed+g.handed;let adj=forfeit?0:Math.max(-30,-10*err);if(k.games>=5)adj=Math.round(adj/2);
-    const delta=Math.round(K*(S-E)+adj);
+    const delta=Math.round(K*(S-E));
     k.rating=Math.max(100,P+delta);k.games++;k.hist.push({r:S,b:B,d:delta,after:k.rating,t:Date.now()});
     if(k.hist.length>60)k.hist.shift();k.nextFirst=1-g.first;saveSkill(k);
     const res=this.card.querySelector('.skill-result');
     const verdict=forfeit?'Game left early, counted as a loss.':S===1?`You beat a ${B} Gray.`:S===0?`Gray (${B}) won.`:'Draw.';
-    const notes=[];if(g.missed)notes.push(`${g.missed} missed win${g.missed>1?'s':''} in one move`);if(g.handed)notes.push(`${g.handed} move${g.handed>1?'s':''} that handed Gray a win`);
-    res.textContent=`${verdict} Skill ${Math.round(P)} → ${Math.round(k.rating)} (${delta>=0?'+':'−'}${Math.abs(delta)}).${forfeit?'':notes.length?' Noted: '+notes.join(' and ')+'.':' No missed wins in one move, and no moves that handed Gray an immediate win. Review the game for deeper misses.'}`;
+    res.textContent=`${verdict} Skill ${Math.round(P)} → ${Math.round(k.rating)} (${delta>=0?'+':'−'}${Math.abs(delta)}).`;
     res.hidden=false;
     const opp=this.card.querySelector('.skill-opp');opp.textContent=`Next game: Gray will be set to about ${xToElo(eloToX(k.rating))}.`;
     this.card.querySelector('.skill-num').textContent=Math.round(k.rating);
     const keep=res.textContent;this.renderCardHistoryOnly();res.textContent=keep;
   }
+  // Placement (first PLACE_GAMES rated games): once the background analysis of a game is done, compare how much win
+  // chance your moves gave away with how much Gray's did in the same games. Both face the same positions, so the
+  // difference says more than either number alone. Checked on engine games one ladder step apart: about 120 rating
+  // points per point of difference put the pooled estimate within about 50 of the true level for 3 of 4 test players.
+  placement(steps,plies){const k=this.skill;if(!(k.games<=PLACE_GAMES))return;
+    const loss=(p,i)=>{const ev=steps[i]&&steps[i].ev;if(!ev||!ev.best)return null;
+      const bv=ev.barV!=null?ev.barV:ev.bestV,after=Math.abs(ev.playedV)>WIN/2?ev.playedV:bv-(ev.bestV-ev.playedV);
+      return mkey(ev.best)===mkey(p.m)?0:Math.max(0,Math.round(100*(vToP(bv)-vToP(after))));};
+    const mine=[],gray=[];plies.forEach((p,i)=>{const l=loss(p,i);if(l==null)return;(p.who===0?mine:gray).push(l);});
+    if(mine.length<6||gray.length<6)return;
+    const last=k.hist[k.hist.length-1];const B=last?last.b:xToElo(eloToX(k.rating));
+    const P=k.place=k.place&&k.place.v===2?k.place:{v:2,sp:0,np:0,sg:0,ng:0,sb:0,games:0};
+    P.sp+=mine.reduce((a,b)=>a+b,0);P.np+=mine.length;P.sg+=gray.reduce((a,b)=>a+b,0);P.ng+=gray.length;P.sb+=B;P.games++;
+    const est=Math.max(400,Math.min(2800,Math.round(P.sb/P.games+120*(P.sg/P.ng-P.sp/P.np))));
+    // a nudge, not a jump: a few games of move quality are noisy, so results still do most of the work
+    const w=[0.3,0.3,0.25,0.2,0.15][Math.min(4,P.games-1)];const before=k.rating;
+    k.rating=Math.max(100,Math.round(before+Math.max(-200,Math.min(200,w*(est-before)))));if(last){last.after=k.rating;last.place=est;}saveSkill(k);
+    const res=this.card.querySelector('.skill-result');
+    if(res&&!res.hidden&&k.rating!==before)res.textContent+=` Placement game ${P.games} of ${PLACE_GAMES}: adjusted to ${k.rating} from the quality of your moves.`;
+    this.card.querySelector('.skill-num').textContent=k.rating;
+    const opp=this.card.querySelector('.skill-opp');if(opp)opp.textContent=`Next game: Gray will be set to about ${xToElo(eloToX(k.rating))}.`;}
   renderCardHistoryOnly(){const g=this.game;const saved=this.card.querySelector('.skill-opp').textContent;this.renderCard();this.card.querySelector('.skill-opp').textContent=saved;}
+  // analyze this move in the background; results are kept only if the move is still part of this game
+  queueAnalysis(i){const id=this.gameId,p=this.plyLog[i];const live=()=>this.gameId===id&&this.plyLog[i]===p;
+    Analyst.add(p,live,r=>{if(live()&&r&&!r.err)this.steps[i]=r;});}
+  // when the game is over: as soon as every move is analyzed, add missed wins and defenses to My mistakes
+  autoDeck(){const id=this.gameId;if(this.pvp||this.deckAdded!=null)return;this.deckAdded=-1;
+    const rated=this.game&&this.game.rated;
+    Analyst.whenIdle(()=>setTimeout(()=>{if(this.gameId!==id)return;const pl=this.plyLog;
+      if(!pl.length||pl.some((_,i)=>!this.steps[i])){this.deckAdded=null;return;} // not all analyzed: the review will do it
+      if(rated)this.placement(this.steps,pl);
+      let added=0;for(const mo of assembleMoments(pl,this.steps)){if(mo.kind==='swing')continue;
+        if(deckAdd({s:mo.s,kind:mo.kind==='missed-win'||mo.kind==='missed-force'?'attack':'defend',n:mo.kind==='missed-win'?1:2,note:momentText(mo)}))added++;}
+      this.deckAdded=added;if(added)this.view.toast(`Added ${added} to My mistakes`);},0));}
   undo(){if(this.busy||!this.hist.length||this.adaptive||this.reviewing)return;this.gen++;const s=this.hist.pop();
     while(this.plyLog.length&&this.plyLog[this.plyLog.length-1].who===1)this.plyLog.pop();this.plyLog.pop();this.reviewBtn.hidden=true;this.view.setState(s);this.sync();this.tray.reset();this.next();}
   updateEval(st){
@@ -1183,7 +1298,7 @@ class Play{
     },40);}
   async next(){
     const s=this.view.s;this.sync();this.updateEval();
-    if((s.winner>=0||this.plies>=240)&&this.plyLog.length&&!this.reviewing)this.reviewBtn.hidden=false;
+    if((s.winner>=0||this.plies>=240)&&this.plyLog.length&&!this.reviewing){this.reviewBtn.hidden=false;this.autoDeck();}
     if(this.pvp){this.coachBox.hidden=true;this.ebBox.hidden=true;this.ebDepth.hidden=true;
       if(s.winner>=0){const w=s.winner===0?'Orange':'Gray';this.view.toast(`${w} wins!`);this.say(`${w} wins! Press New game for a rematch.`);return;}
       if(this.plies>=240){this.say('Draw: the bed got too crowded for anyone to finish.');return;}
@@ -1195,10 +1310,10 @@ class Play{
     if(this.plies>=240){if(this.game.rated)this.recordResult(0.5);this.say('Draw: the bed got too crowded for anyone to finish.');return;}
     if(s.turn===0){this.say('Your move. Pick kitten or cat, then tap a square.');this.coach();}
     else{const g=this.gen;this.busy=true;this.coachBox.hidden=true;this.say('Gray is thinking…');await sleep(80);
-      const m=this.game.rated?chooseCfg(clone(s),Object.assign({},cfgFor(this.game.x),{time:4000})):chooseAIMove(clone(s),this.levelSel.value);
+      const m=await Think.move(s,this.game.rated?{cfg:Object.assign({},cfgFor(this.game.x),{time:4000})}:{level:this.levelSel.value});
       if(g!==this.gen)return;
       const sb=clone(s);const r=await playMove(this.view,m.cell,m.cat,m.opt);if(g!==this.gen)return;
-      this.plyLog.push({who:1,s:sb,m:r});
+      this.plyLog.push({who:1,s:sb,m:r});this.queueAnalysis(this.plyLog.length-1);
       this.plies++;this.busy=false;this.next();
       if(r.opt&&r.opt.kind==='line'&&this.view.s.winner<0)this.say(`Gray graduated ${r.opt.cells.map(nm).join(', ')}. Your move.`);
     }
@@ -1209,28 +1324,34 @@ class Play{
     this.busy=true;this.ebGen=(this.ebGen||0)+1;this.hist.push(clone(s));const g=this.gen;
     const before=clone(s);
     const m=await playMove(this.view,i,cat,'ask',this.chooser);if(m.aborted||g!==this.gen)return;
-    this.plyLog.push({who:this.pvp?before.turn:0,s:before,m});
+    this.plyLog.push({who:this.pvp?before.turn:0,s:before,m});this.queueAnalysis(this.plyLog.length-1);
     if(this.game.rated)this.assess(before,m);
     this.plies++;this.busy=false;this.next();
   }
   async review(){
     if(this.busy||this.reviewing)return;this.reviewing=true;this.reviewBtn.hidden=true;const g=this.gen;
-    const box=this.reviewBox;box.hidden=false;box.innerHTML='<h3>Game review</h3><p class="rv-prog">Analysing the game…</p>';
+    const box=this.reviewBox;box.hidden=false;box.innerHTML='<h3>Game review</h3><p class="rv-prog">Analyzing the game…</p>';
     const final=clone(this.view.s);const plies=this.plyLog.slice();const pvp=this.pvp;
-    const {moments,per}=await analyzeGame(plies,(n,t)=>{if(g===this.gen)box.querySelector('.rv-prog').textContent=`Analysing move ${n} of ${t}…`;});
+    // moves the background analyst hasn't reached yet are analyzed now (usually none)
+    await new Promise(res=>{let waited=0;const tick=()=>{const missing=plies.filter((_,i)=>!this.steps[i]).length;
+      if(!missing||!Analyst.available()||waited>40000)return res();box.querySelector('.rv-prog').textContent=`Finishing the analysis: ${missing} move${missing>1?'s':''} left…`;
+      waited+=400;setTimeout(tick,400);};tick();});
     if(g!==this.gen)return;
-    let added=0;if(!pvp)for(const mo of moments){if(mo.kind==='swing')continue;
+    const {moments,per}=await analyzeGame(plies,(n,t)=>{if(g===this.gen)box.querySelector('.rv-prog').textContent=`Analyzing move ${n} of ${t}…`;},this.steps);
+    if(g!==this.gen)return;
+    let added=this.deckAdded>0?this.deckAdded:0;if(!pvp&&!(this.deckAdded>=0))for(const mo of moments){if(mo.kind==='swing')continue;
       if(deckAdd({s:mo.s,kind:mo.kind==='missed-win'||mo.kind==='missed-force'?'attack':'defend',n:mo.kind==='missed-win'?1:2,note:momentText(mo)}))added++;}
-    const tagOf=mo=>mo.kind==='swing'?mo.tag:mo.kind==='missed-win'?'Missed win':mo.kind==='missed-force'?'Missed forced win':'Defence';
+    const tagOf=mo=>mo.kind==='swing'?mo.tag:mo.kind==='missed-win'?'Missed win':mo.kind==='missed-force'?'Missed forced win':'Defense';
     const clsOf=mo=>mo.kind==='swing'?'swg':mo.kind.startsWith('missed')?'att':'def';
     this.an={plies,per,moments:pvp?[]:moments,final,k:0,pvp,concepts:{}};
-    box.innerHTML=`<h3>Game review</h3>
+    const sum=this.anSummary();
+    box.innerHTML=`<h3>Game review</h3>${sum}
       <div class="an-nav"><button class="btn small ghost" data-an="first" aria-label="Start"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v14M13 6l-5 6 5 6M20 6l-5 6 5 6"/></svg></button><button class="btn small ghost key" data-an="pkey" aria-label="Previous key moment"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14M17 6l-6 6 6 6"/></svg></button><button class="btn small ghost" data-an="prev" aria-label="Back"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <span class="an-pos"></span><button class="btn small ghost" data-an="next" aria-label="Forward"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button class="btn small ghost key" data-an="nkey" aria-label="Next key moment"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 5v14M7 6l6 6-6 6"/></svg></button><button class="btn small ghost" data-an="last" aria-label="End"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5v14M11 6l5 6-5 6M4 6l5 6-5 6"/></svg></button></div>
       <div class="an-info"></div>
       ${this.an.moments.length?`<p class="an-sub">Key moments (tap to jump):</p>`+this.an.moments.map((mo,j)=>`<button class="moment" data-mo="${j}"><span class="tag ${clsOf(mo)}">${tagOf(mo)}</span>${momentText(mo)}</button>`).join(''):`<p class="an-sub">${pvp?'Step through the game to see the engine’s view of every move.':'No key moments: no missed wins, no allowed wins and no big swings. Step through to see the engine’s view of each move.'}</p>`}
-      ${!pvp&&moments.some(m=>m.kind!=='swing')?`<p class="an-sub">${added?`Added ${added} to My mistakes in Drills.`:'The missed wins and defences are already in My mistakes.'}</p>`:''}
-      <div class="actions">${!pvp&&moments.some(m=>m.kind!=='swing')?'<button class="btn small" data-rv="drill">Practise them</button>':''}</div>`;
+      ${!pvp&&moments.some(m=>m.kind!=='swing')?`<p class="an-sub">${added?`Added ${added} to My mistakes in Puzzles.`:'The missed wins and defenses are already in My mistakes.'}</p>`:''}
+      <div class="actions">${!pvp&&moments.some(m=>m.kind!=='swing')?'<button class="btn small" data-rv="drill">Practice them</button>':''}</div>`;
     box.querySelector('[data-an=first]').onclick=()=>this.anGo(0);
     box.querySelector('[data-an=prev]').onclick=()=>this.anGo(this.an.k-1);
     box.querySelector('[data-an=next]').onclick=()=>this.anGo(this.an.k+1,true);
@@ -1248,8 +1369,64 @@ class Play{
     // keep the step controls and the move notes right under the board
     let dock=this.root.querySelector('.an-dock');if(!dock){dock=document.createElement('div');dock.className='an-dock';this.root.querySelector('.tray').after(dock);}
     dock.innerHTML='';dock.append(box.querySelector('.an-nav'),box.querySelector('.an-info'));this.root.querySelector('.tray').hidden=true;
+    // the win-chance graph: tap anywhere to jump to that move
+    const gr=box.querySelector('.rv-graph');if(gr)gr.onclick=e=>{const r=gr.getBoundingClientRect();const N=this.an.plies.length;this.anGo(Math.round((e.clientX-r.left)/r.width*N));};
     this.anGo(this.an.moments.length?this.an.moments[0].ply:0);
   }
+  // per-move numbers for the summary and graph: the mover's loss in win-chance points, and Orange's chances before the move
+  anStats(){const A=this.an;if(A.stats)return A.stats;
+    A.stats=A.plies.map((p,k)=>{const ev=A.per[k];if(!ev)return null;const me=p.s.turn;
+      const bv=ev.barV!=null?ev.barV:ev.bestV,moverAfter=Math.abs(ev.playedV)>WIN/2?ev.playedV:bv-(ev.bestV-ev.playedV);
+      const same=ev.best&&mkey(ev.best)===mkey(p.m);const loss=same?0:Math.max(0,Math.round(100*(vToP(bv)-vToP(moverAfter))));
+      return {me,loss,pO:me===0?vToP(bv):1-vToP(bv)};});
+    return A.stats;}
+  anSummary(){const A=this.an;const st=this.anStats();const N=A.plies.length;
+    const grade=l=>l>=25?'blunder':l>=12?'mistake':l>=5?'inaccuracy':'good';
+    const side=who=>{const xs=st.filter((x,k)=>x&&A.plies[k].s.turn===who);const c={good:0,inaccuracy:0,mistake:0,blunder:0};xs.forEach(x=>c[grade(x.loss)]++);
+      const worst=xs.length?xs.reduce((a,b)=>b.loss>a.loss?b:a):null;const wk=worst?st.indexOf(worst):-1;
+      return {n:xs.length,c,acc:xs.length?Math.round(100*c.good/xs.length):0,worst,wk};};
+    const line=(who,label)=>{const r=side(who);if(!r.n)return '';const parts=[];
+      if(r.c.blunder)parts.push(`<span class="g-bl">${r.c.blunder} blunder${r.c.blunder>1?'s':''}</span>`);if(r.c.mistake)parts.push(`<span class="g-mi">${r.c.mistake} mistake${r.c.mistake>1?'s':''}</span>`);
+      if(r.c.inaccuracy)parts.push(`<span class="g-in">${r.c.inaccuracy} inaccurac${r.c.inaccuracy>1?'ies':'y'}</span>`);
+      const num=A.plies.slice(0,r.wk+1).filter(q=>q.s.turn===who).length;const turn=r.worst&&r.worst.loss>=12?` Biggest swing: ${who===0&&!A.pvp?'your':''} move ${num} (−${r.worst.loss}).`.replace('  ',' '):'';
+      return `<p class="rv-line"><b>${label}</b> ${r.c.good} of ${r.n} moves at or near the engine’s best${parts.length?' · '+parts.join(' · '):''}.${turn}</p>`;};
+    // graph
+    const W=300,H=64,pts=[];for(let k=0;k<N;k++){const x=st[k];if(x)pts.push([k/N*W,H-x.pO*H]);}
+    const w=A.final.winner;pts.push([W,w===0?0:w===1?H:H/2]);
+    const dots=A.moments.map(mo=>{const x=st[mo.ply];return x?`<circle cx="${(mo.ply/N*W).toFixed(1)}" cy="${(H-x.pO*H).toFixed(1)}" r="3.5" class="gd ${mo.kind==='swing'?'swg':mo.kind.startsWith('missed')?'att':'def'}"/>`:'';}).join('');
+    const svg=`<svg class="rv-graph" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${A.pvp?'Orange':'Your'} chances through the game. Tap to jump to a move.">
+      <rect x="0" y="0" width="${W}" height="${H}" class="gbg"/><line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}" class="gmid"/>
+      <polygon points="0,${H} ${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')} ${W},${H}" class="garea"/>
+      <polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" class="gline"/>${dots}<line class="gcur" x1="0" y1="0" x2="0" y2="${H}"/></svg>`;
+    return `<div class="rv-sum">${A.pvp?line(0,'Orange:')+line(1,'Gray:'):line(0,'You:')}</div>
+      <div class="rv-gwrap"><span class="rv-glab">${A.pvp?'Orange’s':'Your'} chances, move by move</span>${svg}</div>`;}
+  // play out a line from move k: the engine's best continuation ('best') or Gray's punishment of the move played ('refute')
+  async anLine(k,which){const A=this.an;if(!A||this.anBusy)return;const p=A.plies[k];const g=this.gen;
+    let s=clone(which==='best'?p.s:(p.m.s||p.s));const start=clone(s);const line=[];const info=this.root.querySelector('.an-info');
+    const out=info.querySelector('.an-line');if(out)out.innerHTML='<p class="an-sub">Working it out…</p>';
+    this.anBusy=true;
+    for(let i=0;i<3&&s.winner<0;i++){const r=await Think.move(s,{cfg:{d:3,nodes:1e9,noise:0,blunder:0,topK:1,time:1500}});if(g!==this.gen||!this.an)return;
+      const m=genMoves(s).find(x=>x.cell===r.cell&&x.cat===r.cat&&(!r.opt||(x.opt&&x.opt.cells.join()===r.opt.cells.join())))||genMoves(s)[0];line.push({who:s.turn,m});s=m.s;}
+    this.view.setState(start);this.sync();this.view.clearMarks();
+    for(const x of line){await sleep(350);if(g!==this.gen||!this.an){this.anBusy=false;return;}const r=await playMove(this.view,x.m.cell,x.m.cat,x.m.opt);if(r.aborted)break;this.sync();}
+    this.anBusy=false;if(g!==this.gen||!this.an)return;
+    const who=w=>w===0?(A.pvp?'Orange':'You'):'Gray';
+    const items=line.map((x,i)=>`<li><b>${who(x.who)}:</b> ${x.m.cat?'cat':'kitten'} on ${nm(x.m.cell)}${x.m.opt&&x.m.opt.kind==='line'?`, graduating ${x.m.opt.cells.map(nm).join('–')}`:''}${i===line.length-1&&x.m.win?' — wins':''}</li>`).join('');
+    const head=which==='best'?'The engine’s best line from here:':'After the move played, Gray’s best answer:';
+    const o=this.root.querySelector('.an-info .an-line');if(o)o.innerHTML=`<p class="an-sub">${head}</p><ol class="pv">${items}</ol><button class="btn small ghost" data-an-back>Back to the move</button>`;
+    const bb=this.root.querySelector('[data-an-back]');if(bb)bb.onclick=()=>this.anGo(k);
+    this.say('');}
+  // practice a key moment as a puzzle
+  anPuzzle(mo){const def=mo.kind==='missed-win'?{s:clone(mo.s),n:1,goal:'win'}:mo.kind==='missed-force'?{s:clone(mo.s),n:2,goal:'win'}:{s:clone(mo.s),mode:'defend',goal:'win'};
+    def.after='From your game.';showTab('drills');window.scrollTo(0,0);
+    drillGen++; // cancel the puzzle the Puzzles tab may have started generating when it opened
+    document.getElementById('deck-empty').hidden=true;drill.root.hidden=false;document.getElementById('drill-desc').textContent='A position from your game.';drill.wins=null;drill.load(def);
+    drillMsg.textContent=`From your game, move ${mo.num}: ${mo.kind.startsWith('missed')?'you had a win here. Find it.':'Gray could force a win after your move here. Find a move that stops it.'}`;}
+  // keep playing from a position in the game (unrated; a rated game switches to the nearest fixed level)
+  startFrom(s){if(this.adaptive){const x=this.game&&this.game.x!=null?this.game.x:eloToX(this.skill.rating);
+      const opts=[...this.levelSel.querySelectorAll('option')].map(o=>o.value).filter(v=>/^L\d+$/.test(v));
+      let best=opts[0];for(const v of opts)if(Math.abs(+v.slice(1)-x)<Math.abs(+best.slice(1)-x))best=v;this.levelSel.value=best;}
+    this.newGame(false,true);this.gen++;Think.cancel();this.busy=false;this.view.setState(clone(s));this.sync();this.tray.reset();this.next();window.scrollTo(0,0);}
   anBar(pO,caption){this.ebBox.hidden=false;this.ebDepth.hidden=false;this.ebGen=(this.ebGen||0)+1;const pct=Math.round(pO*100);
     this.ebBox.querySelector('.eb-fill').style.width=pct+'%';this.ebBox.querySelector('.eb-you').textContent=`${this.an.pvp?'Orange':'You'} ${pct}%`;
     this.ebBox.querySelector('.eb-gray').textContent=`Gray ${100-pct}%`;this.ebDepth.textContent=caption;}
@@ -1266,8 +1443,8 @@ class Play{
     if(pk){pk.disabled=!A.keys.some(i=>i<k);nk.disabled=!A.keys.some(i=>i>k);const isKey=A.keys.includes(k);this.root.querySelector('.an-pos').classList.toggle('is-key',isKey);}
     box.querySelectorAll('[data-mo]').forEach(b=>b.setAttribute('aria-current',A.moments[+b.dataset.mo].ply===k));
     const info=this.root.querySelector('.an-info');
-    if(k===N){const w=st.winner;this.anBar(w===0?1:w===1?0:0.5,'Game over');
-      info.innerHTML=`<p>${w===0?`${orange} won.`:w===1?'Gray won.':'Draw.'} Step back to see how it happened.</p>`;this.say('Final position.');return;}
+    if(k===N){const w=st.winner;this.anBar(w===0?1:w===1?0:0.5,'Game over');{const cur=this.reviewBox.querySelector('.gcur');if(cur){cur.setAttribute('x1',300);cur.setAttribute('x2',300);}}
+      info.innerHTML=`<p>${w===0?`${orange} won.`:w===1?'Gray won.':'Draw.'}</p>`;this.say('');return;}
     const p=A.plies[k],ev=A.per[k],mover=p.s.turn===0?orange:'Gray',me=p.s.turn;
     const toO=v=>me===0?vToP(v):1-vToP(v);
     const bv=ev.barV!=null?ev.barV:ev.bestV,lossV=ev.bestV-ev.playedV;
@@ -1289,15 +1466,26 @@ class Play{
       // plain-English concepts for your own moves (and for both players in pass-and-play)
       if(me===0||A.pvp){const ck=A.concepts[k]||(A.concepts[k]=conceptFor(p,ev,me===0?'Gray':'Orange')||{});
         if(ck.text&&lossPts>=3)html+=`<p class="an-concept"><span class="tag swg">${ck.tag}</span>${A.pvp?`To ${mover}: `:''}${ck.text}</p>`;}}
-    const mo=A.moments.find(x=>x.ply===k&&x.kind!=='swing');if(mo)html+=`<p class="an-concept"><span class="tag ${mo.kind.startsWith('missed')?'att':'def'}">${mo.kind==='missed-win'?'Missed win':mo.kind==='missed-force'?'Missed forced win':'Defence'}</span>${momentText(mo)}</p>`;
+    const mo=A.moments.find(x=>x.ply===k&&x.kind!=='swing');if(mo)html+=`<p class="an-concept"><span class="tag ${mo.kind.startsWith('missed')?'att':'def'}">${mo.kind==='missed-win'?'Missed win':mo.kind==='missed-force'?'Missed forced win':'Defense'}</span>${momentText(mo)}</p>`;
+    // actions for this move
+    const acts=[];const mine=me===0||A.pvp;
+    if(mine&&mo&&mo.kind.startsWith('missed'))acts.push('<button class="btn small" data-an-act="best">Show the win</button>');
+    else if(mine&&!same&&lossPts>=3)acts.push('<button class="btn small ghost" data-an-act="best">Show the best line</button>');
+    if(mine&&(mo&&!mo.kind.startsWith('missed')||(!same&&lossPts>=12)))acts.push('<button class="btn small ghost" data-an-act="refute">Why it failed</button>');
+    if(mo&&!A.pvp)acts.push('<button class="btn small ghost" data-an-act="puzzle">Try it as a puzzle</button>');
+    acts.push('<button class="btn small ghost" data-an-act="play">Play on from here</button>');
+    html+=`<div class="an-acts">${acts.join('')}</div><div class="an-line"></div>`;
     info.innerHTML=html;
+    info.querySelectorAll('[data-an-act]').forEach(b=>b.onclick=()=>{const a=b.dataset.anAct;
+      if(a==='best'||a==='refute')this.anLine(k,a);else if(a==='puzzle')this.anPuzzle(mo);else this.startFrom(p.s);});
+    {const cur=this.reviewBox.querySelector('.gcur');if(cur){const x=(k/N*300).toFixed(1);cur.setAttribute('x1',x);cur.setAttribute('x2',x);}}
     // coach marks: what was played (red ring), the engine's best (gold), and threats either side could cash in now
     this.view.clearMarks();
     if(!same)this.view.mark(ev.best.cell,'m-win');this.view.mark(p.m.cell,'played');
     const t=clone(st);t.turn=1-st.turn;for(const m of genMoves(t))if(m.win)this.view.mark(m.cell,'m-danger');
     const ck=A.concepts[k];if(ck&&ck.danger)ck.danger.forEach(c=>this.view.mark(c,'m-danger'));
     if(mo&&mo.squares)mo.squares.forEach(c=>this.view.mark(c,'m-win'));
-    this.say(`${mover} to move. Gold: the engine’s best. Red ring: what was played. Red dots: squares the other side could win on.`);
+    this.say('');
   }
   shapeChances(s){ // library shapes one move away, for you and for Gray
     const kitMe=!s.b.some(v=>v===2)&&s.pool[0][1]===0, kitG=!s.b.some(v=>v===-2)&&s.pool[1][1]===0;
@@ -1354,7 +1542,7 @@ const SHAPES=[
   why:'Kittens can’t boop cats, so Gray can only sit on one end. Extending a pair is self-backing, so the other end always finishes.'},
  {id:'far',group:'patch',name:'Far pairs',open:true,show:4,avoid:{v:'xx/../xx',text:'Two empty squares between the pairs, not one. With one empty row between them, Gray’s cat dropped in that row touches both pairs and breaks them both: that layout never forces a win.'},vars:['xx..x/....x', 'xx.../....x/....x', 'xx.../...../...xx', 'x..../.x.../...x./....x', 'xx.../...../....x/....x', 'xx./.../.../.x./..x', 'xx../..../..../..x./...x', 'xx.../...../...../...xx', 'xx.../...../...../...x./....x', 'xx.../...../...../....x/....x', 'xx/../../../xx', 'xx./.../.../.../.xx', 'xx../..../..../..../..xx', 'xx.../...../...../...../...xx'],
   uni:'Any two open pairs, in any directions, with at least two empty squares between them: 248 of 248 such positions win.',
-  why:'A placed piece only boops its 8 neighbours. If no square touches both pairs, whatever Gray does to one pair, the other finishes. Bookends are the tidy version; the rule works at any angle.'},
+  why:'A placed piece only boops its 8 neighbors. If no square touches both pairs, whatever Gray does to one pair, the other finishes. Bookends are the tidy version; the rule works at any angle.'},
  {id:'staircase',group:'core',name:'Staircase',vars:['xx./.xx'],
   uni:'Wins whenever both of its row pairs are open (64 of 64 positions).',
   why:'Two pairs stepped one square apart, with a diagonal pair hidden in the middle. Gray’s cat can reach both rows, but every boop leaves one of the three pairs standing.'},
@@ -1364,7 +1552,7 @@ const SHAPES=[
  {id:'square',group:'core',name:'Square',vars:['xx/xx'],uni:'Wins from every spot on an empty bed.',
   why:'So many lines run through a 2×2 block that any boop just shoves a cat into a new one.'},
  {id:'bookends',group:'core',name:'Bookends',vars:['xx/../../xx','xx./.../.../.xx','xx../..../..../..xx'],uni:'All three spacings win from every spot on an empty bed.',
-  why:'Two pairs too far apart for one piece to touch both. A placement only boops its 8 neighbours, so whatever Gray does to one pair, the other finishes.'},
+  why:'Two pairs too far apart for one piece to touch both. A placement only boops its 8 neighbors, so whatever Gray does to one pair, the other finishes.'},
  {id:'zigzag',group:'core',name:'Zigzag',vars:['x.x./.x.x'],uni:'Wins from every spot on an empty bed.',
   why:'Three diagonal links in a chain. Breaking one link from the side pushes cats into the lines of the others.'},
  {id:'y',group:'core',name:'Y',vars:['x.x/.x./.../.x.'],uni:'Wins from every spot on an empty bed.',
@@ -1375,7 +1563,7 @@ const SHAPES=[
   why:'A row pair with a diagonal cat off each end, like a stretched S. Each end is its own diagonal pair, so there are threats in three directions.'},
  {id:'anchored',group:'anch',name:'Anchored three',vars:['o.x/.x./.x./o..','o.x./.xx./...o','o..o/.xx./.x..','o.../.xx./.x../...o','o.../..x./..xx/.o..','o..o/.xx./..../x...','o..o/.xx./..../.x..'],
   uni:'Each wins from every spot on an empty bed, using only three of your cats.',
-  why:'Gray’s own kittens sit behind your cats, so the boops Gray needs are blocked. Count pieces of either colour as walls when you look for mates.'},
+  why:'Gray’s own kittens sit behind your cats, so the boops Gray needs are blocked. Count pieces of either color as walls when you look for mates.'},
  {id:'five',group:'five',name:'Five-cat repairs',vars:['xx../..../..xx/.x..','xx../.x.x/...x','x.x./.x../...x/x...','xx./.../.xx/x..'],
   uni:'Each wins from every spot on an empty bed. None contains a four-cat mate.',
   why:'Each adds one cat to a shape that fails somewhere and closes its weak spot. The last one starts from offset pairs that never force a win on their own.'},
@@ -1446,7 +1634,7 @@ function shapeDrill(ids,kit){
   if(!builders.some(m=>genMoves(m.s).every(r=>!r.win&&genMoves(r.s).some(x=>succ(x,goal)))))return null;
   const wins=allForcedG(s,2,goal);if(wins.length>(S.noCat?8:6))return null;
   return {s,goal,n:2,wins,shape:S,kit};}
-// Defence drill: mirror a shape drill, so Gray threatens and you move first
+// Defense drill: mirror a shape drill, so Gray threatens and you move first
 // Is a drill really about its shape? level 1: the shape alone (nothing else on the bed) still forces the result
 // where it's built; level 2: also, every winning first move builds the shape (no coincidental wins)
 function shapeCellsIn(b,S,kit){for(const tf of S.tfs)for(let dr=0;dr+tf.R<=6;dr++)for(let dc=0;dc+tf.C<=6;dc++){let ok=true;const cells=[];
@@ -1489,7 +1677,7 @@ function maybeUnlock(){if(SP.unlocked>=CURRIC.length)return null;const pool=CURR
   if(!ready)return null;SP.unlocked++;saveSP();return SHAPES.find(S=>S.id===CURRIC[SP.unlocked-1]);}
 function recordShape(id,ok){const st=SP.stats[id]||(SP.stats[id]={att:0,ok:0,rec:[]});st.att++;if(ok)st.ok++;
   st.rec=(st.rec||[]).concat(ok?1:0).slice(-6);saveSP();const u=SP.auto?maybeUnlock():null;renderShapeProgress();return u;}
-function progText(id){const st=SP.stats[id];return st&&st.att?`Drills: ${st.ok} of ${st.att} solved cleanly`:'Not drilled yet';}
+function progText(id){const st=SP.stats[id];return st&&st.att?`Puzzles: ${st.ok} of ${st.att} solved cleanly`:'Not drilled yet';}
 function miniSVG(v){const rows=v.split('/'),R=rows.length,C=rows[0].length,s=14,W=(C+2)*s,H=(R+2)*s;
   let o=`<svg class="mini" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${v.replace(/\//g,' / ')}"><rect width="${W}" height="${H}" rx="6" fill="var(--quilt)"/>`;
   for(let r=0;r<R+2;r++)for(let c=0;c<C+2;c++)o+=`<rect x="${c*s+2}" y="${r*s+2}" width="${s-4}" height="${s-4}" rx="2" fill="none" stroke="var(--stitch)" stroke-width="1"/>`;
@@ -1516,13 +1704,13 @@ function buildShapesTab(){
     for(const S of byUse(SHAPES.filter(x=>x.group===G.g))){
       const stat=`${S.uni} ${finishCount(S)} finishing squares${S.vars.length>1?' (first version)':''} when Gray doesn’t interfere.`;
       html+=`<article class="shape-card"><div class="minis">${S.vars.slice(0,S.show||S.vars.length).map(miniSVG).join('')}${S.show&&S.vars.length>S.show?`<span class="more">+${S.vars.length-S.show} more</span>`:''}</div><h4>${S.name}</h4><p class="stat">${stat}</p><p>${S.why}</p>${S.avoid?`<div class="avoid">${miniSVG(S.avoid.v)}<p><b>Avoid:</b> ${S.avoid.text}</p></div>`:''}${S.tip?`<div class="avoid tip">${miniSVG(S.tip.v)}<p><b>${S.tip.label}</b> ${S.tip.text}</p></div>`:''}
-        ${`<p class="prog" data-prog="${S.id}">${progText(S.id)}</p>`}<div class="card-acts"><button class="btn small" data-try="${S.id}">Show on the board</button>${`<button class="btn small ghost" data-drillshape="${S.id}">Practise in Drills</button>`}</div></article>`;}
+        ${`<p class="prog" data-prog="${S.id}">${progText(S.id)}</p>`}<div class="card-acts"><button class="btn small" data-try="${S.id}">Show on the board</button>${`<button class="btn small ghost" data-drillshape="${S.id}">Practice in Puzzles</button>`}</div></article>`;}
     html+='</div>';}
   lib.innerHTML=html;
   const ch=document.getElementById('shape-chooser');
   ch.innerHTML=byUse(SHAPES).map(S=>`<button class="chip" data-sh="${S.id}" aria-pressed="false">${miniSVG(S.vars[0])}<span>${S.name}</span></button>`).join('');
   ch.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>tryShape(SHAPES.find(x=>x.id===b.dataset.sh)));
-  lib.querySelectorAll('[data-drillshape]').forEach(b=>b.onclick=()=>practiseShape(b.dataset.drillshape));
+  lib.querySelectorAll('[data-drillshape]').forEach(b=>b.onclick=()=>practiceShape(b.dataset.drillshape));
   lib.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{let S=SHAPES.find(x=>x.id===b.dataset.try);if(shapeKit&&S.noCat)setShapeKit(false);tryShape(S);ch.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});});
   document.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{setShapeKit(b.dataset.ph==='kit');tryShape(shapeCurrent&&!(shapeKit&&shapeCurrent.noCat)?shapeCurrent:SHAPES.find(x=>x.id==='y'));});
   shapePuzzle=new Puzzle(document.getElementById('shape-app'));
@@ -1534,11 +1722,11 @@ function buildShapesTab(){
   again.onclick=()=>shapeCurrent&&tryShape(shapeCurrent);
   shapePuzzle.view.onCell=i=>shapeTap(i);
   shapeBtns.reset.onclick=()=>shapeReplay();
-  const pr=document.createElement('button');pr.className='btn ghost';pr.textContent='Practise in Drills';acts.appendChild(pr);shapeBtns.practise=pr;
-  pr.onclick=()=>shapeCurrent&&practiseShape(shapeCurrent.id);
+  const pr=document.createElement('button');pr.className='btn ghost';pr.textContent='Practice in Puzzles';acts.appendChild(pr);shapeBtns.practice=pr;
+  pr.onclick=()=>shapeCurrent&&practiceShape(shapeCurrent.id);
   setShapeKit(false);tryShape(SHAPES.find(x=>x.id==='y'));
 }
-function practiseShape(id){
+function practiceShape(id){
   const S=SHAPES.find(x=>x.id===id);if(!S)return;
   SP.auto=false;SP.sel=[id];if(S.noCat)SP.kit=false;else if(typeof shapeKit!=='undefined')SP.kit=shapeKit;saveSP();
   drillKind='shapes';const first=!drill;showTab('drills');if(!first)newDrill();renderShapeProgress();window.scrollTo(0,0);}
@@ -1549,7 +1737,7 @@ let shapeState=null;
 function tryShape(S){
   const g=++shapeGen;shapeCurrent=S;const P=shapePuzzle,kit=shapeKit,goal=kit?'line':'win';
   document.querySelectorAll('[data-sh]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sh===S.id));
-  if(shapeBtns.practise)shapeBtns.practise.hidden=false;
+  if(shapeBtns.practice)shapeBtns.practice.hidden=false;
   const cur=document.querySelector(`[data-sh="${S.id}"]`),chs=document.getElementById('shape-chooser');
   if(cur&&chs){const l=cur.offsetLeft-chs.offsetLeft;if(l<chs.scrollLeft||l+cur.offsetWidth>chs.scrollLeft+chs.clientWidth)chs.scrollLeft=l-16;}
   const s=shapePosition(S,null,kit);if(!s)return;
@@ -1601,7 +1789,7 @@ function renderShapeProgress(){document.querySelectorAll('[data-prog]').forEach(
   const sum=document.getElementById('pick-summary');
   if(sum)sum.textContent=`Shape settings: ${SP.auto?`chosen for you (${pool.length} unlocked)`:`${SP.sel.length} picked`}, ${SP.kit?'kittens':'cats'}`;
   const note=document.getElementById('pick-note');
-  if(note)note.textContent=SP.auto?`Shapes are chosen for you, weighted toward the ones you miss. A new shape unlocks when each unlocked one is solved cleanly about 70% of the time (${pool.length} of ${CURRIC.length-(SP.kit?1:0)} unlocked).`:'Pick the shapes to practise. Add more as they start to feel easy.';
+  if(note)note.textContent=SP.auto?`Shapes are chosen for you, weighted toward the ones you miss. A new shape unlocks when each unlocked one is solved cleanly about 70% of the time (${pool.length} of ${CURRIC.length-(SP.kit?1:0)} unlocked).`:'Pick the shapes to practice. Add more as they start to feel easy.';
 }
 function buildShapePicks(){
   const box=document.getElementById('shape-picks');
@@ -1686,8 +1874,8 @@ function describeSwing(s,played,best,opp){
   const gB=new Set(openCatPairs(best.s,1));const leftP=openCatPairs(played.s,1).find(k=>!gB.has(k));
   if(leftP)return {sub:'opppair',tag:'Pair',danger:leftP.split('-').map(Number),text:`${capF(opp)}’s open pair on ${pairNames(leftP)} was left standing. ${capF(P(best))} would have booped it apart.`};
   if(best.cell===played.cell&&best.cat!==played.cat)return {sub:'piece',tag:'Piece choice',text:`Right square, wrong piece: ${P(best)} was stronger.${best.cat&&s.pool[1][1]===0?` ${capF(opp)} has no cat in hand, so it couldn’t have moved it.`:''}`};
-  if(RING[best.cell]===2&&RING[played.cell]===0)return {sub:'centre',tag:'Centre',text:`Centre control: ${nm(best.cell)} is a centre square, while ${nm(played.cell)} is on the edge, where pieces get booped off.`};
-  if(loneAt(played.s,played.cell)&&!loneAt(best.s,best.cell))return {sub:'contact',tag:'Contact',text:`Your piece on ${nm(played.cell)} has no friendly neighbours. ${capF(P(best))} keeps your pieces in contact, where boops can line them up.`};
+  if(RING[best.cell]===2&&RING[played.cell]===0)return {sub:'center',tag:'Center',text:`Center control: ${nm(best.cell)} is a center square, while ${nm(played.cell)} is on the edge, where pieces get booped off.`};
+  if(loneAt(played.s,played.cell)&&!loneAt(best.s,best.cell))return {sub:'contact',tag:'Contact',text:`Your piece on ${nm(played.cell)} has no friendly neighbors. ${capF(P(best))} keeps your pieces in contact, where boops can line them up.`};
   return {sub:'swing',tag:'Turning point',text:`The engine preferred ${P(best)} here.`};}
 // Describe any ply from the mover's point of view (mirrors the board when Gray moved)
 function conceptFor(p,ev,oppName){if(!ev||!ev.best||mkey(ev.best)===mkey(p.m))return null;
@@ -1695,37 +1883,73 @@ function conceptFor(p,ev,oppName){if(!ev||!ev.best||mkey(ev.best)===mkey(p.m))re
   const fm=m=>flip?Object.assign({},m,{s:mirror(m.s)}):m;
   return describeSwing(sv,fm(p.m),fm(ev.best),oppName);}
 function swingSize(loss){return loss>=60?'big swing':loss>=35?'clear swing':'smaller swing';}
-async function analyzeGame(plies,progress){
-  const out=[],per=[],swings=[];let n=0;
-  for(let i=0;i<plies.length;i++){const p=plies[i];progress&&progress(i+1,plies.length);await sleep(0);
-    const s=p.s,m=p.m;const ev=evalPly(s,m);per.push(ev);
-    if(p.who!==0)continue;n++;
-    const ms=genMoves(s);const before=out.length;const doneHere=()=>out.length>before;
-    const winNow=[...new Set(ms.filter(x=>x.win).map(x=>x.cell))];
-    if(winNow.length&&!m.win){out.push({ply:i,num:n,kind:'missed-win',s,squares:winNow,played:m.cell});continue;}
-    if(m.win)continue;
-    let forced=null;DEADLINE=Date.now()+1500;try{forced=allForcedG(s,2,'win');}catch(e){if(e!==TIMEOUT)throw e;forced=null;}DEADLINE=Infinity;
-    if(forced&&forced.length&&!forced.some(x=>mkey(x)===mkey(m))){
-      const shapes=[...new Set(forced.flatMap(f=>shapesFormed(s,f.s,false).map(S=>S.name)))];
-      out.push({ply:i,num:n,kind:'missed-force',s,squares:[...new Set(forced.map(f=>f.cell))],played:m.cell,shapes});continue;}
-    const gw=genMoves(m.s).some(x=>x.win);let allowed=gw?'handed':null;
-    if(!allowed){DEADLINE=Date.now()+1500;try{if(sideForces(m.s,'win'))allowed='allowed';}catch(e){if(e!==TIMEOUT)throw e;}DEADLINE=Infinity;}
-    if(allowed){let D=null;DEADLINE=Date.now()+3000;
-      try{D=ms.filter(x=>x.win||(!genMoves(x.s).some(y=>y.win)&&!sideForces(x.s,'win')));}catch(e){if(e!==TIMEOUT)throw e;D=null;}DEADLINE=Infinity;
-      if(D&&D.length){let gshape=[];const f=forcingMove(m.s,'win');if(f){const a=mirror(m.s),b=mirror(f.s);gshape=shapesFormed(a,b,false).map(S=>S.name);}
-        out.push({ply:i,num:n,kind:allowed,s,squares:[...new Set(D.map(x=>x.cell))],played:m.cell,shapes:gshape,threat:f?f.cell:null});}}
-    if(!doneHere()&&ev&&ev.best&&mkey(ev.best)!==mkey(m)&&Math.abs(ev.bestV)<WIN/2&&Math.abs(ev.playedV)<WIN/2){
-      const loss=ev.bestV-ev.playedV;const d=conceptFor(p,ev,'Gray');
-      if(d&&(loss>=35||(d.sub!=='swing'&&loss>=20)))swings.push({ply:i,num:n,kind:'swing',sub:d.sub,tag:d.tag,s,squares:[ev.best.cell],played:m.cell,danger:d.danger||[],loss,text:d.text});}
-  }
+// Analysis of one move: the engine's view (ev), plus a key moment for the player's own moves
+// (missed win, missed forced win, handed/allowed a win) or a swing candidate. Runs in the background worker.
+function analyzeStep(p){const s=p.s,m=p.m;const ev=evalPly(s,m);const res={ev,mo:null,sw:null};
+  if(p.who!==0)return res;
+  const ms=genMoves(s);
+  const winNow=[...new Set(ms.filter(x=>x.win).map(x=>x.cell))];
+  if(winNow.length&&!m.win){res.mo={kind:'missed-win',s,squares:winNow,played:m.cell};return res;}
+  if(m.win)return res;
+  let forced=null;DEADLINE=Date.now()+1500;try{forced=allForcedG(s,2,'win');}catch(e){if(e!==TIMEOUT)throw e;forced=null;}DEADLINE=Infinity;
+  if(forced&&forced.length&&!forced.some(x=>mkey(x)===mkey(m))){
+    const shapes=[...new Set(forced.flatMap(f=>shapesFormed(s,f.s,false).map(S=>S.name)))];
+    res.mo={kind:'missed-force',s,squares:[...new Set(forced.map(f=>f.cell))],played:m.cell,shapes};return res;}
+  const gw=genMoves(m.s).some(x=>x.win);let allowed=gw?'handed':null;
+  if(!allowed){DEADLINE=Date.now()+1500;try{if(sideForces(m.s,'win'))allowed='allowed';}catch(e){if(e!==TIMEOUT)throw e;}DEADLINE=Infinity;}
+  if(allowed){let D=null;DEADLINE=Date.now()+3000;
+    try{D=ms.filter(x=>x.win||(!genMoves(x.s).some(y=>y.win)&&!sideForces(x.s,'win')));}catch(e){if(e!==TIMEOUT)throw e;D=null;}DEADLINE=Infinity;
+    if(D&&D.length){let gshape=[];const f=forcingMove(m.s,'win');if(f){const a=mirror(m.s),b=mirror(f.s);gshape=shapesFormed(a,b,false).map(S=>S.name);}
+      res.mo={kind:allowed,s,squares:[...new Set(D.map(x=>x.cell))],played:m.cell,shapes:gshape,threat:f?f.cell:null};return res;}}
+  if(ev&&ev.best&&mkey(ev.best)!==mkey(m)&&Math.abs(ev.bestV)<WIN/2&&Math.abs(ev.playedV)<WIN/2){
+    const loss=ev.bestV-ev.playedV;const d=conceptFor(p,ev,'Gray');
+    if(d&&(loss>=35||(d.sub!=='swing'&&loss>=20)))res.sw={kind:'swing',sub:d.sub,tag:d.tag,s,squares:[ev.best.cell],played:m.cell,danger:d.danger||[],loss,text:d.text};}
+  return res;}
+// Put per-move results together: number the player's moves, keep the four biggest swings
+function assembleMoments(plies,steps){const out=[],swings=[];let n=0;
+  for(let i=0;i<plies.length;i++){if(plies[i].who!==0)continue;n++;const r=steps[i];if(!r)continue;
+    if(r.mo)out.push(Object.assign({ply:i,num:n},r.mo));else if(r.sw)swings.push(Object.assign({ply:i,num:n},r.sw));}
   swings.sort((a,b)=>b.loss-a.loss);
-  return {moments:out.concat(swings.slice(0,4)).sort((a,b)=>a.ply-b.ply),per};}
+  return out.concat(swings.slice(0,4)).sort((a,b)=>a.ply-b.ply);}
+// Analyze a whole game (steps already worked out in the background are reused)
+async function analyzeGame(plies,progress,known){const steps=[];
+  for(let i=0;i<plies.length;i++){if(known&&known[i]){steps.push(known[i]);continue;}
+    progress&&progress(i+1,plies.length);await sleep(0);steps.push(analyzeStep(plies[i]));}
+  return {moments:assembleMoments(plies,steps),per:steps.map(r=>r.ev)};}
 function momentText(mo){const sq=a=>a.slice(0,5).map(nm).join(', ')+(a.length>5?` and ${a.length-5} more`:'');
   if(mo.kind==='swing')return `Your move ${mo.num} (${swingSize(mo.loss)}): ${mo.text}`;
   if(mo.kind==='missed-win')return `Your move ${mo.num}: you could have won right away (${sq(mo.squares)}).`;
   if(mo.kind==='missed-force')return `Your move ${mo.num}: you had a forced win starting ${sq(mo.squares)}${mo.shapes.length?`, building ${mo.shapes.map(x=>'the '+x).join(' or ')}`:''}.`;
   if(mo.kind==='handed')return `Your move ${mo.num}: this let Gray win next turn. Safe moves included ${sq(mo.squares)}.`;
   return `Your move ${mo.num}: after this Gray had a forced win${mo.threat!=null?` starting on ${nm(mo.threat)}`:''}${mo.shapes&&mo.shapes.length?` (the ${mo.shapes[0]})`:''}. Moves that stopped it included ${sq(mo.squares)}.`;}
+// ===== Puzzles from engine games =====
+// Mined from self-play: positions where one side had a forced win (or one saving move), verified by exhaustive search.
+// b: 36 squares a6..f1 (. empty, k/C yours, x/X Gray's), p: your kittens,cats,Gray's kittens,cats; sol: every correct first move;
+// r: how far down a one-move-deep look ranks the answer (higher = less obvious)
+const PUZZLE_DATA={"win2":[{"b":"C..C.C....X.X.C.Ck........X..XX.....","p":"0,2,2,1","sol":["19|1|"],"tags":["Knock-off"],"r":0},{"b":".C..........XC.X.C........C.........","p":"2,2,0,6","sol":["14|1|"],"tags":[],"r":0},{"b":".x.X.C....k.C.X...x..xXC...C....kC.x","p":"0,1,1,0","sol":["34|1|32"],"tags":["Take-back","Knock-off"],"r":0},{"b":"C.C.x...XC..X...X...X.....C.C.X..X..","p":"0,3,0,1","sol":["31|1|"],"tags":["Knock-off"],"r":0},{"b":".....X...xCC..X..xX......C..X......X","p":"2,3,1,0","sol":["15|1|"],"tags":[],"r":0},{"b":".C.......X.C.C..X....C.C.X.X..x..x..","p":"0,3,0,2","sol":["15|1|"],"tags":[],"r":0},{"b":"C.C...X........CX........X.CkX....X.","p":"1,2,2,1","sol":["14|1|"],"tags":["Quiet move"],"r":0},{"b":".......xX..C..C....X.C......x.XC.X.X","p":"2,2,0,1","sol":["27|1|"],"tags":["Knock-off"],"r":0},{"b":".....Cx..X..C.k.C..C...C..X.X.......","p":"0,2,2,2","sol":["21|1|"],"tags":[],"r":0},{"b":".C....X..XkC...Xx....kC..X..x......X","p":"1,2,1,0","sol":["27|1|"],"tags":["Open pair"],"r":0},{"b":".X...X....X...X.Ck......C..XC....X..","p":"2,2,2,0","sol":["35|1|"],"tags":["Open pair"],"r":0},{"b":".....C.X.......C........CCX..X.....C","p":"1,2,0,5","sol":["20|1|"],"tags":[],"r":0},{"b":"X......C......C.x.x.xX......X...x...","p":"1,5,1,0","sol":["15|1|"],"tags":["Anchored three"],"r":0},{"b":"....X..X......xC.XX.X.....CxC.C.....","p":"1,3,0,1","sol":["9|1|"],"tags":["Y","Knock-off"],"r":0},{"b":"...X.x...C...X.C.X...x...X.X.....C.C","p":"1,3,1,0","sol":["20|1|"],"tags":[],"r":0},{"b":"k.....C..X.......C.C.C...X.X........","p":"0,3,1,4","sol":["15|1|"],"tags":[],"r":0},{"b":"..........X....C.C..C....X........X.","p":"3,2,1,4","sol":["19|1|"],"tags":["Patched pair"],"r":0},{"b":".....XC.X.......C.C.CX..............","p":"1,3,2,3","sol":["17|1|"],"tags":["Patched pair"],"r":0},{"b":".CX...XxC.C....x....X..X.......X...C","p":"0,4,1,0","sol":["14|1|"],"tags":[],"r":0},{"b":"X....X...X...C......xC...X.....k.X.C","p":"2,2,2,0","sol":["12|1|"],"tags":["Open pair"],"r":0},{"b":"X..C...C..X.....CX..C.......X.CX....","p":"0,3,1,2","sol":["15|1|"],"tags":[],"r":0},{"b":".....Xx.X.C.......X..C.X..x....X.C.C","p":"1,3,0,1","sol":["15|1|"],"tags":[],"r":0},{"b":"...C.x..........C......X....C...C..x","p":"3,1,0,5","sol":["10|1|"],"tags":["Knock-off"],"r":0},{"b":"x..C..X...X....C....C....X..........","p":"3,2,1,3","sol":["26|1|"],"tags":["Patched pair"],"r":0},{"b":".C.XC........XC.X........XC.........","p":"2,2,2,2","sol":["15|1|"],"tags":[],"r":0},{"b":"......CXX.C...C.X...x....X..C.C.C...","p":"1,1,2,1","sol":["13|1|"],"tags":[],"r":0},{"b":"...X.XC..C.....CX..X.x.....X...C...C","p":"0,3,0,2","sol":["20|1|"],"tags":[],"r":0},{"b":".......X.XCCX.......C...C.......X..C","p":"1,2,2,2","sol":["14|1|"],"tags":[],"r":0},{"b":"........X.C.......C.C....Xx.C.......","p":"3,1,1,4","sol":["19|1|"],"tags":[],"r":0},{"b":"X...C...X..X...C...X...C.C.X..X.....","p":"1,3,1,1","sol":["20|1|"],"tags":[],"r":0},{"b":".....X.CXC.....x..x.C.CX.......C....","p":"2,1,0,3","sol":["26|1|"],"tags":["Y"],"r":1},{"b":"....X..X......C......C.Cx.X.X.......","p":"1,4,2,1","sol":["13|1|"],"tags":["Patched pair"],"r":1},{"b":"......X.X.......x..XCCX....x..XC....","p":"1,4,0,1","sol":["13|1|"],"tags":["Knock-off"],"r":1},{"b":"..X.........C..XCCX.C.........X.C..C","p":"1,1,0,4","sol":["19|1|"],"tags":["Knock-off"],"r":1},{"b":"X.....k..X....C.C......CC.X..X....C.","p":"0,2,0,4","sol":["11|1|"],"tags":[],"r":1},{"b":"........X.X.....C.C.C.X...X.C.......","p":"2,2,0,4","sol":["14|1|"],"tags":[],"r":1},{"b":"..Xx.......x..C.......X.X.x.C.C.X.C.","p":"1,3,1,0","sol":["35|1|"],"tags":[],"r":1},{"b":"..X.kXC.C.......C...X.x.......x.x..x","p":"2,2,0,1","sol":["14|1|"],"tags":[],"r":1},{"b":".....x..X.........C.C.CX...X.....C..","p":"2,2,1,3","sol":["29|1|"],"tags":[],"r":1},{"b":"C..C.kC.X.X.X.C.....C.....X.......X.","p":"0,2,2,1","sol":["15|1|"],"tags":[],"r":1},{"b":"..k.X.C.C.....X.C........X.X.C......","p":"0,3,3,1","sol":["17|1|"],"tags":["Patched pair"],"r":1},{"b":".C...XX.......C.X......C...C.......X","p":"2,2,1,3","sol":["33|1|"],"tags":[],"r":1},{"b":"..XC........C.C..X...x.....C.CX.X..x","p":"1,2,0,2","sol":["34|1|"],"tags":["Knock-off"],"r":1},{"b":"........X...X...C.C.C.....X....C..x.","p":"1,3,0,4","sol":["14|1|"],"tags":[],"r":1},{"b":"....X.......C.C.X........C........C.","p":"0,4,3,3","sol":["31|1|"],"tags":["Y"],"r":1},{"b":"....C..X....C.C.XC..x...X.X.x.......","p":"1,3,1,1","sol":["8|1|"],"tags":[],"r":1},{"b":".xC.C...x....C..X.C......XC..Xx..x..","p":"2,1,1,0","sol":["7|1|"],"tags":["Knock-off"],"r":1},{"b":".XC..X....X.XkX.C.........C..X...X..","p":"0,4,1,0","sol":["31|1|"],"tags":["Open pair"],"r":1},{"b":"C...C..X.....C.C.X.X........k.XC.X..","p":"0,2,1,2","sol":["20|1|"],"tags":[],"r":1},{"b":".......x.X.X...x..CX.C.C....X..C....","p":"1,3,1,1","sol":["27|1|"],"tags":[],"r":1},{"b":"..kXXkC..C....C.X..X.........C...X..","p":"0,2,1,2","sol":["15|1|"],"tags":[],"r":1},{"b":"X.....k.XCkX......C.XCx.......CX.C..","p":"0,1,0,2","sol":["4|1|16"],"tags":["Take-back","Knock-off"],"r":1},{"b":"....XC..C..CC...Xx..X.C.......xX..C.","p":"0,2,0,2","sol":["1|1|"],"tags":[],"r":1},{"b":"..CX...X......CXX...x...C..X........","p":"2,3,2,0","sol":["13|1|"],"tags":["Open pair"],"r":1},{"b":".....X....C....x..C.CXC........X.CX.","p":"1,2,2,1","sol":["4|1|"],"tags":["Knock-off"],"r":1},{"b":".........C...C.....X..C....X......C.","p":"1,3,3,3","sol":["3|1|"],"tags":["Patched pair"],"r":1},{"b":".X.......X...X..C......C...C.XX...X.","p":"1,4,1,1","sol":["32|1|"],"tags":[],"r":1},{"b":".XC.C.......XXC..........C...X...C..","p":"0,3,0,4","sol":["15|1|"],"tags":["Quiet move"],"r":2},{"b":".....x.C.......C.CX........X........","p":"3,2,2,3","sol":["6|1|"],"tags":["Patched pair"],"r":2},{"b":"C.......C..X.......X.CX.......X.XCCX","p":"1,2,1,1","sol":["20|1|"],"tags":[],"r":2},{"b":"...CX.......C.XCX..........C...C.X.C","p":"1,1,0,4","sol":["10|1|"],"tags":["Knock-off"],"r":2},{"b":"...X.x.C.......C.C..X.........X.....","p":"3,2,2,2","sol":["6|1|"],"tags":["Patched pair"],"r":2},{"b":".X.X.....C.C.X....CxCX............C.","p":"1,2,1,2","sol":["15|1|"],"tags":[],"r":2},{"b":".X..XX...x....C.CX.....C....XX....C.","p":"0,4,1,0","sol":["15|1|"],"tags":[],"r":2},{"b":"....CXC.....X.X.CXC........C..X....C","p":"1,1,0,3","sol":["11|1|"],"tags":["Knock-off"],"r":2},{"b":"C.kX...XxX....C..C.X.C..C...x.....X.","p":"0,2,0,1","sol":["13|1|"],"tags":[],"r":2},{"b":"....Xx.Cx.C........XC.X.C.......C...","p":"2,1,3,0","sol":["26|1|"],"tags":["Open pair"],"r":2},{"b":"..C......X.CX.C.x.....C.XxC.......X.","p":"2,1,1,1","sol":["7|1|"],"tags":["Bent","Knock-off"],"r":2},{"b":"X...X.C.X.........xCCX.........X.XCC","p":"0,3,1,0","sol":["12|1|"],"tags":["Patched pair"],"r":2},{"b":"......X.......X...C.C.CX..X...X...k.","p":"1,3,2,1","sol":["29|1|"],"tags":[],"r":2},{"b":".X..XCCCx..C.....X...C...k...X.X.X..","p":"0,2,1,0","sol":["0|1|"],"tags":[],"r":2},{"b":"....X.X.......C.C.X.....C.X...x...X.","p":"3,2,2,0","sol":["17|1|"],"tags":["Open pair"],"r":2},{"b":"....x..xx.C.........XCX.......X..C.C","p":"3,1,2,0","sol":["27|1|"],"tags":["Open pair"],"r":2},{"b":"..X.CX.x....C..X...Xx..X...C......C.","p":"1,3,1,0","sol":["21|1|"],"tags":[],"r":2},{"b":"X...C..X....k.CX.C.......C.X.C.....X","p":"0,2,2,1","sol":["30|1|"],"tags":[],"r":2},{"b":"X.....C.X...X...C...C.....xkX...X..C","p":"0,3,1,1","sol":["14|1|"],"tags":[],"r":3},{"b":"..x.XC......C.XCCx.......XCX........","p":"2,1,1,1","sol":["10|1|"],"tags":["Knock-off"],"r":3},{"b":".......X.C.......C...C...xX......x..","p":"2,3,0,4","sol":["3|1|"],"tags":[],"r":3},{"b":"...C.X.C.X.xXx.k.k...C.X...X........","p":"1,2,1,0","sol":["0|1|"],"tags":["Open pair"],"r":3},{"b":"k....X..X.C.......C.C.......C..C....","p":"1,1,1,5","sol":["19|1|"],"tags":[],"r":3},{"b":"........X..k.....XC.C...X...C.......","p":"2,2,1,4","sol":["29|1|"],"tags":["Patched pair"],"r":3},{"b":"X.X.XC......C.C....X..C.........C.X.","p":"1,2,1,2","sol":["23|1|"],"tags":["Patched pair"],"r":3},{"b":"..........C...C...Cx...CX.C.X..X.C..","p":"1,1,0,4","sol":["13|1|"],"tags":[],"r":3},{"b":".....XC.C.C.Xx......X..X....C.X....k","p":"1,2,2,0","sol":["15|1|"],"tags":["Open pair"],"r":3},{"b":"CX.C...........X..X......C.C.XxX...C","p":"1,2,0,2","sol":["19|1|"],"tags":["Knock-off"],"r":3},{"b":"..C......X.XX.C......xC.x.C...C.....","p":"2,1,1,2","sol":["25|1|"],"tags":["Knock-off"],"r":3},{"b":"x......XxCCx.......Xx.k...X.C.k.....","p":"1,2,1,0","sol":["5|1|"],"tags":[],"r":3},{"b":"C..X........X.XCCx..x....C..X.....X.","p":"2,2,1,0","sol":["11|1|"],"tags":["Patched pair"],"r":3},{"b":"..X.C.C.X..C..C.....C.X...X...X.....","p":"1,2,2,1","sol":["3|1|"],"tags":["Bookends"],"r":3},{"b":"....X..C.C.......C...X..X....k.X...X","p":"2,2,3,0","sol":["6|1|"],"tags":["Open pair"],"r":4},{"b":"......x.X.C.......CXC....x...C.C.CX.","p":"1,1,1,2","sol":["13|1|"],"tags":["Knock-off"],"r":4},{"b":"X.C.X......CX.C......X.XX.C...XC....","p":"2,1,1,0","sol":["8|1|"],"tags":[],"r":4},{"b":"CXXkX..C.C....X.X..C.............X.C","p":"0,2,1,1","sol":["25|1|"],"tags":[],"r":4},{"b":"C......X.X.......C.C.C...X.X.X....C.","p":"1,2,2,1","sol":["13|1|"],"tags":[],"r":4},{"b":"..C.....C.X.X.X.....C..CC..X...X....","p":"1,2,0,3","sol":["26|1|"],"tags":["Knock-off"],"r":4},{"b":".X.X......X.xCCX........xX.........C","p":"2,3,1,0","sol":["18|1|"],"tags":[],"r":4},{"b":"......xX.X.x.........C.C.C..........","p":"3,2,2,2","sol":["24|1|"],"tags":["Patched pair"],"r":4},{"b":"...X...X...XC..C.C.....xXC.X...X....","p":"2,2,1,0","sol":["30|1|"],"tags":["Open pair"],"r":4},{"b":".x.CX....X.XXC...C..xC........k..X..","p":"0,3,1,0","sol":["15|1|"],"tags":[],"r":4},{"b":"C.X....Cx.X.C.X......X..CX..C..C...X","p":"0,2,0,1","sol":["3|1|"],"tags":[],"r":4},{"b":"........X.........C.C...X...C..X....","p":"0,5,1,4","sol":["29|1|"],"tags":["Patched pair"],"r":4},{"b":".X.XX.......C.CxC..k......X....C...C","p":"0,2,3,0","sol":["21|1|"],"tags":["Open pair"],"r":4},{"b":".C...C.....k..C.X.X.kX....C...X.C..X","p":"0,1,0,3","sol":["13|1|27"],"tags":["Take-back","Knock-off"],"r":4},{"b":".X..C..Ck...X..X..x.C.X.kC....x.....","p":"1,1,2,0","sol":["26|1|24-25-26"],"tags":["Graduation"],"r":5},{"b":"X...C..C..X..........X..X.C....C..Ck","p":"0,2,1,3","sol":["30|1|"],"tags":[],"r":5},{"b":"X.X........CC.C.C....X.x.......X....","p":"3,1,2,1","sol":["13|1|"],"tags":[],"r":5},{"b":".X..X.C....C..C.C..X.x.XC..XC..X....","p":"1,1,0,1","sol":["10|1|"],"tags":["Knock-off"],"r":5},{"b":".X...CX...x....C....C...Xx...X..CxCC","p":"1,1,0,1","sol":["26|1|"],"tags":["Bookends","Knock-off"],"r":5},{"b":"..C.X......xX.C.......X.X.C.......CX","p":"1,3,0,2","sol":["33|1|"],"tags":[],"r":5},{"b":"X.C.Xk........Ck.........XCx........","p":"1,2,1,3","sol":["33|1|"],"tags":[],"r":6},{"b":"x.......x.x.k.....xCCxC.....C...x..x","p":"3,0,1,0","sol":["26|0|12-19-26"],"tags":["Graduation","Knock-off"],"r":6},{"b":"...C.XX.......CXC.C.X......C...X....","p":"0,3,2,1","sol":["19|1|"],"tags":[],"r":6},{"b":"CX.....C..X.X.X...C....X..C.C......X","p":"0,3,0,2","sol":["27|1|"],"tags":[],"r":6},{"b":"k..C...C.X..X..C.X........C..C....X.","p":"1,1,1,3","sol":["22|1|"],"tags":["Knock-off"],"r":6},{"b":".k..C........X.C........XxC........k","p":"1,2,2,3","sol":["27|1|"],"tags":["Quiet move"],"r":7},{"b":".C...X.X.X..C.x..CX..C...C.....xX...","p":"1,2,0,1","sol":["19|1|"],"tags":["Knock-off"],"r":7},{"b":"......kX.CXk......xCCX.......XxX.C..","p":"1,1,1,0","sol":["24|0|"],"tags":["Knock-off","Kitten, not cat"],"r":7},{"b":"C....k..C....X..X....C.C.C.......X.x","p":"0,2,0,4","sol":["22|1|"],"tags":[],"r":7},{"b":".x.C..XC..C......XX.X.C.......C.X.X.","p":"2,1,1,0","sol":["8|1|"],"tags":["Knock-off"],"r":7},{"b":"x....xk.X.x.........x.X..C.C......CX","p":"2,2,1,0","sol":["24|1|"],"tags":[],"r":8},{"b":"....C..XC.X.....X.X.C......XCCkC..X.","p":"0,1,1,1","sol":["9|1|"],"tags":["Bookends"],"r":8},{"b":".....CX...C.X..x....C.......XX..X...","p":"1,4,2,0","sol":["8|1|"],"tags":[],"r":8},{"b":".X..X.....C.....C...X.x.....X.C..X..","p":"4,1,2,0","sol":["23|0|"],"tags":["Kitten, not cat"],"r":8},{"b":".C..C..x...XCXCkXx......X.X.......Ck","p":"0,1,1,0","sol":["33|1|35"],"tags":["Open pair","Take-back"],"r":8},{"b":"X........X....x.XC.C.C......C....X.X","p":"3,1,2,0","sol":["22|1|"],"tags":[],"r":8},{"b":"X.x...CX.C......C.X.Cx.XC.....C...X.","p":"1,1,1,0","sol":["13|1|"],"tags":["Knock-off"],"r":9},{"b":".....xXCCx..X......x..C.X........xC.","p":"3,1,1,0","sol":["29|1|"],"tags":[],"r":9},{"b":"...Ck..X...X.......X.C..xC..X..C...C","p":"0,2,1,2","sol":["15|1|"],"tags":[],"r":9},{"b":".........C.X.X.....C.X...X...X...C.x","p":"2,3,2,0","sol":["24|1|"],"tags":["Open pair"],"r":9},{"b":"..........x....x.....C...x.C.X.X.x.X","p":"3,3,1,0","sol":["32|1|"],"tags":[],"r":11},{"b":".X....C..C.C......xx.X.C.C...X.X.X..","p":"1,2,1,0","sol":["2|1|"],"tags":["Open pair"],"r":11},{"b":".C.C..X...Xx.x......C.XC...C..XC..X.","p":"1,1,0,1","sol":["26|1|"],"tags":[],"r":12},{"b":".X..C...C......k...X.XX....k..CxX...","p":"1,2,2,0","sol":["13|1|"],"tags":["Open pair"],"r":14},{"b":"x.C.XX....C..X.C....x..XX...C...C...","p":"2,1,1,0","sol":["8|1|"],"tags":[],"r":15},{"b":"....xX.xCCX.C....C..C.XX.....C.X....","p":"1,1,1,0","sol":["19|1|"],"tags":[],"r":17},{"b":".......X.X.CC.......X.kC...C.XC...C.","p":"0,1,3,1","sol":["32|1|22"],"tags":["Take-back","Quiet move"],"r":18},{"b":"...C...X.....C.X.X.X.C......X.XC....","p":"2,2,2,0","sol":["6|1|"],"tags":["Open pair"],"r":18},{"b":"X..X........C.CxX.....C...X.C.C.X.x.","p":"2,1,1,0","sol":["33|0|"],"tags":["Kitten, not cat"],"r":20},{"b":"C.........X...X.C.....C.X.C.x.X...X.","p":"3,1,2,0","sol":["35|0|"],"tags":["Kitten, not cat"],"r":21},{"b":"X.X..CC.......X...C...X...C.C..X..X.","p":"1,2,2,0","sol":["33|1|"],"tags":["Open pair"],"r":23},{"b":"x..CX...x..XkC.C.X.......x..x.......","p":"2,2,1,0","sol":["2|1|"],"tags":["Open pair"],"r":27},{"b":".C.....X.X.CX..k..C.CC.XXx..k....X..","p":"1,0,0,1","sol":["2|0|15"],"tags":["Take-back","Quiet move"],"r":28},{"b":".C.Xk.X.....CXxCCX..k...x.X..k......","p":"0,1,1,0","sol":["23|1|20"],"tags":["Take-back"],"r":28},{"b":".....x...X.k..C.C.C....x..X..kk...xk","p":"0,1,1,2","sol":["13|1|"],"tags":[],"r":31},{"b":"x..........Ck.X.....xC.XxC.X.......X","p":"1,3,1,0","sol":["26|1|"],"tags":["Open pair"],"r":33},{"b":".X....C....X.......XxCCXC......X...C","p":"2,1,2,0","sol":["29|1|"],"tags":[],"r":35},{"b":".X.CXX......C.X.X......XCX..C.......","p":"1,3,1,0","sol":["30|1|"],"tags":["Open pair"],"r":37},{"b":".X........C....X..xCCxC..k...C..X.X.","p":"1,1,0,2","sol":["13|1|13-19-25"],"tags":["Y","Graduation","Knock-off"],"r":40},{"b":"C..x.....C...X.C..k..x.XX.X.CX.C....","p":"1,1,1,0","sol":["7|1|"],"tags":[],"r":44},{"b":"C...C.....C...X.X......x.X..........","p":"2,3,4,0","sol":["17|1|"],"tags":[],"r":50}],"win3":[{"b":"C.XCxX.C......X.X.......C...XC.C....","p":"0,2,0,2","sol":["15|1|"],"tags":[],"r":0},{"b":"C.C...........C.X..X....C.kXx...C...","p":"0,2,1,3","sol":["21|1|"],"tags":[],"r":0},{"b":"CX...X.k..C......XC.X.......X.......","p":"2,2,3,0","sol":["15|1|"],"tags":["Open pair"],"r":0},{"b":"......kX..X.......x..C.....X....kC.C","p":"0,3,1,3","sol":["14|1|"],"tags":[],"r":0},{"b":".....x.X..X....C...X....X.C.......C.","p":"2,3,2,1","sol":["31|1|"],"tags":["Knock-off"],"r":0},{"b":".....X..X........XC...C....X.X.x...k","p":"2,3,2,0","sol":["15|1|"],"tags":["Open pair"],"r":0},{"b":"X..........X..C......X...C.X.CX.....","p":"0,5,2,1","sol":["20|1|"],"tags":[],"r":0},{"b":".C........Cx..X.X.Xx...CC.C.kX..X...","p":"1,1,1,0","sol":["20|1|"],"tags":["Open pair"],"r":0},{"b":".X...X...CxC.X...X......XC..X.....C.","p":"2,2,1,0","sol":["21|1|"],"tags":[],"r":0},{"b":"C.......X.C.C.C.X......X..X.......C.","p":"1,2,1,3","sol":["21|1|"],"tags":[],"r":0},{"b":".CX...C...X..XC.C.X........X..C.....","p":"0,3,1,2","sol":["20|1|"],"tags":[],"r":0},{"b":"XCk.C.....X.X.C.......CxC......XX.X.","p":"0,2,0,1","sol":["26|1|"],"tags":["Knock-off"],"r":0},{"b":"..C..X......X.C....X....k..C.C......","p":"2,1,0,5","sol":["7|1|"],"tags":["Knock-off"],"r":0},{"b":"..x.X.C.......C.C..C..k......CX.....","p":"2,0,2,3","sol":["15|0|15-22-29"],"tags":["Graduation","Quiet move"],"r":0},{"b":".X....xCX.X..........C.......X.C....","p":"2,3,2,1","sol":["0|1|"],"tags":[],"r":0},{"b":"...C..k..C........kX.X.C.Xx.k.x.....","p":"2,0,3,0","sol":["33|0|23-28-33"],"tags":["Graduation","Quiet move"],"r":0},{"b":"...XC.....xX..X.X.......XC..C......X","p":"2,3,1,0","sol":["21|1|"],"tags":["Open pair"],"r":0},{"b":"..X.C.......C..C.C.X....kx..........","p":"0,3,1,4","sol":["20|1|"],"tags":[],"r":0},{"b":"...C.C..C.kX.X.X.x.......k.C...X.xX.","p":"0,2,0,1","sol":["20|1|"],"tags":[],"r":0},{"b":"....Xx.X..C..C.......C...X..........","p":"0,5,0,4","sol":["12|1|"],"tags":[],"r":0},{"b":".....x..X.C.......X.C.X.C...........","p":"0,5,1,3","sol":["15|1|"],"tags":[],"r":0},{"b":".X..X..........X...C.......C.CC....k","p":"0,3,1,4","sol":["18|1|"],"tags":["Patched pair"],"r":0},{"b":"CX..C..........X.CCC.Xk........X...X","p":"2,0,3,0","sol":["27|0|17-22-27"],"tags":["Graduation","Quiet move"],"r":0},{"b":"......C..X.........X.C.CXC.X.......C","p":"1,2,1,3","sol":["14|1|"],"tags":[],"r":0},{"b":"...C.XxCC.x.........xX.CC...k...X...","p":"2,0,1,1","sol":["33|0|23-28-33"],"tags":["Graduation","Quiet move"],"r":0},{"b":"X...X.....C...C.......CX.X.X.....xX.","p":"0,5,0,1","sol":["29|1|"],"tags":["Knock-off"],"r":0},{"b":"......X..CXX......XxC.C.....X.X....C","p":"1,3,0,1","sol":["25|1|"],"tags":["Knock-off"],"r":0},{"b":"..X...C.......Cx.C....C..X.X.......X","p":"2,2,0,3","sol":["21|1|"],"tags":[],"r":0},{"b":"..C....X......C.X..X.........X......","p":"2,4,3,1","sol":["21|1|"],"tags":[],"r":0},{"b":"......X.C.XC......CCX....x.kX..C....","p":"1,1,2,1","sol":["3|1|"],"tags":[],"r":0},{"b":"X....X..X.C.C..X.....C...X.C.....X.C","p":"1,2,1,1","sol":["14|1|"],"tags":["Bent"],"r":0},{"b":".....X...X........Cx.C.C.X..x...X...","p":"1,4,1,1","sol":["20|1|"],"tags":[],"r":0},{"b":"C...X..XC.X.....C...C.....x...X.X.X.","p":"1,3,0,1","sol":["25|1|"],"tags":["Knock-off"],"r":0},{"b":"...C.x.C...Xk...X.X.C...C...X..C....","p":"0,2,1,2","sol":["21|1|"],"tags":[],"r":0},{"b":".XxC.........X.X.C......C..C.CX...Xk","p":"0,2,1,1","sol":["20|1|"],"tags":[],"r":0},{"b":".....X.X......X.C...C.......X.X.....","p":"2,4,2,1","sol":["19|1|"],"tags":[],"r":0},{"b":"..x...x.....XC.X.........X.CX......C","p":"3,2,1,1","sol":["20|1|"],"tags":[],"r":0},{"b":".C.C....k.k.X.CX....X.C.X.....x.C...","p":"0,1,2,1","sol":["13|1|10"],"tags":["Take-back","Knock-off"],"r":0},{"b":"..C...x.X.......X..X......C....X.C..","p":"2,3,2,1","sol":["21|1|"],"tags":[],"r":0},{"b":"C..C.X...X...X.C...........X.C......","p":"1,3,1,3","sol":["21|1|"],"tags":[],"r":0},{"b":"...x....kC......X..X.x......X....C..","p":"1,4,3,0","sol":["15|1|"],"tags":["Open pair"],"r":0},{"b":".X.C..........XXC...C...........X..x","p":"1,4,2,1","sol":["19|1|"],"tags":[],"r":0},{"b":".........C........C.C........kkX..X.","p":"1,2,1,5","sol":["4|1|"],"tags":[],"r":1},{"b":"x...X..C...xx.C...k..X.CC.....x...X.","p":"2,1,1,0","sol":["16|1|"],"tags":["Knock-off"],"r":1},{"b":"....X....C.C.C...X...X.........C..C.","p":"1,2,2,3","sol":["14|1|"],"tags":[],"r":1},{"b":"X...X.CX...C..C......XCX.X.....C...C","p":"0,2,0,2","sol":["29|1|"],"tags":[],"r":1},{"b":"....XX......XC.X.C..........X...C...","p":"3,2,3,0","sol":["14|1|"],"tags":["Open pair"],"r":1},{"b":"X.C.C.......C.X.X.X........C.XxC...C","p":"0,2,0,2","sol":["20|1|"],"tags":[],"r":1},{"b":".XCxXCX.C...C.X.........C.X.X......C","p":"0,2,0,1","sol":["13|1|"],"tags":["Knock-off"],"r":1},{"b":".....XC..C........C.XCX.......X.C..C","p":"1,1,0,4","sol":["27|1|"],"tags":[],"r":1},{"b":"x........X..C....C.C.C....X.X.......","p":"3,1,3,1","sol":["22|1|"],"tags":[],"r":1},{"b":"..X....C.Cx...xX...C.CX.........C.X.","p":"1,2,1,1","sol":["27|1|"],"tags":["Knock-off"],"r":1},{"b":"X.X.XC.CX...C......C..X...X.....CX..","p":"0,3,0,1","sol":["9|1|"],"tags":["Knock-off"],"r":1},{"b":"k.C...X.......C.X.........C.X.......","p":"0,4,0,5","sol":["32|1|"],"tags":[],"r":1},{"b":"......x.......C.....xX..C....xXX..x.","p":"3,3,1,0","sol":["7|1|"],"tags":["Open pair","Knock-off"],"r":1},{"b":".C.......C.X.......C..X.......C..X..","p":"2,2,1,4","sol":["10|1|"],"tags":["Knock-off"],"r":1},{"b":"....X...X...C.C...X...XC..X.......X.","p":"0,5,1,1","sol":["20|1|"],"tags":[],"r":1},{"b":"...X...X.C.....X.C.Cx......X........","p":"2,3,2,1","sol":["24|1|"],"tags":[],"r":1},{"b":"......X..X.X.......C..CX.X.........X","p":"0,6,2,0","sol":["21|1|"],"tags":["Open pair","Quiet move"],"r":1},{"b":"X.......XC.X.......X.C......X..C....","p":"1,4,2,1","sol":["14|1|"],"tags":[],"r":1},{"b":"...C..x.XX.C...C..X........x.XC.C.X.","p":"1,2,1,0","sol":["21|1|"],"tags":["Open pair"],"r":1},{"b":"k....x.CC...x.x.....C.XXx.k.....X..k","p":"2,0,1,0","sol":["25|0|"],"tags":["Knock-off"],"r":1},{"b":"C.......C.X.......C.X.x............k","p":"1,3,1,4","sol":["9|1|"],"tags":[],"r":1},{"b":".C...CXX..X.......X..C.......C.C..C.","p":"0,2,1,3","sol":["13|1|"],"tags":["Knock-off"],"r":1},{"b":"k....C.X.C.X......X.X.C.......kxC..X","p":"1,1,2,0","sol":["3|1|"],"tags":["Open pair"],"r":2},{"b":"...k.C.X..C...Xx.xX.x.......x.......","p":"2,3,1,0","sol":["22|1|"],"tags":["Knock-off"],"r":2},{"b":".....CXC.X.........Xkx.CX.C.X....C..","p":"0,2,0,2","sol":["13|1|"],"tags":["Knock-off"],"r":2},{"b":"...C...X...X.......X.....C.C...C....","p":"2,2,2,3","sol":["14|1|"],"tags":[],"r":2},{"b":"X...X..C.x.X.........X.C.......C..XC","p":"1,3,2,0","sol":["14|1|"],"tags":["Open pair"],"r":2},{"b":".........X.C.C.C.....X........CX....","p":"1,3,1,4","sol":["14|1|"],"tags":[],"r":2},{"b":"kX.....C.C...X.....X...C.C..X......C","p":"0,2,1,3","sol":["21|1|"],"tags":["Quiet move"],"r":2},{"b":"...x..Cx..x..C......xX.k.C...x....X.","p":"1,3,0,1","sol":["9|1|"],"tags":["Knock-off"],"r":2},{"b":"X......C.k....CxC.....x..xX.X....k.k","p":"2,0,2,0","sol":["2|0|2-9-16"],"tags":["Graduation","Quiet move"],"r":2},{"b":".k.C..X.....C..C.......C..X.X.X.....","p":"1,2,3,1","sol":["14|1|"],"tags":[],"r":2},{"b":"........X...........C.C..X...X...C.k","p":"2,2,2,3","sol":["19|1|"],"tags":[],"r":2},{"b":".....C.X.C......X....C.XX.X.....C.k.","p":"0,3,0,3","sol":["19|1|"],"tags":["Knock-off"],"r":2},{"b":"X..C....x....X.C.X....x.C..CXC..X...","p":"1,2,0,1","sol":["21|1|"],"tags":[],"r":2},{"b":"...XXk..C.X.C.x.....C.XC......x..X..","p":"1,2,1,0","sol":["25|1|"],"tags":["Open pair","Knock-off"],"r":2},{"b":".......C.X.......C.X.C........xCX..X","p":"2,2,1,2","sol":["20|1|"],"tags":[],"r":2},{"b":"...C.....X...X.C......X.X.C.......xk","p":"0,4,1,2","sol":["21|1|"],"tags":[],"r":2},{"b":"......C.XX.x...x...X.C..............","p":"3,3,3,0","sol":["27|1|"],"tags":["Open pair","Quiet move"],"r":2},{"b":".......X..X.C.C.......C...X...k.....","p":"2,2,1,4","sol":["21|1|"],"tags":[],"r":2},{"b":".......CxC........X.X.XC........kCXx","p":"0,3,1,1","sol":["15|1|"],"tags":[],"r":3},{"b":".....X..X.x.......X.X.C...X...C...C.","p":"1,4,2,0","sol":["16|1|"],"tags":["Open pair"],"r":3},{"b":".X.x.C...C...........XCC.....x...X.C","p":"2,1,0,3","sol":["28|1|"],"tags":["Knock-off"],"r":3},{"b":"k....x.XC..........X.C......x.X..C.X","p":"2,2,1,1","sol":["15|1|"],"tags":[],"r":3},{"b":"..C.X.......XC.X.x...C.....x...X..k.","p":"2,2,0,2","sol":["14|1|"],"tags":[],"r":3},{"b":"...X.....xCC..k....C.X.C......X...XX","p":"2,1,2,0","sol":["16|0|"],"tags":["Kitten, not cat"],"r":3},{"b":"k......x..X...X.........X...C.x...x.","p":"2,4,2,0","sol":["22|1|"],"tags":["Open pair","Quiet move"],"r":3},{"b":"...C...X.X.k......C.X.C.......x..XX.","p":"1,3,2,0","sol":["14|1|"],"tags":[],"r":3},{"b":"C...CX..X...C....X....C.X.C.X.......","p":"1,2,1,2","sol":["14|1|"],"tags":[],"r":3},{"b":"......X.......CX.Cx.X.k........X..X.","p":"0,5,2,0","sol":["8|1|"],"tags":["Open pair","Quiet move"],"r":3},{"b":"X...xCX.X...C...CX..C.X........C..X.","p":"1,2,0,1","sol":["11|1|"],"tags":["Knock-off"],"r":4},{"b":"...X...C.......XXC..kC...kXCX.x..x..","p":"1,1,1,0","sol":["24|0|"],"tags":["Knock-off","Kitten, not cat"],"r":4},{"b":"......X.C......X...C.......CX....x..","p":"1,4,1,3","sol":["2|1|"],"tags":[],"r":4},{"b":"X................X.C.C.....X.C.X....","p":"0,5,1,3","sol":["20|1|"],"tags":[],"r":4},{"b":"..X....kx.x.C.C.C...C.....xkx.X.....","p":"2,0,1,1","sol":["25|0|"],"tags":["Quiet move"],"r":4},{"b":"...xCCX....XX.C..k....x..XkCX.......","p":"1,1,1,0","sol":["8|0|"],"tags":["Knock-off","Kitten, not cat"],"r":5},{"b":"X.x.X.........X..CC.C.....X.C.k...Xk","p":"1,1,2,0","sol":["22|1|"],"tags":["Open pair"],"r":5},{"b":".......X...X.CkX.C.....CX..Cx..C.X..","p":"2,0,2,0","sol":["12|0|12-13-14"],"tags":["Graduation","Quiet move"],"r":5},{"b":"....CXX.C..........C..X....X....C...","p":"1,3,1,3","sol":["20|1|"],"tags":[],"r":5},{"b":"...X.C.......C.X.........XCXC......X","p":"1,3,2,1","sol":["14|1|"],"tags":[],"r":6},{"b":"..C....Cx..CX.X.X....C...x.xXC.C....","p":"1,1,0,1","sol":["26|1|"],"tags":[],"r":6},{"b":"x.X..XCk..C.C.X...X..XCC.....X.C....","p":"0,1,0,1","sol":["28|1|"],"tags":["Knock-off"],"r":6},{"b":"...C..k.....XCX.CX.......XC.X.......","p":"2,1,3,0","sol":["20|0|6-13-20"],"tags":["Graduation","Kitten, not cat","Quiet move"],"r":6},{"b":"k.....X.C.C........X.X.C......CCX.Xk","p":"0,1,1,2","sol":["20|1|35"],"tags":["Take-back"],"r":7},{"b":".....CC...k.......CkC.C....X.X..X...","p":"0,1,2,3","sol":["28|1|19"],"tags":["Take-back","Knock-off"],"r":8},{"b":"...CkX...XC..C...x....X.X.xXk.C...C.","p":"0,1,0,1","sol":["15|1|34"],"tags":["Take-back"],"r":8},{"b":"C..X.X.X......C.X.......C..X.X.C.C..","p":"0,3,1,1","sol":["15|1|"],"tags":[],"r":9},{"b":"...C.........XC.X.........C.XCC...CX","p":"1,1,3,1","sol":["31|1|"],"tags":[],"r":9},{"b":".k....C..X.CX......C..CX..X...X...C.","p":"0,2,1,2","sol":["18|1|"],"tags":[],"r":10},{"b":"k..........X..C......X....Xx.Cx....x","p":"2,3,2,0","sol":["7|1|"],"tags":["Open pair"],"r":11},{"b":"..X...XxC.C........kX.....CX..X.C.k.","p":"1,1,2,0","sol":["1|0|"],"tags":["Kitten, not cat"],"r":15},{"b":"X.XC.C......CC.X.........X.X.......C","p":"3,0,3,0","sol":["4|0|3-4-5"],"tags":["Graduation","Quiet move"],"r":15},{"b":".......C..C.........X.C.........xC..","p":"2,2,0,6","sol":["23|1|"],"tags":[],"r":16},{"b":".X.X......X.k.CX..x.k.C.xX......C..C","p":"1,1,1,0","sol":["13|1|22-27-32"],"tags":["Open pair","Graduation","Knock-off"],"r":17},{"b":"C...X....C....C...CX.X.......Cx.....","p":"2,1,1,3","sol":["13|1|"],"tags":[],"r":20},{"b":"......x.X.XCC...X..C...Ck...X..C.X..","p":"2,0,2,0","sol":["17|0|11-17-23"],"tags":["Graduation","Quiet move"],"r":21},{"b":".x......C.x.x.....C.C....X.x.Xk.X..C","p":"2,1,1,0","sol":["13|1|"],"tags":["Open pair","Knock-off"],"r":25}],"save":[{"b":"..X....C.XC........XCkX.......X..C..","p":"2,1,1,2","sol":["26|1|"],"tags":[],"r":1},{"b":".C.X.C...X.XC..C.......Ck.X.XX.....X","p":"1,1,1,0","sol":["13|1|","21|0|"],"tags":[],"r":4},{"b":".....C..X.X........C..C..Xx...CXX.X.","p":"3,1,1,0","sol":["18|0|","33|1|"],"tags":["Kitten, not cat","Quiet move"],"r":19},{"b":".k....X.X..k.k.X...xXk...C.CxC....X.","p":"1,0,1,0","sol":["22|0|21"],"tags":["Take-back","Quiet move"],"r":26},{"b":"xC...C.k.Xk...x....CXX.C......C.X.X.","p":"0,1,1,0","sol":["6|1|","33|1|10"],"tags":["Knock-off"],"r":27},{"b":"k.C.C.xX...X.X.X.C.........C.X.C.X.C","p":"1,0,1,0","sol":["1|0|"],"tags":["Knock-off"],"r":42},{"b":"C..C.CX..XX.......XC.X.X......C.CkX.","p":"1,0,1,0","sol":["14|0|3"],"tags":["Take-back","Quiet move"],"r":43},{"b":"C.k.......x...X.k.X.CXXCX.x.k..C....","p":"0,1,1,0","sol":["15|1|25"],"tags":["Take-back"],"r":43},{"b":"kx......X.k.Ck....X.X.C.kC.x..x.X...","p":"0,1,0,1","sol":["7|1|","35|1|13"],"tags":["Knock-off"],"r":70},{"b":"..C........X.X.X.kCx.C.X.C.xk...X.C.","p":"1,0,0,1","sol":["9|0|18"],"tags":["Take-back","Quiet move"],"r":75},{"b":"C...C..X.XkX..X.C...x...X...C.xCk...","p":"1,0,1,0","sol":["25|0|4-10-16"],"tags":["Graduation","Knock-off"],"r":100}]};
+const PZ_SETS={win2:{name:'Win in 2',n:2,desc:'Find the move that guarantees three cats in a row on your next turn, whatever Gray does.'},
+  win3:{name:'Win in 3',n:3,desc:'Find the move that starts a forced win: three cats in a row within your next two turns, whatever Gray does.'},
+  save:{name:'Save',desc:'Gray threatens a forced win. Find the move that stops it.'}};
+const PZ_KEY='boop-puzzles-v1';
+let PZ=(()=>{try{return JSON.parse(localStorage.getItem(PZ_KEY))||null;}catch(e){return null;}})()||{set:'win2',idx:{win2:0,win3:0,save:0},solved:{}};
+const pzSave=()=>{try{localStorage.setItem(PZ_KEY,JSON.stringify(PZ));}catch(e){}};
+const pzState=x=>{const s=newState(0);const M={'.':0,k:1,C:2,x:-1,X:-2};s.b=Int8Array.from([...x.b].map(c=>M[c]));const q=x.p.split(',').map(Number);s.pool=[[q[0],q[1]],[q[2],q[3]]];return s;};
+const pzId=(set,x)=>set+':'+x.b+':'+x.p;
+const pzDone=set=>(PUZZLE_DATA[set]||[]).filter(x=>PZ.solved[pzId(set,x)]).length;
+// label each puzzle set in the Drills menu with progress; hide sets with no puzzles yet
+function renderPzOptions(){for(const k in PZ_SETS){const o=document.querySelector(`#drill-kind option[value=pz-${k}]`);if(!o)continue;const L=PUZZLE_DATA[k]||[];
+  o.hidden=o.disabled=!L.length;o.textContent=`${PZ_SETS[k].name} (${pzDone(k)}/${L.length} solved)`;}}
+// load the current puzzle of a set into the Drills board
+function loadRealPuzzle(set){const L=PUZZLE_DATA[set]||[];renderPzOptions();
+  if(!L.length){drillMsg.textContent='No puzzles in this set yet.';return;}
+  const i=((PZ.idx[set]||0)%L.length+L.length)%L.length;const x=L[i],id=pzId(set,x);
+  const theme=x.tags&&x.tags.length?`Theme: ${x.tags.join(', ')}. `:'';
+  const onDone=ok=>{if(ok&&!PZ.solved[id]){PZ.solved[id]=1;pzSave();renderPzOptions();drillMsg.innerHTML=pzLine(set,i,L,x);}};
+  const def={s:pzState(x),goal:'win',after:theme+'From an engine game.',onSolved:onDone};
+  if(set==='save')Object.assign(def,{mode:'defend'});else Object.assign(def,{n:PZ_SETS[set].n,firstKeys:x.sol});
+  drill.wins=null;drill.load(def);drillMsg.innerHTML=pzLine(set,i,L,x);}
+const pzLine=(set,i,L,x)=>`Puzzle ${i+1} of ${L.length}${PZ.solved[pzId(set,x)]?' · <b>solved</b>':''}${x.sol.length>1?' · two moves work':''}`;
+
 // ===== Auto-continue =====
 function autoNext(){try{return localStorage.getItem('boop-autonext')==='1';}catch(e){return false;}}
 function addAutoToggle(p){const l=document.createElement('label');l.className='check auto-wrap';
@@ -1739,11 +1963,11 @@ const TUT=[
   text:'You start with 8 kittens in your hand. On your turn, place one on any empty square. Try it.',
   after:'That’s a whole turn. Then Gray places one, and so on.'},
  {title:'Boop!',you:[],them:['d4'],pool:[[8,0],[7,0]],target:'c4',piece:'kit',
-  text:'Every piece you place boops its neighbours, in all 8 directions, one square straight away from it. Place a kitten on c4, next to Gray’s kitten.',
+  text:'Every piece you place boops its neighbors, in all 8 directions, one square straight away from it. Place a kitten on c4, next to Gray’s kitten.',
   after:'Gray’s kitten slid from d4 to e4. Booping works on your own pieces too, so watch where yours go.'},
  {title:'Boop several at once',you:['c4','e3'],them:['d4','c2'],pool:[[6,0],[6,0]],target:'d3',piece:'kit',
-  text:'One placement can boop every neighbour at once, yours and Gray’s alike. Place a kitten on d3 and watch all four pieces move.',
-  after:'Each piece moved one square straight away from d3: your c4 and e3, and Gray’s d4 and c2. Diagonal neighbours slide diagonally. If a boop slides three of your pieces into a row, that line counts too.'},
+  text:'One placement can boop every neighbor at once, yours and Gray’s alike. Place a kitten on d3 and watch all four pieces move.',
+  after:'Each piece moved one square straight away from d3: your c4 and e3, and Gray’s d4 and c2. Diagonal neighbors slide diagonally. If a boop slides three of your pieces into a row, that line counts too.'},
  {title:'Blocked boops',you:[],them:['d4','e4'],pool:[[8,0],[6,0]],target:'c4',piece:'kit',
   text:'Place a kitten on c4 again. This time there’s something behind Gray’s kitten.',
   after:'Nothing moved. A piece only gets booped if the square behind it is empty. There are no chain pushes.'},
@@ -1818,7 +2042,7 @@ class Tutorial{
     this.view.toast(m.win?'You win!':m.opt&&m.opt.kind==='line'?'Graduated!':'Nice');}
 }
 // ===== Version & feedback =====
-const APP_VERSION='1.4';
+const APP_VERSION='1.5';
 // Leave empty to auto-detect from a github.io address (USERNAME/USERNAME.github.io); set to 'owner/repo' to override
 const FEEDBACK_REPO='';
 (function(){
@@ -1854,8 +2078,8 @@ function showTab(name){
     lesson.root.querySelector('.actions').appendChild(nb);addAutoToggle(lesson);
     lesson.onAuto=()=>{if(curLesson<LESSONS.length-1){openLesson(curLesson+1);window.scrollTo(0,0);}};openLesson(0);}
   if(name==='drills'&&!drill){drill=new Puzzle(document.getElementById('drill-app'));
-    const nb=document.createElement('button');nb.className='btn';nb.textContent='Next puzzle';nb.onclick=()=>newDrill();
-    const acts=drill.root.querySelector('.actions');acts.insertBefore(nb,acts.firstChild);addAutoToggle(drill);drill.onAuto=()=>newDrill();newDrill();}
+    const nb=document.createElement('button');nb.className='btn';nb.textContent='Next puzzle';nb.onclick=()=>nextDrill();
+    const acts=drill.root.querySelector('.actions');acts.insertBefore(nb,acts.firstChild);addAutoToggle(drill);drill.onAuto=()=>nextDrill();newDrill();}
   if(name==='shapes'&&!shapePuzzle)buildShapesTab();
   if(name==='rules'&&!tutorial)tutorial=new Tutorial(document.getElementById('tut-app'));
   if(location.hash.slice(1)!==name)history.replaceState(null,'','#'+name);
@@ -1918,17 +2142,29 @@ function openLesson(i){
 }
 // drills
 let drillKind='shapes';const drillMsg=document.getElementById('drill-msg');
+let deckSeen=false; // has this session shown a saved mistake? (then an empty deck means it was cleared)
+document.getElementById('deck-to-drills').onclick=()=>{drillKind='shapes';newDrill();};
+document.getElementById('deck-to-play').onclick=()=>showTab('play');
 const DRILL_DESC={shapes:'One move builds a shape from the Shapes tab and forces the win. Find it.',
   c0:'Gray has only kittens in hand, so it can’t boop your cats. Force three in a row in two moves.',
   c1:'Gray holds a cat and can boop your cats once. Force three in a row in two moves.',
   k:'Nobody has cats yet. Force a graduation in two moves.',
   defend:'Gray has a move that builds a shape and forces a win. Find a move that stops it.',
-  deck:'Positions from your own games where you missed a win or let Gray in. Solve each cleanly twice to clear it.'};
+  deck:'Positions from your own games where you missed a win or let Gray in. Solve each cleanly twice to clear it.',
+  'deck-att':'Positions from your own games where you had a win and missed it. Solve each cleanly twice to clear it.',
+  'deck-def':'Positions from your own games where your move let Gray force a win. Find the move that stops it; solve each cleanly twice to clear it.',
+  'pz-win2':PZ_SETS.win2.desc,'pz-win3':PZ_SETS.win3.desc,'pz-save':PZ_SETS.save.desc};
+function nextDrill(){if(drillKind.startsWith('pz-')){const k=drillKind.slice(3);PZ.idx[k]=(PZ.idx[k]||0)+1;pzSave();}newDrill();}
 const kindSel=document.getElementById('drill-kind');kindSel.onchange=()=>{drillKind=kindSel.value;newDrill();};
 let drillGen=0;
 async function newDrill(){
-  const g=++drillGen;kindSel.value=drillKind;document.getElementById('drill-desc').textContent=DRILL_DESC[drillKind];
-  const deckOpt=kindSel.querySelector('option[value=deck]');deckOpt.textContent=`My mistakes (${SP.deck.length})`;
+  const g=++drillGen;renderPzOptions();kindSel.value=drillKind;document.getElementById('drill-desc').textContent=DRILL_DESC[drillKind];
+  // the mistakes deck shows an explanation instead of an empty board when there's nothing in it
+  const deckKind=drillKind==='deck-att'?'attack':drillKind==='deck-def'?'defend':null;const deckList=SP.deck.filter(d=>!deckKind||d.kind===deckKind);
+  const deckEmpty=drillKind.startsWith('deck')&&!deckList.length;
+  document.getElementById('deck-empty').hidden=!deckEmpty;document.getElementById('drill-app').hidden=deckEmpty;
+  {const n=k=>SP.deck.filter(d=>!k||d.kind===k).length;const set=(v,t)=>{const o=kindSel.querySelector(`option[value=${v}]`);if(o)o.textContent=t;};
+    set('deck',`All my mistakes (${n()})`);set('deck-att',`Missed wins (${n('attack')})`);set('deck-def',`Missed defenses (${n('defend')})`);}
   document.getElementById('shape-pick-wrap').hidden=drillKind!=='shapes'&&drillKind!=='defend';
   if(drillKind==='shapes'||drillKind==='defend'){
     const box=document.getElementById('shape-picks');if(!box.children.length)buildShapePicks();else renderShapeProgress();
@@ -1944,13 +2180,17 @@ async function newDrill(){
     const h=document.getElementById('shape-hint');if(h)h.onclick=()=>{drillMsg.textContent=defend?`Gray is threatening the ${d.shape.name}.`:`Look for the ${d.shape.name}.`;};
     return;
   }
-  if(drillKind==='deck'){
-    if(!SP.deck.length){drill.view.setState(newState(0));drill.say('');drillMsg.textContent='No saved mistakes yet. Finish a game in Play, then press Review game: missed wins and allowed attacks land here.';return;}
-    const pool=SP.deck.slice().sort((x,y)=>x.t-y.t).slice(0,8);const it=pool[rint(pool.length)];const st=deckState(it);
+  if(drillKind.startsWith('pz-')){loadRealPuzzle(drillKind.slice(3));return;}
+  if(drillKind.startsWith('deck')){
+    if(!deckList.length){drill.say('');drillMsg.textContent='';const what=deckKind==='attack'?'missed wins':deckKind==='defend'?'missed defenses':'mistakes';
+      document.getElementById('deck-empty-title').textContent=deckSeen?`You’ve cleared every ${deckKind?what.replace(/s$/,''):'mistake'}`:`No ${what} saved yet`;
+      if(deckSeen&&deckKind)document.getElementById('deck-empty-title').textContent=`No ${what} left`;return;}
+    deckSeen=true;
+    const pool=deckList.slice().sort((x,y)=>x.t-y.t).slice(0,8);const it=pool[rint(pool.length)];const st=deckState(it);
     const onResult=ok=>{deckResult(it,ok);};
     if(it.kind==='defend')drill.load({s:st,mode:'defend',goal:'win',after:it.note,onResult});
     else drill.load({s:st,n:it.n,goal:'win',after:it.note,onResult});
-    drillMsg.textContent=`From your game on ${new Date(it.t).toLocaleDateString()}. ${it.kind==='defend'?'Gray could force a win after your move here. Find a move that stops it.':'You had a winning line here.'} Solve it cleanly twice to clear it (${SP.deck.length} in your deck).`;
+    drillMsg.textContent=`From your game on ${new Date(it.t).toLocaleDateString()}. ${it.kind==='defend'?'Gray could force a win after your move here. Find a move that stops it.':'You had a winning line here.'} Solve it cleanly twice to clear it (${deckList.length} ${deckKind==='attack'?(deckList.length===1?'missed win':'missed wins'):deckKind==='defend'?(deckList.length===1?'missed defense':'missed defenses'):'in your deck'}${deckKind?' left':''}).`;
     return;
   }
   drillMsg.textContent='Searching for a position with a guaranteed line…';
@@ -1960,6 +2200,7 @@ async function newDrill(){
   drillMsg.textContent=`${DRILLS[drillKind].desc} ${d.wins.length===1?'Exactly one move works.':d.wins.length+' moves work.'}`;
 }
 const TABS=['rules','play','patterns','drills','shapes'];let seenTut=false;try{seenTut=localStorage.getItem('boop-tut-done')==='1'||!!localStorage.getItem('boop-lessons-v1');}catch(e){}
+if(location.hash==='#puzzles')history.replaceState(null,'','#drills');
 showTab(TABS.includes(location.hash.slice(1))?location.hash.slice(1):'patterns');
 requestAnimationFrame(()=>window.scrollTo(0,0));
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h)){showTab(h);window.scrollTo(0,0);}});
