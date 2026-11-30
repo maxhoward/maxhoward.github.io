@@ -153,6 +153,14 @@ details.rules li{margin:4px 0}
 .skill-rec{color:var(--muted)}
 .skill-result{margin:10px 0 0;padding-top:10px;border-top:1px dashed var(--rule);font-weight:700}
 .rank-top{display:flex;align-items:center;gap:14px}
+.ab{margin:10px 0;display:flex;flex-direction:column;gap:8px}.ab-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ab button[aria-pressed]{border:2px solid var(--rule);background:var(--panel);border-radius:999px;padding:4px 10px;min-height:36px;font:600 13px var(--display);color:var(--ink);cursor:pointer}
+.ab button[aria-pressed=true]{border-color:var(--me);background:color-mix(in srgb,var(--me) 14%,var(--panel))}
+.ab-tool{display:inline-flex;align-items:center;gap:6px}.ab-dot{width:14px;height:14px;border-radius:50%;display:inline-block;border:2px solid var(--ink)}
+.ab-dot.k0{background:var(--me)}.ab-dot.c0{background:var(--me);box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--me)}.ab-dot.k1{background:var(--them)}.ab-dot.c1{background:var(--them);box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--them)}.ab-dot.x{background:none;border-style:dashed}
+.ab-hand{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}.ab-step{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.ab-step button{width:34px;height:34px;border-radius:10px;border:2px solid var(--rule);background:var(--panel);color:var(--ink);font:700 16px var(--display);cursor:pointer}
+.ab-read{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.45}.ab-d{color:var(--muted);font-size:13px}
 .yg{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:12px 16px;margin:0 0 10px}
 .yg-top{display:flex;align-items:baseline;justify-content:space-between}.yg h3{margin:0;font:700 20px var(--display)}.yg-count{color:var(--muted);font-size:14px}
 .yg-head{margin:6px 0 8px;font:600 16px/1.3 var(--display)}
@@ -832,20 +840,24 @@ const Ponder=(()=>{let w=null,busy=false,guesses=null;const results=new Map(),wa
 
 // The eval bar's own background worker: plain searches at depths 2, 3, 4… in the WebAssembly engine, reported one by one,
 // until its time is up. It is stopped (and restarted) whenever the position changes, so it never holds up Gray.
-const EvalW=(()=>{let w=null,cb=null,broken=false;   // broken: WebAssembly unavailable, so the page's own search is used
-  function stop(){if(w){w.terminate();w=null;}cb=null;}
-  function start(s,onDepth){stop();if(broken||typeof Worker==='undefined')return false;
+const EvalW=(()=>{let w=null,cb=null,doneCb=null,broken=false;   // broken: WebAssembly unavailable, so the page's own search is used
+  function stop(){if(w){w.terminate();w=null;}cb=null;doneCb=null;}
+  function start(s,onDepth,onDone,ab){stop();if(broken||typeof Worker==='undefined')return false;
     try{const src=document.getElementById('engine-src').textContent+'\n'+document.getElementById('wasm-src').textContent+`
       onmessage=e=>{const s=e.data;s.b=Int8Array.from(s.b);if(!self.BOOP_WASM){postMessage({fail:true});return;}
         const t0=Date.now(),BUDGET=2500;let last=0;
         for(let d=2;d<=8;d++){const t1=Date.now();const m=chooseCfg(s,{d,nodes:1e9,noise:0,blunder:0,topK:1,time:BUDGET});
-          postMessage({d,v:m.raw});last=Date.now()-t1;
+          postMessage({d,v:m.raw,cell:m.cell,cat:m.cat});last=Date.now()-t1;
           if(Math.abs(m.raw)>WIN/2||Date.now()-t0+last*6>BUDGET)break;}   // stop before a depth that would overrun
-        postMessage({done:true});};`;
-      w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));cb=onDepth;
-      w.onmessage=e=>{const d=e.data;if(!cb)return;if(d.fail){broken=true;const c=cb;stop();c(null);return;}if(d.done){stop();return;}cb(d.d,d.v);};
+        let forced=null,threat=null;
+        if(s.ab){try{DEADLINE=Date.now()+1500;for(let n=1;n<=3&&!forced;n++){const f=forcedG(s,n,'win');if(f)forced={n,cell:f.cell,cat:f.cat};}}catch(e){forced=undefined;}
+          try{const t={b:s.b,pool:s.pool,turn:1-s.turn,winner:-1};const w=genMoves(t).find(m=>m.win);if(w)threat={cell:w.cell,cat:w.cat};}catch(e){}
+          DEADLINE=Infinity;}
+        postMessage({done:true,forced,threat});};`;
+      w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));cb=onDepth;doneCb=onDone;
+      w.onmessage=e=>{const d=e.data;if(!cb)return;if(d.fail){broken=true;const c=cb;stop();c(null);return;}if(d.done){const f=doneCb;stop();if(f)f({forced:d.forced,threat:d.threat});return;}cb(d.d,d.v,{cell:d.cell,cat:d.cat});};
       w.onerror=e=>{e.preventDefault&&e.preventDefault();broken=true;const c=cb;stop();if(c)c(null);};
-      w.postMessage({b:Array.from(s.b),pool:s.pool.map(x=>x.slice()),turn:s.turn,winner:s.winner});return true;}catch(e){stop();return false;}}
+      w.postMessage({b:Array.from(s.b),pool:s.pool.map(x=>x.slice()),turn:s.turn,winner:s.winner,ab:!!ab});return true;}catch(e){stop();return false;}}
   return {start,stop};})();
 
 const Analyst=(()=>{let w=null,ok=true,running=null,seq=0;const queue=[];let onIdle=[];
@@ -1622,7 +1634,7 @@ class Play{
   constructor(root){
     this.root=root;this.finishing=new Map();this.summarizedSet=new Set();   // finished games whose end-of-game work is still waiting for their analysis
     this.skill=loadSkill();this.rank=loadRank();if(!this.rank){this.rank=newRankFor(this.skill);saveRank(this.rank);}
-    root.innerHTML=`<div class="board-wrap"><div class="modebar" role="group" aria-label="Opponent"><button type="button" data-m="adaptive">Ranked</button><button type="button" data-m="practice">Practice</button><button type="button" data-m="pvp">Friend</button></div><label class="plevel-wrap" hidden>Gray’s level <select data-s="plevel"></select></label><p class="opp"></p><div class="evalbar" hidden><div class="eb-fill"></div><span class="eb-you"></span><span class="eb-gray"></span></div><p class="eb-depth" hidden></p><div class="bv"></div><div class="tray"></div></div>
+    root.innerHTML=`<div class="board-wrap"><div class="modebar" role="group" aria-label="Opponent"><button type="button" data-m="adaptive">Ranked</button><button type="button" data-m="practice">Practice</button><button type="button" data-m="pvp">Friend</button><button type="button" data-m="analyze">Analyze</button></div><label class="plevel-wrap" hidden>Gray’s level <select data-s="plevel"></select></label><p class="opp"></p><div class="evalbar" hidden><div class="eb-fill"></div><span class="eb-you"></span><span class="eb-gray"></span></div><p class="eb-depth" hidden></p><div class="bv"></div><div class="tray"></div><div class="ab" hidden></div></div>
      <div class="side"><p class="status" aria-live="polite"></p><div class="chooser"></div>
      <div class="actions"><button class="btn" data-a="new">New game</button><button class="btn ghost" data-a="undo">Undo</button><button class="btn" data-a="review" hidden>Review game</button></div>
      <div class="skillcard" hidden>
@@ -1638,7 +1650,7 @@ class Play{
      <div class="coachbox" hidden><p class="coach-title">Coach</p><ul class="coach-list"></ul></div>
      <div class="review" hidden></div>
      <div class="settings">
-      <select data-s="level" hidden aria-hidden="true" tabindex="-1"><option value="adaptive" selected>Adaptive (rated)</option><option value="pvp">A friend (pass and play)</option><optgroup label="Fixed level"><option value="L0">Beginner (about 550)</option><option value="L1">Novice (about 1150)</option><option value="L2">Casual (about 1350)</option><option value="L3">Easy (about 1550)</option><option value="L4">Medium (about 1750)</option><option value="L5">Tricky (about 1950)</option><option value="L6">Strong (about 2200)</option><option value="L8">Hard (about 2500)</option><option value="L10">Expert (about 2950)</option></optgroup></select>
+      <select data-s="level" hidden aria-hidden="true" tabindex="-1"><option value="adaptive" selected>Adaptive (rated)</option><option value="pvp">A friend (pass and play)</option><option value="analyze">Analysis board</option><optgroup label="Fixed level"><option value="L0">Beginner (about 550)</option><option value="L1">Novice (about 1150)</option><option value="L2">Casual (about 1350)</option><option value="L3">Easy (about 1550)</option><option value="L4">Medium (about 1750)</option><option value="L5">Tricky (about 1950)</option><option value="L6">Strong (about 2200)</option><option value="L8">Hard (about 2500)</option><option value="L10">Expert (about 2950)</option></optgroup></select>
       <label class="first-wrap">First move (next game) <select data-s="first"><option value="0">You (orange)</option><option value="1">Gray</option></select></label>
       <label class="check coach-wrap"><input type="checkbox" data-s="coach" checked> Coach marks</label>
       <label class="check evalbar-wrap"><input type="checkbox" data-s="evalbar"> Eval bar</label>
@@ -1655,6 +1667,7 @@ class Play{
     this.statusEl=q('.status');this.oppEl=q('.opp');this.chooser=q('.chooser');
     this.coachBox=q('.coachbox');this.coachList=q('.coach-list');this.card=q('.skillcard');
     this.view.onCell=i=>this.click(i);
+    this.abInit();
     this.yg=q('.yg');this.ygShown=8;try{this.ygFilter=localStorage.getItem('boop-yg-filter')||'ranked';}catch(e){this.ygFilter='ranked';}
     this.yg.addEventListener('click',e=>{const f=e.target.closest('[data-ygf]');if(f){this.ygFilter=f.dataset.ygf;try{localStorage.setItem('boop-yg-filter',this.ygFilter);}catch(e2){}this.ygShown=8;this.renderYourGames();return;}
       const b=e.target.closest('[data-yg],[data-open],.yg-more');if(!b)return;
@@ -1673,7 +1686,7 @@ class Play{
     this.renderLevels();
     let saved=null;try{saved=localStorage.getItem('boop-practice-level');}catch(e){}
     pl.value=saved&&pl.querySelector(`option[value="${saved}"]`)?saved:this.yourLevel()||'L0';
-    this.syncMode=()=>{const v=this.levelSel.value,m=v==='adaptive'||v==='pvp'?v:'practice';
+    this.syncMode=()=>{const v=this.levelSel.value,m=v==='adaptive'||v==='pvp'||v==='analyze'?v:'practice';if(this.abBox)this.abRender();
       mb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));q('.plevel-wrap').hidden=m!=='practice';if(m==='practice')pl.value=v;};
     const setMode=v=>{if(v===this.levelSel.value)return;this.levelSel.value=v;this.levelSel.onchange();this.syncMode();};
     mb.onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m==='practice'?pl.value:b.dataset.m);};
@@ -1700,7 +1713,7 @@ class Play{
     y.onclick=()=>{c.innerHTML='';onYes();};n.onclick=()=>{c.innerHTML='';};c.append(y,n);y.focus();
     c.scrollIntoView({block:'nearest',behavior:REDUCED?'auto':'smooth'});}
   get adaptive(){return this.levelSel.value==='adaptive';}
-  get pvp(){return this.levelSel.value==='pvp';}
+  get pvp(){const v=this.levelSel.value;return v==='pvp'||v==='analyze';}   // both sides moved by hand: Friend and the analysis board
   sync(){this.tray.update();this.oppEl.innerHTML=oppHTML(this.view.s,this.pvp?1-this.view.s.turn:1);
     const h=this.root.querySelector('.an-hand');if(h){const w=this.pvp?this.view.s.turn:0;h.innerHTML=oppHTML(this.view.s,w).replace('Orange’s hand',this.pvp?'Orange’s hand':'Your hand');}}
   say(t){this.statusEl.textContent=t;}
@@ -1748,6 +1761,8 @@ class Play{
     if(this.inProgress()){this.ask('Leaving a ranked game counts as a loss. Open the old game anyway?','Open game',()=>{this.recordResult(0,true);this.openPast(i);});return;}
     this.gen++;Think.cancel();Ponder.stop();this.nextCfg=null;this.gameId=(this.gameId||0)+1;Analyst.prune();this.busy=false;this.steps=[];this.deckAdded=0;this.gameUid='past-'+this.gameId;this.summarizedSet.add(this.gameUid);
     this.game={rated:false,past:true};this.plyLog=r.plies;this.plies=r.plies.length;this.hist=[];this.reviewing=false;
+    // a past game arrives with no analysis: queue every move for the background worker, which the review then waits for
+    r.plies.forEach((_,i)=>this.queueAnalysis(i));
     const dk=this.root.querySelector('.an-dock');if(dk)dk.remove();this.root.querySelector('.tray').hidden=false;
     this.view.setState(r.final);this.sync();this.setCompact(true);
     this.reviewTitle=`Game from ${new Date(x.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${x.result===1?'you won':x.result===0?'Gray won':'draw'}`;
@@ -1760,6 +1775,53 @@ class Play{
     pl.innerHTML=PRACTICE_X.map(x=>`<option value="L${x}">${this.levelLabel(x)}${'L'+x===mine?' (your level)':''}</option>`).join('');
     if(keep&&pl.querySelector(`option[value="${keep}"]`))pl.value=keep;this.levelSel.value=cur;}   // rebuilding the options must not change the game's level
   grayCfg(){return this.game.rated?Object.assign({},cfgFor(this.game.x),{time:4000}):levelCfg(this.levelSel.value);}
+  // ===== Analysis board: set up any position, see Gray's judgement, play either side =====
+  get analyzing(){return this.levelSel.value==='analyze';}
+  abInit(){this.ab={editing:false,tool:'k0'};const box=this.root.querySelector('.ab');this.abBox=box;
+    box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.ab;const s=clone(this.view.s);
+      if(b.dataset.tool){this.ab.tool=b.dataset.tool;this.abRender();return;}
+      if(a==='edit'){this.ab.editing=true;EvalW.stop();this.view.clearMarks();this.root.querySelector('.tray').hidden=true;this.ebBox.hidden=true;this.ebDepth.hidden=true;this.abRender();this.say('Tap squares to place the selected piece. Tap a piece again to remove it.');return;}
+      if(a==='done'){this.ab.editing=false;this.root.querySelector('.tray').hidden=false;this.abLoad(this.view.s);return;}
+      if(a==='clear'){for(let i=0;i<36;i++)s.b[i]=0;s.pool=[[8,0],[8,0]];s.winner=-1;this.abSet(s);return;}
+      if(a==='start'){this.abSet(newState(s.turn));return;}
+      if(a==='turn'){s.turn=+b.dataset.v;this.abSet(s);return;}
+      if(a==='cats'){const p=+b.dataset.p,d=+b.dataset.d,tot=s.pool[p][0]+s.pool[p][1],c=Math.max(0,Math.min(tot,s.pool[p][1]+d));s.pool[p]=[tot-c,c];this.abSet(s);return;}
+      if(a==='gray'){this.abPlayGray(s);return;}});}
+  // a position change while setting up: hands follow the bed (each side always has 8 pieces in all)
+  abSet(s){for(const p of [0,1]){const on=Array.from(s.b).filter(v=>p===0?v>0:v<0).length,tot=8-on,c=Math.min(s.pool[p][1],tot);s.pool[p]=[tot-c,c];}
+    s.winner=-1;this.view.setState(s);this.sync();this.abRender();}
+  abEdit(i){const s=clone(this.view.s),t=this.ab.tool,val={k0:1,c0:2,k1:-1,c1:-2,x:0}[t];
+    if(val&&s.b[i]!==val){const side=val>0?0:1,on=Array.from(s.b).filter((v,j)=>j!==i&&(side===0?v>0:v<0)).length;
+      if(on>=8){this.view.toast(`${side===0?'Orange':'Gray'} has all 8 pieces on the bed`);return;}s.b[i]=val;}
+    else s.b[i]=0;
+    this.abSet(s);}
+  // start analyzing a position: a fresh, unrecorded game from it
+  abLoad(s){this.newGame(false,true);this.gen++;Think.cancel();this.busy=false;s=clone(s);s.winner=-1;this.view.setState(s);this.sync();this.tray.reset();this.abRender();this.next();}
+  openAnalysis(s){this.levelSel.value='analyze';this.prevLevel='analyze';this.ab.editing=false;this.abLoad(s);window.scrollTo(0,0);}
+  abPlayGray(s){const pl=this.root.querySelector('[data-s=plevel]');this.levelSel.value=pl.value||'L0';this.prevLevel=this.levelSel.value;
+    // you take Orange; if it is Gray's move, Gray starts
+    this.newGame(false,true);this.gen++;Think.cancel();this.busy=false;s=clone(s);s.winner=-1;this.view.setState(s);this.sync();this.tray.reset();this.next();window.scrollTo(0,0);}
+  abRender(){const box=this.abBox;if(!box)return;box.hidden=!this.analyzing;if(box.hidden)return;const s=this.view.s,E=this.ab.editing;
+    const piece=(t,l)=>`<button type="button" data-tool="${t}" aria-pressed="${this.ab.tool===t}" class="ab-tool"><span class="ab-dot ${t}"></span>${l}</button>`;
+    const hand=p=>{const [k,c]=s.pool[p];return `<div class="ab-hand"><span><b>${p===0?'Orange':'Gray'}</b> in hand: ${k} kitten${k===1?'':'s'}, ${c} cat${c===1?'':'s'}</span>
+      <span class="ab-step"><button type="button" data-ab="cats" data-p="${p}" data-d="-1" aria-label="One fewer cat in ${p===0?'Orange':'Gray'}’s hand">−</button><span>cats</span><button type="button" data-ab="cats" data-p="${p}" data-d="1" aria-label="One more cat in ${p===0?'Orange':'Gray'}’s hand">+</button></span></div>`;};
+    box.innerHTML=E?`<div class="ab-row">${piece('k0','Orange kitten')}${piece('c0','Orange cat')}${piece('k1','Gray kitten')}${piece('c1','Gray cat')}${piece('x','Erase')}</div>
+      ${hand(0)}${hand(1)}
+      <div class="ab-row"><span>To move:</span><button type="button" data-ab="turn" data-v="0" aria-pressed="${s.turn===0}">Orange</button><button type="button" data-ab="turn" data-v="1" aria-pressed="${s.turn===1}">Gray</button></div>
+      <div class="ab-row"><button type="button" class="btn small" data-ab="done">Analyze this position</button><button type="button" class="btn small ghost" data-ab="clear">Empty bed</button><button type="button" class="btn small ghost" data-ab="start">Starting position</button></div>`
+      :`<div class="ab-read" aria-live="polite">${this.abText||'Thinking…'}</div>
+      <div class="ab-row"><button type="button" class="btn small ghost" data-ab="edit">Set up position</button><button type="button" class="btn small ghost" data-ab="gray">Play Gray from here</button></div>`;}
+  // the readout under the board: best move, forced wins, threats
+  abShow(r){if(!this.analyzing||this.ab.editing)return;const s=this.view.s,who=s.turn===0?'Orange':'Gray',other=s.turn===0?'Gray':'Orange';
+    const mv=m=>m?`${m.cat?'cat':'kitten'} on ${nm(m.cell)}`:'';const parts=[];
+    if(s.winner>=0)parts.push(`<b>${s.winner===0?'Orange':'Gray'} has won.</b>`);
+    else if(r.forced&&r.forced.n===1)parts.push(`<b>${who} wins right now</b> with ${mv(r.forced)}.`);
+    else{if(r.best)parts.push(`<b>Best for ${who}:</b> ${mv(r.best)}${r.d>1?` <span class="ab-d">(looked ${r.d} moves ahead)</span>`:''}`);
+      if(r.forced)parts.push(`<b>${who} can force a win</b> within ${r.forced.n} moves, starting with ${mv(r.forced)}.`);
+      else if(r.forced===null&&r.done)parts.push(`No forced win for ${who} within 3 moves.`);
+      if(r.threat)parts.push(`${other} threatens to win next move with ${mv(r.threat)}.`);}
+    this.abText=parts.join('<br>');const rd=this.abBox.querySelector('.ab-read');if(rd)rd.innerHTML=this.abText||'Thinking…';
+    this.view.clearMarks();if(r.best)this.view.mark(r.best.cell,'m-win');if(r.threat)this.view.mark(r.threat.cell,'m-danger');}
   setPending(i){const C=this.view.cellsEl.children;if(this.pendingCell!=null&&C[this.pendingCell])C[this.pendingCell].classList.remove('pending');this.pendingCell=i;if(i!=null&&C[i])C[i].classList.add('pending');}
   setCompact(on){const c=this.card;c.classList.toggle('compact',on);
     const f=c.querySelector('.rank-fold');f.setAttribute('aria-label',on?'Show your rank card':'Hide your rank card');f.tabIndex=on?-1:0;
@@ -1903,31 +1965,37 @@ class Play{
     if(this.view.s.winner>=0||this.plies>=240){this.finishing.delete(this.gameId);this.summarizedSet.delete(this.gameUid);this.deckAdded=null;
       const a=loadGames(),k=a.findIndex(x=>x.uid===this.gameUid);if(k>=0){a.splice(k,1);saveGames(a);this.renderYourGames();}}
     this.gen++;const s=this.hist.pop();
-    while(this.plyLog.length&&this.plyLog[this.plyLog.length-1].who===1)this.plyLog.pop();this.plyLog.pop();this.plies=this.plyLog.length;this.setPending(null);this.nextCfg=null;Ponder.stop();this.steps.length=Math.min(this.steps.length,this.plyLog.length);this.reviewBtn.hidden=true;this.view.setState(s);this.sync();this.tray.reset();this.next();}
+    if(this.pvp)this.plyLog.pop();else{while(this.plyLog.length&&this.plyLog[this.plyLog.length-1].who===1)this.plyLog.pop();this.plyLog.pop();}this.plies=this.plyLog.length;this.setPending(null);this.nextCfg=null;Ponder.stop();this.steps.length=Math.min(this.steps.length,this.plyLog.length);this.reviewBtn.hidden=true;this.view.setState(s);this.sync();this.tray.reset();this.next();}
   updateEval(st){
-    st=st||this.view.s;const show=!this.adaptive&&!this.pvp&&this.ebChk.checked;this.ebBox.hidden=!show;this.ebDepth.hidden=!show;
+    st=st||this.view.s;const show=(this.analyzing&&!this.ab.editing)||(!this.adaptive&&!this.pvp&&this.ebChk.checked);this.ebBox.hidden=!show;this.ebDepth.hidden=!show;
     const g=this.ebGen=(this.ebGen||0)+1;if(!show){EvalW.stop();return;}
     // The bar glides from its last value to the new one, numbers included, so a new judgement reads as a change, not a jump
     const setBar=(pYou,txt)=>{const to=Math.round(pYou*100),from=this.ebShown==null?50:this.ebShown;this.ebShown=to;
       this.ebBox.querySelector('.eb-fill').style.width=to+'%';this.ebBox.setAttribute('aria-label',`Engine estimate: you ${to}%, Gray ${100-to}%`);this.ebDepth.textContent=txt;
-      const you=this.ebBox.querySelector('.eb-you'),gray=this.ebBox.querySelector('.eb-gray'),show=v=>{you.textContent=`You ${v}%`;gray.textContent=`Gray ${100-v}%`;};
+      const you=this.ebBox.querySelector('.eb-you'),gray=this.ebBox.querySelector('.eb-gray'),show=v=>{you.textContent=`${this.analyzing?'Orange':'You'} ${v}%`;gray.textContent=`Gray ${100-v}%`;};
       cancelAnimationFrame(this.ebRaf);if(REDUCED||from===to){show(to);return;}
       const t0=performance.now(),D=900,ease=t=>1-Math.pow(1-t,3);
       const step=now=>{const t=Math.min(1,(now-t0)/D);show(Math.round(from+(to-from)*ease(t)));if(t<1)this.ebRaf=requestAnimationFrame(step);};this.ebRaf=requestAnimationFrame(step);};
     const hold=txt=>{this.ebDepth.textContent=txt;};   // keep the last judgement on screen while a better one is worked out
     const toYou=v=>{const pm=vToP(v);return st.turn===0?pm:1-pm;};
     setTimeout(()=>{if(g!==this.ebGen)return;
-      if(st.winner>=0){setBar(st.winner===0?1:0,'Game over');return;}
-      const ms=genMoves(st);if(ms.some(m=>m.win)){setBar(st.turn===0?0.99:0.01,'A win is available right now');return;}
+      // a new position on the analysis board: clear the old readout first
+      if(this.analyzing){this.abText='';this.abBest=null;this.abRender();this.view.clearMarks();}
+      if(st.winner>=0){setBar(st.winner===0?1:0,'Game over');if(this.analyzing)this.abShow({});return;}
+      const ms=genMoves(st),wm=ms.find(m=>m.win);if(wm){setBar(st.turn===0?0.99:0.01,'A win is available right now');
+        if(this.analyzing){const t=clone(st);t.turn=1-t.turn;const th=genMoves(t).find(m=>m.win);this.abShow({best:wm,d:1,forced:{n:1,cell:wm.cell,cat:wm.cat},threat:th||null,done:true});}return;}
       // Gray is about to think: leave the processor to Gray, and keep the last judgement until Gray has moved
-      if(st.turn!==0){EvalW.stop();hold('Gray is thinking…');return;}
+      if(st.turn!==0&&!this.analyzing){EvalW.stop();hold('Gray is thinking…');return;}
       hold('Thinking…');
       // the WebAssembly worker looks 4+ moves ahead in a moment; the bar moves only on the average of its two deepest looks
-      const wv=[];const viaWorker=EvalW.start(st,(d,v)=>{if(g!==this.ebGen)return;
+      const wv=[];const viaWorker=EvalW.start(st,(d,v,info)=>{if(g!==this.ebGen)return;if(info){this.abLastD=d;this.abBest=info;}
         if(d==null){this.updateEval(st);return;}   // no WebAssembly: start over with the page's own search
         wv.push(v);const avg=wv.length>1&&Math.abs(v)<WIN/2?(wv[wv.length-1]+wv[wv.length-2])/2:v;
         if(d<4&&Math.abs(v)<WIN/2)return;
-        setBar(toYou(avg),`Looked ${d} moves ahead`);});
+        setBar(toYou(avg),`Looked ${d} moves ahead`);
+        if(this.analyzing&&info&&info.cell!=null)this.abShow({best:info,d});},
+        // after the deepest look: forced wins and threats, for the analysis board
+        fin=>{if(g!==this.ebGen||!this.analyzing)return;this.abShow(Object.assign({},fin,{done:true,best:this.abBest,d:this.abLastD}));},this.analyzing);
       if(viaWorker)return;
       // Background deepening on your turn: a few root moves per slice, so taps stay responsive
       for(const m of ms)m.k=-evaluate(m.s);ms.sort((a,b)=>b.k-a.k);
@@ -1945,10 +2013,11 @@ class Play{
   async next(){
     const s=this.view.s;this.sync();this.updateEval();
     if((s.winner>=0||this.plies>=240)&&this.plyLog.length&&!this.reviewing){this.reviewBtn.hidden=false;this.autoDeck();}
-    if(this.pvp){this.coachBox.hidden=true;this.ebBox.hidden=true;this.ebDepth.hidden=true;
+    if(this.pvp){this.coachBox.hidden=true;if(!this.analyzing){this.ebBox.hidden=true;this.ebDepth.hidden=true;}
+      this.root.querySelector('.tray').hidden=this.analyzing&&this.ab.editing;
       if(s.winner>=0){const w=s.winner===0?'Orange':'Gray';this.view.toast(`${w} wins!`);this.say(`${w} wins! Press New game for a rematch.`);return;}
       if(this.plies>=240){this.say('Draw: the game reached the move limit without a winner.');return;}
-      this.say(`${s.turn===0?'Orange':'Gray'} to move. Pass the phone, pick kitten or cat, then tap a square.`);return;}
+      this.say(this.analyzing?`${s.turn===0?'Orange':'Gray'} to move. Play either side’s moves to explore, or set up a new position.`:`${s.turn===0?'Orange':'Gray'} to move. Pass the phone, pick kitten or cat, then tap a square.`);return;}
     if(s.winner>=0){this.coachBox.hidden=true;
       if(this.game.rated)this.recordResult(s.winner===0?1:0);
       this.view.toast(s.winner===0?'You win!':'Gray wins');
@@ -1971,6 +2040,7 @@ class Play{
     }
   }
   async click(i){
+    if(this.analyzing&&this.ab.editing){this.abEdit(i);return;}
     const s=this.view.s;if(this.busy||this.reviewing||(!this.pvp&&s.turn!==0)||s.winner>=0||s.b[i])return;
     const cat=this.tray.sel==='cat';if(this.tray.blocked()){const w=this.tray.sel==='cat'?'cats':'kittens',o=this.tray.sel==='cat'?'Kitten':'Cat';this.say(`You’re out of ${w}. Tap ${o} to switch.`);this.view.toast(`Out of ${w}`);return;}
     // with Confirm each move on, the first tap only marks the square
@@ -2131,10 +2201,11 @@ class Play{
     if(mine&&(mo&&!mo.kind.startsWith('missed')||(!same&&lossPts>=12)))acts.push('<button class="btn small ghost" data-an-act="refute">Why it failed</button>');
     if(mo&&!A.pvp)acts.push('<button class="btn small ghost" data-an-act="puzzle">Try it as a puzzle</button>');
     acts.push('<button class="btn small ghost" data-an-act="play">Play on from here</button>');
+    acts.push('<button class="btn small ghost" data-an-act="board">Analysis board</button>');
     html+=`<div class="an-acts">${acts.join('')}</div><div class="an-line"></div>`;
     info.innerHTML=html;
     info.querySelectorAll('[data-an-act]').forEach(b=>b.onclick=()=>{const a=b.dataset.anAct;
-      if(a==='best'||a==='refute')this.anLine(k,a);else if(a==='puzzle')this.anPuzzle(mo);else this.startFrom(p.s);});
+      if(a==='best'||a==='refute')this.anLine(k,a);else if(a==='puzzle')this.anPuzzle(mo);else if(a==='board')this.openAnalysis(p.s);else this.startFrom(p.s);});
     {const cur=this.reviewBox.querySelector('.gcur');if(cur){const x=(k/N*300).toFixed(1);cur.setAttribute('x1',x);cur.setAttribute('x2',x);}}
     // coach marks: what was played (red ring), the engine's best (gold), and threats either side could cash in now
     this.view.clearMarks();
@@ -2224,8 +2295,8 @@ const SHAPES=[
   why:'One hinge cat starts a column pair and a diagonal pair, and the cat across the top gap covers the hinge if Gray boops it.'},
  {id:'bent',group:'core',name:'S-bend',vars:['x.../.xx./...x','x.../.xx./..../...x'],uni:'Both versions win from every spot on an empty bed.',
   why:'A row pair with a diagonal cat off each end, like a stretched S. Each end is its own diagonal pair, so there are threats in three directions.'},
- {id:'anchored',group:'anch',name:'Anchored triangle',vars:['o.x./.xx./...o','o..o/.xx./.x..','o.../.xx./.x../...o','o.../..x./..xx/.o..'],
-  uni:'All four layouts win from every spot on an empty bed, with only three of your cats.',
+ {id:'anchored',group:'anch',name:'Anchored triangle',vars:['o../.xx/.x.'],
+  uni:'Wins from every spot on an empty bed, with only three of your cats and a single Gray piece.',
   why:'A triangle already holds three pairs at once: a row, a column and a diagonal. A Gray piece diagonally off a corner blocks the boop that would split it from that side, and whatever else Gray does leaves a pair with an open end.'},
  {id:'anch-step',group:'anch',name:'Anchored step',vars:['o.x/.x./.x./o..'],
   uni:'Wins from every spot on an empty bed, with only three of your cats.',
@@ -2397,7 +2468,7 @@ const GROUPS=[
  {g:'kit',title:'Against kittens only',text:'When Gray has no cat in hand, Gray can block your cats but never boop them. An open pair wins on the spot, and a pair blocked at one end wins with a second cat.'},
  {g:'patch',title:'Pair families',text:'Rules that cover many layouts at once. Each wins whenever its pairs are open: both end squares on the bed and empty. A pair with one end shut is still a threat, but against a Gray cat it doesn’t force a win.'},
  {g:'core',title:'Four-cat mates',text:'Once Gray holds a cat, no two- or three-cat shape forces a win on an empty bed. These are the nine four-cat shapes (six families) that win from every position on an empty bed, plus the Staircase, which wins whenever both of its pairs are open.'},
- {g:'anch',title:'Gray’s pieces as walls',text:'Gray’s own pieces can block the boops Gray needs. With two Gray kittens in the right places, three of your cats are enough. Count pieces of either color as walls when you look for mates.'},
+ {g:'anch',title:'Gray’s pieces as walls',text:'Gray’s own pieces can block the boops Gray needs. With one or two Gray kittens in the right places, three of your cats are enough. Count pieces of either color as walls when you look for mates.'},
  {g:'five',title:'Five-cat mates',text:'28 five-cat shapes win everywhere without containing a four-cat mate. These four show the idea.'},
 
 ];
@@ -2784,7 +2855,7 @@ class Tutorial{
     this.view.toast(m.win?'You win!':m.opt&&m.opt.kind==='line'?'Graduated!':'Nice');}
 }
 // ===== Version & feedback =====
-const APP_VERSION='2.3';
+const APP_VERSION='2.4';
 // Leave empty to auto-detect from a github.io address (USERNAME/USERNAME.github.io); set to 'owner/repo' to override
 const FEEDBACK_REPO='';
 (function(){

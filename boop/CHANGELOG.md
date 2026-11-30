@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.4 — 2026-11-30
+
+boop.tool 2.4: an analysis board, and past games that open properly.
+
+- **Analysis board:** a new Analyze mode in Play. Set up any position (place Orange and Gray kittens and cats, set each side's hand and whose move it is), or open one from any game review with "Analysis board". Gray shows the best move, the eval bar, whether the side to move can force a win within 3 moves, and any immediate threat. Play either side's moves to explore, undo freely, or "Play Gray from here" at your Practice level.
+- **Past games open at once:** opening a game from Your games showed the final position but its analysis stalled at "N moves left", then crawled along on the page. The moves are now analyzed by the fast background engine as soon as the game opens, so the review is ready in about a second.
+- **Fix:** in Friend games, Undo now steps back exactly one move, so the move list and the review stay in step with the board.
+- **Anchored triangle, simplified:** each of its four layouts had a Gray piece it didn't need. Without it, all four are the same shape, so it's now one layout: three cats in a triangle with a single Gray piece off the corner. It still wins from every spot on an empty bed.
+
+Testers: try rebuilding a position from a real game on the analysis board.
+
 ## 2.3 — 2026-11-30
 
 boop.tool 2.3: two fixes to how finished games are saved, found by model checking the Play tab.
