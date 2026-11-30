@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.0 — 2026-11-29
+
+boop.tool 2.0: a stronger Gray, ranked play from Iron to Top Cat, and new shapes.
+
+- **Stronger Gray:** a new neural-network scoring makes Gray stronger at every level, about 225 rating points at Expert. All levels are recalibrated, so your rating keeps its meaning.
+- **Ranks:** ranked games now climb tiers from Iron to Top Cat, each with three divisions and stars to fill. Win streaks and exceptionally clean wins earn bonus stars, a shield protects your first loss at 0 stars, and you only drop a tier if your play really falls below it. New players start with 5 placement games; anyone with 10+ rated games gets a rank straight away.
+- **Promotions:** each tier has its own cat badge, more ornate as you climb, and a promotion animation when you reach it.
+- **Play:** new Ranked · Practice · Friend buttons above the board, a level picker for Practice, and a slim rank strip during games that opens when the game ends.
+- **New shapes:** the Corner patch, and the Anchored three split into three named shapes under "Gray's pieces as walls": Anchored triangle, Walled pair and Anchored step.
+- **Puzzles:** newly unlocked shapes get a short introduction with links to their card and lesson, and in "Chosen for you" you can switch any shape on early or off while unlocking carries on.
+- **Renames:** Bent is now S-bend, Five-cat repairs are Five-cat mates, Save is Defend, plus a new Breaking shapes chapter and "Choices that matter".
+- **Fixes and layout:** on phones the puzzle task sits above the board, New game and Review sit above the rank card, and the kitten/cat buttons never switch by themselves.
+
+Testers: play your first ranked games (placement or the rank reveal), and check promotions and the shape unlock introduction.
+
 ## 1.6 — 2026-11-29
 
 A new shape, a new lessons chapter, twice as many puzzles, and fairer puzzle progress.
