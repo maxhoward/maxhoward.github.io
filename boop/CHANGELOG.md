@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.2 — 2026-11-29
+
+boop.tool 2.2: a much stronger Gray, a report on your games, settings, and more puzzles.
+
+- **Stronger Gray:** a new network trained on two more rounds of self-play (about +135 Elo over 2.1's in head-to-head matches), and Hard and Expert now use a deeper search with up to ten times the budget. Expert now plays at about 3150 on the rating scale (2950 before), and Hard at about 2950 (2500 before). A repeated position now counts as a draw, so a winning Gray no longer loops.
+- **Recalibrated levels, named by rank:** Practice levels are now named by the rank they play at ("Silver I · about 1150") instead of Easy or Medium, with the two Iron settings, two new half steps, and your own level marked. Your rank and rating keep their meaning.
+- **Gray thinks on your time:** Hard and Expert prepare replies while you think, so they often answer at once. They play exactly the same moves either way, and it can be turned off in Settings.
+- **Your games:** after placement, Play shows a report on your ranked games (strength by phase, where games turn, shapes found and missed, strengths and trend, with practice links), plus your match history. Tap any game to open it on the review board.
+- **Settings:** the new gear button has confirm each move, animations, coach marks, the eval bar, and your data: download a backup, restore it, or reset everything.
+- **More puzzles and lessons:** Win in 2 grows to 400, Win in 3 to 350 and Defend to 37, from real engine games; two new Breaking shapes lessons where the take-back is part of the defense; and a strategy note, "A pair needs a cat behind it".
+- **Steadier eval bar:** it now waits until it has looked at least 4 moves ahead, and glides between values.
+
+Testers: try the new Practice levels and Your games, and check Hard and Expert feel quick on your phone.
+
 ## 2.1 — 2026-11-29
 
 boop.tool 2.1: a much faster Gray and game review, and a clearer rank shield.
