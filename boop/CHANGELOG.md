@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1 — 2026-11-29
+
+boop.tool 2.1: a much faster Gray and game review, and a clearer rank shield.
+
+- **About 20 times faster engine:** Gray and the game review now run on a WebAssembly engine with a bit-pattern board. It makes exactly the same moves and judgments as before, so Gray's strength and your rank are unchanged, but Expert moves are near-instant and a whole game's review is ready in under a second, even on phones. If a browser can't run it, the previous engine takes over.
+- **Rank shield, shown:** a blue shield beside your stars when it's ready, a gray cracked one once it's used in that division, and a little shake when it saves you. Recent games now say "shield" or "held" instead of "0 ★".
+- **Fairer demotions:** dropping a division lands you on 0 stars with your shield ready again, and dropping a tier lands you in Division II of the tier below, which keeps ranks honest while keeping the shield.
+- **Fixes:** a new game always starts with Kitten selected, and Undo now also rolls back the move count and analysis.
+- **Behind the scenes:** finished games against Gray now keep a short summary, groundwork for an upcoming report on your games.
+
+Testers: check that Gray and reviews feel faster, and watch the shield icon at 0 stars.
+
 ## 2.0 — 2026-11-29
 
 boop.tool 2.0: a stronger Gray, ranked play from Iron to Top Cat, and new shapes.
