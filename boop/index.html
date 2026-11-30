@@ -874,7 +874,9 @@ const Analyst=(()=>{let w=null,ok=true,running=null,seq=0;const queue=[];let onI
     pump,
     // run cb once the queue is empty (immediately if nothing is pending)
     whenIdle(cb){if(!running&&!queue.length)cb();else onIdle.push(cb);},
-    clear(){queue.length=0;}
+    clear(){queue.length=0;},
+    // drop only the jobs nobody wants any more (a finished game still waiting for its end-of-game work keeps its jobs)
+    prune(){for(let i=queue.length-1;i>=0;i--)if(!queue[i].valid())queue.splice(i,1);}
   };})();
 
 // ===== Board view =====
@@ -1618,7 +1620,8 @@ function ygReport(G){const A=G.filter(x=>x.grayElo&&x.me&&x.me.length&&Array.isA
 // ===== Play vs AI =====
 class Play{
   constructor(root){
-    this.root=root;this.skill=loadSkill();this.rank=loadRank();if(!this.rank){this.rank=newRankFor(this.skill);saveRank(this.rank);}
+    this.root=root;this.finishing=new Map();this.summarizedSet=new Set();   // finished games whose end-of-game work is still waiting for their analysis
+    this.skill=loadSkill();this.rank=loadRank();if(!this.rank){this.rank=newRankFor(this.skill);saveRank(this.rank);}
     root.innerHTML=`<div class="board-wrap"><div class="modebar" role="group" aria-label="Opponent"><button type="button" data-m="adaptive">Ranked</button><button type="button" data-m="practice">Practice</button><button type="button" data-m="pvp">Friend</button></div><label class="plevel-wrap" hidden>Gray’s level <select data-s="plevel"></select></label><p class="opp"></p><div class="evalbar" hidden><div class="eb-fill"></div><span class="eb-you"></span><span class="eb-gray"></span></div><p class="eb-depth" hidden></p><div class="bv"></div><div class="tray"></div></div>
      <div class="side"><p class="status" aria-live="polite"></p><div class="chooser"></div>
      <div class="actions"><button class="btn" data-a="new">New game</button><button class="btn ghost" data-a="undo">Undo</button><button class="btn" data-a="review" hidden>Review game</button></div>
@@ -1708,7 +1711,7 @@ class Play{
       this.ask('Leaving a rated game counts as a loss. Start a new game anyway?','Leave game',()=>{this.recordResult(0,true);this.levelSel.value=wanted;this.newGame(false,true);});
       return;
     }
-    this.gen++;Think.cancel();this.gameId=(this.gameId||0)+1;this.steps=[];this.deckAdded=null;Analyst.clear();this.busy=false;this.hist=[];this.plies=0;this.chooser.innerHTML='';this.plyLog=[];this.reviewing=false;this.an=null;{const dk=this.root.querySelector('.an-dock');if(dk)dk.remove();this.root.querySelector('.tray').hidden=false;}
+    this.gen++;Think.cancel();this.gameId=(this.gameId||0)+1;this.gameUid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);this.steps=[];this.deckAdded=null;Analyst.prune();this.busy=false;this.hist=[];this.plies=0;this.chooser.innerHTML='';this.plyLog=[];this.reviewing=false;this.an=null;{const dk=this.root.querySelector('.an-dock');if(dk)dk.remove();this.root.querySelector('.tray').hidden=false;}
     if(this.reviewBtn){this.reviewBtn.hidden=true;this.reviewBox.hidden=true;}
     const ad=this.adaptive;
     this.root.querySelector('.first-wrap').hidden=ad;const pv=this.pvp;this.root.querySelector('.coach-wrap').hidden=ad||pv;this.root.querySelector('.evalbar-wrap').hidden=ad||pv;
@@ -1743,7 +1746,7 @@ class Play{
   // open a past game on the review board; nothing about it counts again (no rank, no summary, no My mistakes)
   openPast(i){const x=loadGames()[i];if(!x)return;const r=replayGame(x);if(!r){this.view.toast('This game can’t be opened');return;}
     if(this.inProgress()){this.ask('Leaving a ranked game counts as a loss. Open the old game anyway?','Open game',()=>{this.recordResult(0,true);this.openPast(i);});return;}
-    this.gen++;Think.cancel();Ponder.stop();this.nextCfg=null;this.gameId=(this.gameId||0)+1;Analyst.clear();this.busy=false;this.steps=[];this.deckAdded=0;this.summarized=this.gameId;
+    this.gen++;Think.cancel();Ponder.stop();this.nextCfg=null;this.gameId=(this.gameId||0)+1;Analyst.prune();this.busy=false;this.steps=[];this.deckAdded=0;this.gameUid='past-'+this.gameId;this.summarizedSet.add(this.gameUid);
     this.game={rated:false,past:true};this.plyLog=r.plies;this.plies=r.plies.length;this.hist=[];this.reviewing=false;
     const dk=this.root.querySelector('.an-dock');if(dk)dk.remove();this.root.querySelector('.tray').hidden=false;
     this.view.setState(r.final);this.sync();this.setCompact(true);
@@ -1859,7 +1862,7 @@ class Play{
     this.card.querySelector('.skill-num').textContent=k.rating;
     const opp=this.card.querySelector('.skill-opp');if(opp)opp.textContent=`Next game: Gray will be set to about ${xToElo(eloToX(rankTarget(this.rank,k.rating)))}.`;}
   // an exceptionally clean win (no move of yours gave away 5 or more points of win chance) earns a bonus star below Master
-  cleanBonus(steps,plies){const g=this.game,ev=g&&g.rankEv,R=this.rank;if(!ev||!g.won||ev.bonus||ev.cleanChecked||R.t>=MASTER)return;ev.cleanChecked=true;
+  cleanBonus(steps,plies,game){const g=game||this.game,ev=g&&g.rankEv,R=this.rank;if(!ev||!g.won||ev.bonus||ev.cleanChecked||R.t>=MASTER)return;ev.cleanChecked=true;
     const loss=(p,i)=>{const e=steps[i]&&steps[i].ev;if(!e||!e.best)return null;const bv=e.barV!=null?e.barV:e.bestV,after=Math.abs(e.playedV)>WIN/2?e.playedV:bv-(e.bestV-e.playedV);
       return mkey(e.best)===mkey(p.m)?0:Math.max(0,Math.round(100*(vToP(bv)-vToP(after))));};
     const mine=plies.map((p,i)=>p.who===0?loss(p,i):null).filter(x=>x!=null);if(mine.length<6||Math.max(...mine)>=RANK_RULES.cleanMax)return;
@@ -1869,27 +1872,37 @@ class Play{
     this.view.toast('Clean win: +1 bonus star');this.rankAnim(e2);}
   renderCardHistoryOnly(){const g=this.game;const saved=this.card.querySelector('.skill-opp').textContent;this.renderCard();this.card.querySelector('.skill-opp').textContent=saved;}
   // analyze this move in the background; results are kept only if the move is still part of this game
-  queueAnalysis(i){const id=this.gameId,p=this.plyLog[i];const live=()=>this.gameId===id&&this.plyLog[i]===p;
-    Analyst.add(p,live,r=>{if(live()&&r&&!r.err)this.steps[i]=r;});}
+  queueAnalysis(i){const id=this.gameId,p=this.plyLog[i],steps=this.steps;
+    const live=()=>(this.gameId===id&&this.plyLog[i]===p)||(this.finishing.has(id)&&this.finishing.get(id).pl[i]===p);
+    Analyst.add(p,live,r=>{if(live()&&r&&!r.err)steps[i]=r;});}
   // when the game is over: as soon as every move is analyzed, add missed wins and defenses to My mistakes
-  autoDeck(){const id=this.gameId;if(this.pvp||this.deckAdded!=null)return;this.deckAdded=-1;
-    const rated=this.game&&this.game.rated;
-    Analyst.whenIdle(()=>setTimeout(()=>{if(this.gameId!==id)return;const pl=this.plyLog;
-      if(!pl.length||pl.some((_,i)=>!this.steps[i])){this.deckAdded=null;return;} // not all analyzed: the review will do it
-      this.keepSummary(this.steps);
-      if(rated){this.placement(this.steps,pl);if(!this.rank.placed&&this.rank.placeLeft<=0)this.reveal();else this.cleanBonus(this.steps,pl);}
-      let added=0;for(const mo of assembleMoments(pl,this.steps)){if(mo.kind==='swing')continue;
+  // The game's details as they stand when it ends (the level, the result, your rank), kept with its moves and analysis
+  finishJob(){const g=this.game||{},s=this.view.s,R=this.rank,pl=this.plyLog;
+    return {id:this.gameId,uid:this.gameUid,pl,steps:this.steps,game:g,rated:!!g.rated,pvp:this.pvp,
+      meta:{uid:this.gameUid,rated:!!g.rated,grayElo:g.rated?g.belo:Math.round(xToElo(+String(this.levelSel.value).slice(1))),
+        result:s.winner===0?1:s.winner===1?0:0.5,first:pl.length?pl[0].who:0,rank:g.rated&&R.placed?{t:R.t,d:R.d}:null}};}
+  // when the game is over: once every move is analyzed, keep its summary, finish placement or the clean-win bonus, and add
+  // missed wins and defenses to My mistakes. This finishes even if a new game has started meanwhile.
+  autoDeck(){if(this.pvp||this.deckAdded!=null)return;this.deckAdded=-1;
+    const job=this.finishJob();this.finishing.set(job.id,job);
+    Analyst.whenIdle(()=>setTimeout(()=>{if(this.finishing.get(job.id)!==job)return;this.finishing.delete(job.id);const pl=job.pl,cur=this.gameId===job.id;
+      if(!pl.length||pl.some((_,i)=>!job.steps[i])){if(cur)this.deckAdded=null;return;} // not all analyzed: the review will do it
+      this.keepSummary(job.steps,job);
+      if(job.rated){this.placement(job.steps,pl);if(!this.rank.placed&&this.rank.placeLeft<=0)this.reveal();else this.cleanBonus(job.steps,pl,job.game);}
+      let added=0;for(const mo of assembleMoments(pl,job.steps)){if(mo.kind==='swing')continue;
         if(deckAdd({s:mo.s,kind:mo.kind==='missed-win'||mo.kind==='missed-force'?'attack':'defend',n:mo.kind==='missed-win'?1:2,note:momentText(mo)}))added++;}
-      this.deckAdded=added;if(added)this.view.toast(`Added ${added} to My mistakes`);},0));}
+      if(cur)this.deckAdded=added;if(added)this.view.toast(`Added ${added} to My mistakes`);},0));}
   // keep a summary of a finished game against Gray, once, when every move is analyzed
-  keepSummary(steps){const id=this.gameId,pl=this.plyLog;if(this.pvp||this.summarized===id||!pl.length||pl.some((_,i)=>!steps[i]))return;this.summarized=id;
-    const g=this.game||{},s=this.view.s,R=this.rank;
-    const meta={rated:!!g.rated,grayElo:g.rated?g.belo:Math.round(xToElo(+String(this.levelSel.value).slice(1))),
-      result:s.winner===0?1:s.winner===1?0:0.5,first:pl[0].who,rank:g.rated&&R.placed?{t:R.t,d:R.d}:null};
+  keepSummary(steps,job){job=job||this.finishJob();const pl=job.pl;
+    if(job.pvp||this.summarizedSet.has(job.uid)||!pl.length||pl.some((_,i)=>!steps[i]))return;this.summarizedSet.add(job.uid);
+    const meta=Object.assign({},job.meta);
     meta.mv=pl.map(p=>[p.m.cell,p.m.cat?1:0,...(p.m.opt?p.m.opt.cells:[])]);
     meta.start={b:Array.from(pl[0].s.b),pool:pl[0].s.pool.map(x=>x.slice()),turn:pl[0].s.turn};
     const a=loadGames();a.push(gameSummary(pl,steps,meta));saveGames(a);this.renderYourGames();}
-  undo(){if(this.busy||!this.hist.length||this.adaptive||this.reviewing)return;this.gen++;const s=this.hist.pop();
+  undo(){if(this.busy||!this.hist.length||this.adaptive||this.reviewing)return;
+    if(this.view.s.winner>=0||this.plies>=240){this.finishing.delete(this.gameId);this.summarizedSet.delete(this.gameUid);this.deckAdded=null;
+      const a=loadGames(),k=a.findIndex(x=>x.uid===this.gameUid);if(k>=0){a.splice(k,1);saveGames(a);this.renderYourGames();}}
+    this.gen++;const s=this.hist.pop();
     while(this.plyLog.length&&this.plyLog[this.plyLog.length-1].who===1)this.plyLog.pop();this.plyLog.pop();this.plies=this.plyLog.length;this.setPending(null);this.nextCfg=null;Ponder.stop();this.steps.length=Math.min(this.steps.length,this.plyLog.length);this.reviewBtn.hidden=true;this.view.setState(s);this.sync();this.tray.reset();this.next();}
   updateEval(st){
     st=st||this.view.s;const show=!this.adaptive&&!this.pvp&&this.ebChk.checked;this.ebBox.hidden=!show;this.ebDepth.hidden=!show;
@@ -2771,7 +2784,7 @@ class Tutorial{
     this.view.toast(m.win?'You win!':m.opt&&m.opt.kind==='line'?'Graduated!':'Nice');}
 }
 // ===== Version & feedback =====
-const APP_VERSION='2.2';
+const APP_VERSION='2.3';
 // Leave empty to auto-detect from a github.io address (USERNAME/USERNAME.github.io); set to 'owner/repo' to override
 const FEEDBACK_REPO='';
 (function(){
