@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3 — 2026-11-30
+
+boop.tool 2.3: two fixes to how finished games are saved, found by model checking the Play tab.
+
+- **Games no longer go missing:** if you started a new game right after one ended, before its last moves were analyzed, the finished game could be lost: missing from Your games, with no My mistakes added and, during placement, its rating adjustment skipped. It is now saved in the background, even after a new game has started.
+- **Undo after the end:** in Practice, undoing after a game ended and then finishing differently kept the first ending in Your games. Now the game is saved as it finally ended.
+
+Testers: finish a game and tap New game straight away; the finished game should still appear in Your games.
+
 ## 2.2 — 2026-11-29
 
 boop.tool 2.2: a much stronger Gray, a report on your games, settings, and more puzzles.
