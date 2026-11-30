@@ -1557,7 +1557,7 @@ class Play{
       this.game={rated:true,x,belo:xToElo(x),first,missed:0,handed:0,recorded:false};}
     else this.game={rated:false};
     this.renderCard();this.syncMode();this.setCompact(ad);
-    this.view.setState(newState(first));this.sync();this.tray.reset();this.next();
+    this.view.setState(newState(first));this.sync();this.tray.sel='kit';this.tray.reset();this.next();   // a new game starts with all kittens, so Kitten is selected
   }
   setCompact(on){const c=this.card;c.classList.toggle('compact',on);
     const f=c.querySelector('.rank-fold');f.setAttribute('aria-label',on?'Show your rank card':'Hide your rank card');f.tabIndex=on?-1:0;
