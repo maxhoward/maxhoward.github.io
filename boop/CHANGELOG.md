@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.5 — 2026-11-30
+
+boop.tool 2.5: learn the patterns that actually win games, and see how you play them.
+
+- **Attack families:** eight ideas behind most real wins, found by mining tens of thousands of real forced wins: Open pair when Gray is out of cats, Semi-open pair, Two pairs, Patched pair, Walled patched pair, the Y, Kitten not cat, and Corner patch. Each has one rule you can act on, why it works, and a real example, at the top of the Shapes tab, now renamed Tactics.
+- **Your pattern stats:** each family shows how often it appears and decides games between engines, and, once you've placed and played 10 ranked games, how often you find it when you have it, stop it when Gray has it, and lose to it.
+- **Chosen for you:** a new practice mode (attack and defend, attack only, or defend only) picks a family, mostly to attack, from what you most need: new families, ones you missed in recent games, and ones due for review. Families unlock one at a time as you master them, with chips to switch one on early or off, as with shapes; existing players start further along, based on the shapes they'd already unlocked. A badge shows whether the goal is to attack or defend.
+- **Practice and lessons for every family:** 16 new puzzle sets from real games (attack and defend), a new Attack families lesson chapter, and four new defense lessons. In puzzles, Gray now answers with tries that show why the pattern works.
+- **Habits in your report:** up to two tendencies compared with Gray in the same games, such as keeping a cat behind your pairs.
+- **Gentler tier drops:** dropping out of a tier now lands you in its top division below (Platinum III to Gold I) instead of Gold II.
+- **Defend puzzles:** a wrong defense now stops at Gray's attacking move instead of playing out both sides.
+- **Save Friend games** to your match history (kept out of the report and stats).
+- **More puzzles:** Win in 2 grows to 600 and Win in 3 to 450, Win in 2 puzzles tagged with their family.
+
+Testers: try Chosen for you, and after 10 ranked games, check your stats on the Shapes tab.
+
 ## 2.4 — 2026-11-30
 
 boop.tool 2.4: an analysis board, and past games that open properly.
