@@ -518,25 +518,25 @@ table {
             <tr>
                <td> ⬛⬛⬛🟨🟨 </td>
                <td> ⬛⬛🟨🟨⬛ </td>
-               <td> 🟨⬛⬛⬛🟨 </td>
+               <td> 🟨⬛🟨⬛🟨 </td>
                <td> 🟨🟩⬛⬛⬛ </td>
             <tr>
             <tr>
                <td> ⬛⬛🟨🟨🟨 </td>
                <td> ⬛⬛⬛🟩⬛ </td>
-               <td> ⬛🟨⬛⬛⬛ </td>
+               <td> ⬛⬛🟩🟩⬛ </td>
                <td> ⬛⬛⬛⬛🟨 </td>
             <tr>
             <tr>
                <td> 🟨⬛🟨🟨⬛ </td>
                <td> ⬛⬛⬛🟨⬛ </td>
-               <td> 🟩🟨⬛🟨⬛ </td>
+               <td> 🟨🟨⬛🟨⬛ </td>
                <td> ⬛⬛🟨🟨🟨 </td>
             <tr>
             <tr>
                <td> ⬛⬛⬛🟨🟨 </td>
                <td> ⬛🟨🟨⬛⬛ </td>
-               <td> 🟩⬛⬛🟩⬛ </td>
+               <td> ⬛⬛⬛⬛🟩 </td>
                <td> 🟩⬛⬛⬛🟩 </td>
             <tr>
             <tr>
@@ -901,7 +901,7 @@ function restart() {
     rnd.genrand_int31();
     rnd.genrand_int31();
     answer = []
-    indices = [150, 444, 592, 858, 973, 999, 1014, 1199, 1227, 1283, 1426, 1434, 1463, 1467, 1839, 2262]
+    indices = [150, 444, 592, 817, 858, 973, 996, 999, 1199, 1227, 1283, 1327, 1426, 1467, 1966, 2262]
     for (const [tier, game, box] of NORDLE_BOXES) {
       // answer.push(answers[rnd.genrand_int31() % answers.length])
       answer.push(answers[indices[tier]])
