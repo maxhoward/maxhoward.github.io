@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.5 — 2026-11-30
+
+- **Attack families:** eight ideas behind most real wins, mined from tens of thousands of real forced wins: Open pair when Gray is out of cats, Semi-open pair, Two pairs, Patched pair, Walled patched pair, the Y, Kitten not cat, and Corner patch. Each has one rule you can act on, a real example, and "why it works" one tap away, at the top of the Shapes tab, now renamed Tactics.
+- **Your pattern stats:** each family shows how often it appears and decides engine games, and, once you've placed and played 10 ranked games, how often you find it when you have it, stop it when Gray has it, and lose to it.
+- **Chosen for you:** a new practice mode (attack and defend, attack only, or defend only) picks a family, mostly to attack, from what you most need: new families, ones you missed in recent games, and ones due for review. Families unlock one at a time as you master them, with chips to switch one on early or off. Naming the family is part of the puzzle: the first hint reveals it, or turn on "Name the family" in Family settings.
+- **Practice and lessons for every family:** 16 new puzzle sets from real games (attack and defend), a new Attack families lesson chapter, and new defense lessons. Gray's replies now show why a pattern works: tries that break it, blocks that graduate its own line, and, after a good defense, the attack it no longer has.
+- **Show, don't tell:** status lines are now an icon and a few words, misses are marked on the board with a pulsing Reset, buttons have icons, lessons are a third of the length with details behind ⓘ, and the report, coach marks and settings are trimmed.
+- **Habits in your report:** up to two tendencies compared with Gray in the same games, such as keeping a cat behind your pairs. The report's shape card now counts by family.
+- **Gentler tier drops:** dropping out of a tier lands you in its top division below (Platinum III to Gold I).
+- **Also:** save Friend games to your history; Bookends is now called Two pairs everywhere; the take-back defenses move to Choices that matter; Win in 2 grows to 600 puzzles and Win in 3 to 450, Win in 2 tagged by family.
+
 ## 2.4 — 2026-11-30
 
 boop.tool 2.4: an analysis board, and past games that open properly.
