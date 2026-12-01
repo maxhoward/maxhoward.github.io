@@ -2,17 +2,13 @@
 
 ## 2.6 — 2026-12-01
 
-Attack patterns replace attack families, plus a friendlier ranked start, sharper game review and My puzzles.
-
-- **Attack patterns:** the Tactics tab is rebuilt around 15 patterns. Covered pairs sit in a grid (open or semi-open, by disarmed, patched, half patched, walled or full bed), with building blocks, shapes (Two pairs, Two gaps, the Y) and hand tricks (Kitten, not cat; Reload). Every example is a verified win; each pattern has its own puzzles and lesson. Your progress carries over.
+- **Attack patterns:** the Tactics tab is now just the patterns. Building blocks first, then covered pairs in a grid (open or semi-open, by disarmed, patched, half patched or walled), shapes (Two pairs, Two gaps, the Y) and hand tricks (Kitten, not cat; Reload; Full bed). Every example is a verified win, with appear and decide stats; each pattern has its own puzzles and lesson. The old shape library and shape drills are gone. Your progress carries over.
 - **Ranked:** new players start with winnable games, then placement finds your ceiling. A sweep (Gray never gets a cat) earns a bonus star.
-- **Game review:** key moments show the swing as a colored number, missed wins in 3 are found too, and a plain losing move no longer gets a misleading label.
-- **Puzzles:** a shorter menu with an Attack / Both / Defend switch. Star any puzzle, or save an analysis-board position, into My puzzles.
+- **Game review:** key moments show the swing as a colored number, missed wins in 3 are found too, moves are named by pattern, and a plain losing move no longer gets a misleading label.
+- **Puzzles:** a shorter menu with an Attack / Both / Defend switch and a Basics group. Star any puzzle, or save an analysis-board position, into My puzzles.
 - **Pattern stats** from ranked games or all games, so Practice players get them too.
-- **Lessons:** one per pattern, plus Reload and Zugzwang.
+- **Lessons:** one per pattern; the shape chapters became Patterns beat a cat, Patterns in action and Breaking patterns; new Reload, Zugzwang and Split pair lessons.
 - **Desktop:** wider pages, with the puzzle controls beside the board.
-
-Testers: please check the Tactics tab, Puzzles and a game review on a phone.
 
 ## 2.5 — 2026-11-30
 
