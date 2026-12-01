@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.6 — 2026-12-01
+
+Attack patterns replace attack families, plus a friendlier ranked start, sharper game review and My puzzles.
+
+- **Attack patterns:** the Tactics tab is rebuilt around 15 patterns. Covered pairs sit in a grid (open or semi-open, by disarmed, patched, half patched, walled or full bed), with building blocks, shapes (Two pairs, Two gaps, the Y) and hand tricks (Kitten, not cat; Reload). Every example is a verified win; each pattern has its own puzzles and lesson. Your progress carries over.
+- **Ranked:** new players start with winnable games, then placement finds your ceiling. A sweep (Gray never gets a cat) earns a bonus star.
+- **Game review:** key moments show the swing as a colored number, missed wins in 3 are found too, and a plain losing move no longer gets a misleading label.
+- **Puzzles:** a shorter menu with an Attack / Both / Defend switch. Star any puzzle, or save an analysis-board position, into My puzzles.
+- **Pattern stats** from ranked games or all games, so Practice players get them too.
+- **Lessons:** one per pattern, plus Reload and Zugzwang.
+- **Desktop:** wider pages, with the puzzle controls beside the board.
+
+Testers: please check the Tactics tab, Puzzles and a game review on a phone.
+
 ## 2.5 — 2026-11-30
 
 - **Attack families:** eight ideas behind most real wins, mined from tens of thousands of real forced wins: Open pair when Gray is out of cats, Semi-open pair, Two pairs, Patched pair, Walled patched pair, the Y, Kitten not cat, and Corner patch. Each has one rule you can act on, a real example, and "why it works" one tap away, at the top of the Shapes tab, now renamed Tactics.
