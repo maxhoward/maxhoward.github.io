@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.7 — 2026-12-02
+
+- **Every win in 2, explained one way:** you make two threats, and Gray's one move can't stop both. Tactics is rebuilt around that: building blocks (Pair, Gap, Disarmed, Patch, Wall, Snap back), then a grid of what your threats share (Open pair, Doorway, V, Wedge) by why Gray's push fails, with how often each shows up in engine games. The old covered-pair names map onto the new ones, and your progress and saved games carry over.
+- **Single threat:** the rare wins with just one threat, where every answer Gray has undoes itself: Poisoned graduation, Discovery and Patched threat.
+- **Defense, one move for two threats:** three new ways to answer two threats at once (Push both, Block the crossing, Plug the other hole), each with puzzles, a lesson and its own hints.
+- **Smarter hints and reviews:** hints walk through the two threats and each reason Gray's answer fails. Reviews name wins that need two reasons, like Open pair · Patch + Wall. Your saved games are re-tagged with the new names.
+- **Stronger Gray:** a new evaluation network, with the difficulty ladder recalibrated.
+- **Also:** new puzzle sets for every pattern from real games, rebuilt pattern lessons, examples that show who is out of cats in hand, and a first look at wins in 3 by bridge (a work in progress).
+
 ## 2.6 — 2026-12-01
 
 - **Attack patterns:** the Tactics tab is now just the patterns. Building blocks first, then covered pairs in a grid (open or semi-open, by disarmed, patched, half patched or walled), shapes (Two pairs, Two gaps, the Y) and hand tricks (Kitten, not cat; Reload; Full bed). Every example is a verified win, with appear and decide stats; each pattern has its own puzzles and lesson. The old shape library and shape drills are gone. Your progress carries over.
