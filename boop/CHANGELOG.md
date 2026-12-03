@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.8 — 2026-12-02
+
+- **Alpha boop:** a new top level above Expert, a different kind of engine that learned from its own games and plays with a tree search. It beats Expert by about 140 rating points and thinks less than half as long (about 3229 on the ladder), and plays the same on every device.
+- **Tactics by level:** a By level view shows how often each pattern decides games between players at your level (Iron to Top Cat), and how often they take their chances. Engine numbers are now exact counts from 19,751 engine games.
+- **Wins in 3, rebuilt:** three kinds of first move (one threat, two threats with one answer, a quiet move) and what Gray's forced answer gives you, each with a clean example, a puzzle set and a new Wins in 3 lesson chapter.
+- **Counterattack:** a new defense card, lesson and 51 puzzles for when the only save is a threat of your own.
+- **Kitten phase:** a new lesson chapter for the race to the first cats: boop rather than block, trade graduations, and the graduation trap.
+- **Also:** Answer both puzzle sets are in the Puzzles menu, and saved games are re-tagged with the newest pattern names.
+
 ## 2.7 — 2026-12-02
 
 - **Every win in 2, explained one way:** you make two threats, and Gray's one move can't stop both. Tactics is rebuilt around that: building blocks (Pair, Gap, Disarmed, Patch, Wall, Snap back), then a grid of what your threats share (Open pair, Doorway, V, Wedge) by why Gray's push fails, with how often each shows up in engine games. The old covered-pair names map onto the new ones, and your progress and saved games carry over.
