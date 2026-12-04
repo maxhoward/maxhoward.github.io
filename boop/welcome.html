@@ -53,7 +53,7 @@ p{margin:.5em 0 0}
 .turn{font:600 15px Fredoka,system-ui,sans-serif;border-radius:999px;padding:6px 14px;white-space:nowrap}
 .turn.me{background:var(--me);color:#1C1206}.turn.gray{background:var(--them);color:#22283A}
 .hand{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end}
-.hand i{width:24px;height:24px;display:block}.hand i svg{width:100%;height:100%}
+.hand i{width:24px;height:24px;display:block}.hand i svg{width:100%;height:100%}.hand{gap:10px;align-items:center}.hc{display:inline-flex;align-items:center;gap:3px;font-size:14px}.hc b{font-weight:700}.hc em{font-style:normal;opacity:.75}.hc.out{opacity:.4}.hl{font-size:13px;opacity:.7}
 .seg button{display:flex;align-items:center;gap:6px}
 .seg .mi{width:26px;height:26px;display:block}
 .pgrid.wait button{cursor:default}
@@ -279,11 +279,10 @@ const Badges=(()=>{
   return {svg,parts,pose};})();
 const Q='#3D5B8C',P='#4C6EA3',ME='#F28C28',MEE='#9C4D07',TH='#B9BFCC',THE='#4F5668',GOLD='#F5C842';
 const sq=n=>['abcdef'.indexOf(n[0]),6-+n[1]];
-function cat(x,y,s,col,edge,kitten){const r=s*(kitten?.27:.34);
-  return `<g transform="translate(${x},${y})"><path d="M${-r*.85},${-r*.35} L${-r*.75},${-r*1.25} L${-r*.15},${-r*.75} Z M${r*.85},${-r*.35} L${r*.75},${-r*1.25} L${r*.15},${-r*.75} Z" fill="${col}" stroke="${edge}" stroke-width="${s*.03}" stroke-linejoin="round"/>
-    <ellipse cx="0" cy="${r*.05}" rx="${r}" ry="${r*.86}" fill="${col}" stroke="${edge}" stroke-width="${s*.03}"/>
-    <ellipse cx="${-r*.36}" cy="${-r*.05}" rx="${r*.11}" ry="${r*.15}" fill="#22283A"/><ellipse cx="${r*.36}" cy="${-r*.05}" rx="${r*.11}" ry="${r*.15}" fill="#22283A"/>
-    <path d="M${-r*.14},${r*.28} Q0,${r*.4} ${r*.14},${r*.28}" stroke="#22283A" stroke-width="${s*.025}" fill="none" stroke-linecap="round"/></g>`;}
+document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="head" viewBox="0 0 100 100"><path d="M17 44 L19 9 Q21 6 24 8 L43 27 Q50 25 57 27 L76 8 Q79 6 81 9 L83 44 Q93 60 84 76 Q72 92 50 92 Q28 92 16 76 Q7 60 17 44Z" fill="currentColor" stroke="var(--edge)" stroke-width="5" stroke-linejoin="round"/><path d="M24 16 L36 28 L25 34Z M76 16 L64 28 L75 34Z" fill="var(--edge)" opacity=".35"/></symbol><symbol id="face-cat" viewBox="0 0 100 100"><path d="M29 56 Q36 49 43 56 Q36 61 29 56Z M57 56 Q64 49 71 56 Q64 61 57 56Z" fill="var(--face)"/><path d="M46 66 L54 66 L50 71Z" fill="var(--face)"/><path d="M8 66 L33 69 M10 76 L34 73 M92 66 L67 69 M90 76 L66 73" stroke="var(--face)" stroke-width="3" stroke-linecap="round"/><path d="M30 86 Q50 96 70 86" stroke="var(--edge)" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M28 86 Q50 97 72 86" stroke="#4F7FD1" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="50" cy="95" r="6.5" fill="#F5C842" stroke="var(--edge)" stroke-width="2"/></symbol><symbol id="kit" viewBox="0 0 100 100"><path d="M20 46 Q16 30 22 20 Q26 14 32 18 L42 28 Q50 26 58 28 L68 18 Q74 14 78 20 Q84 30 80 46 Q92 60 84 76 Q72 90 50 90 Q28 90 16 76 Q8 60 20 46Z" fill="currentColor" stroke="var(--edge)" stroke-width="5" stroke-linejoin="round"/><path d="M27 24 L36 30 L28 35Z M73 24 L64 30 L72 35Z" fill="var(--edge)" opacity=".3"/><circle cx="35" cy="57" r="10" fill="var(--face)"/><circle cx="65" cy="57" r="10" fill="var(--face)"/><circle cx="38" cy="53" r="3.6" fill="#fff"/><circle cx="68" cy="53" r="3.6" fill="#fff"/><path d="M47 69 L53 69 L50 72Z" fill="var(--face)"/><path d="M44 75 Q47 78 50 75 Q53 78 56 75" stroke="var(--face)" stroke-width="3" fill="none" stroke-linecap="round"/></symbol></defs></svg>`);
+// the app's own piece art: kitten = round head with big eyes; cat = big head, whiskers, collar and bell
+function cat(x,y,s,col,edge,kitten){const w=s*(kitten?.66:.9);
+  return `<svg x="${x-w/2}" y="${y-4-w/2}" width="${w}" height="${w}" viewBox="0 0 100 100" overflow="visible" style="color:${col};--edge:${edge};--face:#22283A">${kitten?'<use href="#kit"/>':'<use href="#head"/><use href="#face-cat"/>'}</svg>`;}
 function board(o){const N=6,S=100,pad=o.pad??22,W=N*S+pad*2;let g=`<svg viewBox="0 0 ${W} ${W}" aria-hidden="true"><rect width="${W}" height="${W}" rx="${pad*1.3}" fill="#24365C"/>`;
   for(let r=0;r<N;r++)for(let c=0;c<N;c++)g+=`<rect x="${pad+c*S+3}" y="${pad+r*S+3}" width="${S-6}" height="${S-6}" rx="12" fill="${(r+c)%2?Q:P}"/><rect x="${pad+c*S+10}" y="${pad+r*S+10}" width="${S-20}" height="${S-20}" rx="9" fill="none" stroke="rgba(232,240,255,.35)" stroke-width="2.5" stroke-dasharray="7 6"/>`;
   for(const n of o.gold||[]){const [c,r]=sq(n);g+=`<rect x="${pad+c*S+8}" y="${pad+r*S+8}" width="${S-16}" height="${S-16}" rx="12" fill="rgba(245,200,66,.18)" stroke="${GOLD}" stroke-width="7"/>`;}
@@ -354,8 +353,8 @@ const ctr=c=>{const [x,y]=XY(c);return [x*100+50,y*100+50];};
 function arrow(a,b,cls){const [x1,y1]=a,[x2,y2]=b,L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,s=28;
   return `<g class="${cls}"><line x1="${x1+ux*s}" y1="${y1+uy*s}" x2="${x2-ux*20}" y2="${y2-uy*20}" pathLength="1"/><path d="M${x2-ux*6} ${y2-uy*6} L${x2-ux*30-uy*14} ${y2-uy*30+ux*14} L${x2-ux*30+uy*14} ${y2-uy*30-ux*14}Z"/></g>`;}
 function tag(c,text,dx=0,dy=-38){const [x,y]=ctr(c);const t=document.createElement('span');t.className='tagfx';t.textContent=text;t.style.left=((x+dx)/6)+'%';t.style.top=((y+dy)/6)+'%';tags.appendChild(t);setTimeout(()=>t.remove(),1600);}
-function hands(){const icons=(k,c,v)=>Array(c).fill(pieceSVG(v*2)).concat(Array(k).fill(pieceSVG(v))).map(s=>`<i>${s}</i>`).join('')||'<i class="none"></i>';
-  hGr.innerHTML=icons(S.h[1][0],S.h[1][1],-1);
+function hands(){const icons=(k,c,v)=>`<span class="hc${k?'':' out'}"><i>${pieceSVG(v)}</i><b>${k}</b><em>${k===1?'kitten':'kittens'}</em></span><span class="hc${c?'':' out'}"><i>${pieceSVG(v*2)}</i><b>${c}</b><em>${c===1?'cat':'cats'}</em></span>`;
+  hGr.innerHTML=`<span class="hl">Gray has</span>`+icons(S.h[1][0],S.h[1][1],-1);
   if(useCat&&!S.h[0][1])useCat=false;if(!useCat&&!S.h[0][0]&&S.h[0][1])useCat=true;
   bK.querySelector('b').textContent=S.h[0][0];bC.querySelector('b').textContent=S.h[0][1];bK.disabled=!S.h[0][0];bC.disabled=!S.h[0][1];
   bK.setAttribute('aria-pressed',!useCat);bC.setAttribute('aria-pressed',useCat);}
