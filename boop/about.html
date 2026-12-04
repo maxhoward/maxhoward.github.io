@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="boop.tool, a free trainer for the board game boop.: lessons, tactics, puzzles, an opponent that grows with you and a coach that reviews every game.">
+<meta name="theme-color" content="#24365C">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Get Good at boop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a friendly fold-out brochure for a beginner
+   IDEA the app's own board and pieces, unfolded panel by panel like a printed game insert
+   PICTURE a large drawn bed with a Y of orange cats and its four gold finishing squares
+   COLOUR navy board ground, orange (you), soft gray (Gray), gold highlights, warm paper panels
+   TYPE Fredoka display + Atkinson Hyperlegible text
+   LAYOUT laptop: headline and promise left, board right on a navy band; phone: headline, board, button */
+:root{color-scheme:light dark;--paper:light-dark(#F3F5FB,#11172A);--card:light-dark(#FFFFFF,#18213A);--ink:light-dark(#1C2442,#E8ECF7);--muted:light-dark(#4E5A80,#A9B3D1);--rule:light-dark(#D3D9EA,#2A3556);--navy:#24365C;--quilt:#3D5B8C;--patch:#4C6EA3;--me:#F28C28;--me-edge:#9C4D07;--them:#B9BFCC;--them-edge:#4F5668;--gold:#F5C842}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,ui-rounded,system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(44px,7vw,76px);font-weight:700}
+h2{font-size:clamp(30px,4vw,44px);font-weight:700}
+h3{font-size:22px;font-weight:600}
+p{margin:.5em 0 0}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1200px;margin:0 auto}
+.hero{background:var(--navy);color:#F2F5FC;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 3rem)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.dot{color:var(--me)}
+.lead{font-size:20px;color:#C9D3EE;max-width:30em}
+.btn{display:inline-flex;align-items:center;gap:10px;margin-top:24px;padding:14px 24px;border-radius:999px;background:var(--me);color:#1C1206;font:600 19px Fredoka,system-ui,sans-serif;text-decoration:none;min-height:48px}
+.btn:hover{background:#FFA247}.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.fine{font-size:14px;color:#AEB9DA;margin-top:14px}
+.play{width:100%;max-width:520px;justify-self:center;margin:0 auto}
+.pbed{position:relative;aspect-ratio:1;width:100%;border-radius:22px;background:#1D2C4D;padding:3.4%;touch-action:manipulation}
+.pgrid,.pcs{position:absolute;inset:3.4%;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr)}
+.pgrid button{margin:3%;border-radius:12px;border:2.5px dashed rgba(232,240,255,.32);background:#3D5B8C;cursor:pointer;padding:0}
+.pgrid button.alt{background:#4C6EA3}
+.pgrid button:hover{border-color:var(--gold);border-style:solid}
+.pgrid button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.pcs{pointer-events:none;display:block}
+.pc{position:absolute;width:16.667%;height:16.667%;left:0;top:0;transition:transform .32s cubic-bezier(.3,.7,.3,1),opacity .3s}
+.pc svg{width:100%;height:100%;display:block}
+.pc.drop{animation:drop .28s ease-out}
+.pc.glow svg{filter:drop-shadow(0 0 10px #F5C842) drop-shadow(0 0 4px #F5C842)}
+.pc.gone{opacity:0}
+@keyframes drop{from{transform:var(--t) scale(1.5);opacity:0}to{transform:var(--t) scale(1);opacity:1}}
+.ptop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px}
+.turn{font:600 15px Fredoka,system-ui,sans-serif;border-radius:999px;padding:6px 14px;white-space:nowrap}
+.turn.me{background:var(--me);color:#1C1206}.turn.gray{background:var(--them);color:#22283A}
+.hand{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end}
+.hand i{width:24px;height:24px;display:block}.hand i svg{width:100%;height:100%}.hand{gap:10px;align-items:center}.hc{display:inline-flex;align-items:center;gap:3px;font-size:14px}.hc b{font-weight:700}.hc em{font-style:normal;opacity:.75}.hc.out{opacity:.4}.hl{font-size:13px;opacity:.7}
+.seg button{display:flex;align-items:center;gap:6px}
+.seg .mi{width:26px;height:26px;display:block}
+.pgrid.wait button{cursor:default}
+.pfx{position:absolute;inset:3.4%;width:93.2%;height:93.2%;pointer-events:none;overflow:visible}
+.pfx .ar line{stroke:#F5C842;stroke-width:9;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .35s ease-out forwards}
+.pfx .ar path{fill:#F5C842;opacity:0;animation:fadein .2s .3s forwards}
+.pfx .ar.pre line{stroke-dasharray:.06 .05;stroke-dashoffset:0;animation:none;opacity:.8}.pfx .ar.pre path{opacity:.8;animation:none}
+.pfx .stop line{stroke:#E0524A;stroke-width:9;stroke-linecap:round}
+.pfx .gline{stroke:#F5C842;stroke-width:16;stroke-linecap:round;opacity:.85;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .4s ease-out forwards}
+@keyframes fadein{to{opacity:1}}
+.ptags{position:absolute;inset:3.4%;pointer-events:none}
+.tagfx{position:absolute;transform:translate(-50%,-50%);font:600 15px Fredoka,system-ui,sans-serif;color:#1C1206;background:var(--gold);padding:3px 10px;border-radius:999px;white-space:nowrap;animation:tagup 1.5s ease-out forwards;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+@keyframes tagup{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}15%{opacity:1;transform:translate(-50%,-60%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-100%)}}
+.pc.nudge{animation:nudge .32s ease-in-out}
+@keyframes nudge{50%{transform:var(--t) translate(var(--nx),var(--ny))}}
+.pc.offb{opacity:.5}
+.pc.ghostpc{opacity:.45}
+[hidden]{display:none!important}
+.pover{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:rgba(18,26,46,.72);border-radius:22px;padding:20px}
+.pover b{font:700 clamp(30px,5vw,42px) Fredoka,system-ui,sans-serif;color:#fff}.pover p{color:#D3DCF2;margin:8px 0 0}
+.pbar{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.seg{display:flex;background:#1D2C4D;border-radius:999px;padding:4px}
+.seg button,.ghost{font:600 16px Fredoka,system-ui,sans-serif;border:0;border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer;color:#E8ECF7;background:transparent}
+.seg button[aria-pressed=true]{background:var(--me);color:#1C1206}
+.seg button:disabled{opacity:.45;cursor:default}
+.ghost{border:2px solid rgba(232,240,255,.4);margin-left:auto}
+.pmsg{min-height:3.2em;font-size:16px;color:#E8ECF7;margin-top:12px}
+.pmsg b{color:var(--gold)}
+@media(prefers-reduced-motion:reduce){.pc{transition:none}.pc.drop,.pc.nudge,.tagfx,.pfx .ar line,.pfx .gline{animation:none!important}.pfx .ar line,.pfx .gline{stroke-dashoffset:0}.pfx .ar path{opacity:1}.bar-col .bar{animation:none!important}#gline{animation:none!important}}
+.cap{font-size:15px;color:#C9D3EE;text-align:center;margin-top:10px}
+.path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:28px}
+.step{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.step .mini{height:130px;border-radius:12px;background:var(--navy);margin-bottom:8px;overflow:hidden}
+.step .mini svg{width:100%;height:100%;display:block}
+.step .n{font:600 15px Fredoka,system-ui,sans-serif;color:var(--me-edge)}
+:root[data-theme=dark] .step .n{color:var(--me)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .step .n{color:var(--me)}}
+.step p{font-size:16px;color:var(--muted);margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.ranks{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;align-items:end;height:380px;padding-top:8px}
+.bar-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.bar-col .badge{width:min(58px,100%);height:auto;flex:none}
+.bar-col .bar{width:100%;border-radius:8px 8px 3px 3px;background:var(--bc);transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms)}
+.bar-col b{font:600 14px Fredoka,system-ui,sans-serif;text-align:center;line-height:1.1;margin-top:4px}
+.bar-col span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media(max-width:560px){.ranks{display:flex;flex-direction:column;align-items:stretch;height:auto;gap:6px}.bar-col{display:grid;grid-template-columns:40px 6.5em minmax(0,1fr) 3.2em;align-items:center;height:auto;gap:10px}.bar-col .badge{width:40px}.bar-col .bar{height:18px!important;width:var(--w);order:3;transform-origin:left;animation-name:growx}.bar-col b{order:2;text-align:left;margin:0}.bar-col span{order:4;text-align:right}}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.review{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:20px}
+.graph{height:150px;border-radius:12px;background:color-mix(in srgb,var(--navy) 10%,var(--card));position:relative}
+.graph svg{position:absolute;inset:0;width:100%;height:100%}
+.moment{display:flex;gap:10px;align-items:center;border:1px solid var(--rule);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}
+.tag{font:600 13px Fredoka,system-ui,sans-serif;color:#fff;border-radius:6px;padding:3px 10px;white-space:nowrap}
+.chip{margin-left:auto;background:#E0524A;color:#fff;border-radius:999px;padding:2px 9px;font:600 13px Fredoka,system-ui,sans-serif}
+.list{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:12px}
+.list li{padding-left:30px;position:relative}
+.list li::before{content:"";position:absolute;left:0;top:.35em;width:16px;height:16px;border-radius:50%;background:var(--me);box-shadow:0 0 0 3px color-mix(in srgb,var(--me) 25%,transparent)}
+.promise{background:var(--quilt);color:#F2F5FC}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:24px}
+.facts h3{font-size:20px}.facts p{color:#D3DCF2;font-size:16px}
+footer{font-size:14px;color:var(--muted)}
+@media(max-width:980px){.path{grid-template-columns:repeat(2,minmax(0,1fr))}.path .step:last-child{grid-column:1/-1}}
+@media(max-width:760px){.hero .wrap,.two{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.bed{max-width:420px}}
+@media(max-width:480px){.path{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr)}}
+#gline{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.4s ease-out .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+
+
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Get good at boop<span class="dot">.</span></h1>
+      <p class="lead">boop.tool is a free trainer for the board game boop. It teaches you why moves win, one small discovery at a time, then gives you an opponent that grows with you and a coach that reviews every game.</p>
+      <a class="btn" href="./">Open boop.tool →</a>
+      <p class="fine">Works in your browser and offline. Install it to your home screen like an app. No account, no ads.</p>
+    </div>
+    <div>
+      <div class="play">
+        <div class="ptop"><span class="turn me" id="pturn">Your turn</span><div class="hand" id="hgray" aria-label="Gray's hand"></div></div>
+        <div class="pbed"><div class="pgrid" id="pgrid" aria-label="The bed: tap an empty square to place your piece"></div><div class="pcs" id="pcs" aria-hidden="true"></div>
+          <svg class="pfx" id="pfx" viewBox="0 0 600 600" aria-hidden="true"></svg><div class="ptags" id="ptags" aria-hidden="true"></div>
+          <div class="pover" id="pover" hidden><div><b>You win!</b><p></p><button class="btn" type="button">Play again</button></div></div></div>
+        <div class="pbar"><div class="seg" role="group" aria-label="Your hand: choose a piece"><button id="pk" aria-pressed="true" aria-label="Kitten"><i class="mi"></i><b>6</b></button><button id="pcat" aria-pressed="false" aria-label="Cat"><i class="mi"></i><b>0</b></button></div><button class="ghost" id="preset">New game</button></div>
+        <p class="pmsg" id="pmsg" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Your path from first game to strong player</h2>
+    <p style="color:var(--muted);max-width:44em">Each part of the app picks up where the last one leaves off. Start at the left; come back to any of it whenever you like.</p>
+    <div class="path" id="path"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap two">
+    <div>
+      <h2>Climb the ranks</h2>
+      <p>Ranked games start with a few placement games, then move you from Iron toward Top Cat as you win. Gray, the app's built-in player, comes in levels from a loose beginner that misses a lot up to Expert, which looks deep into every position. Above Expert sit two Alpha levels: an engine that taught itself boop by playing its own games.</p>
+      <ul class="list">
+        <li><b>Ranked play</b> keeps Gray close to your strength, so most games are winnable but never easy.</li>
+        <li><b>Practice</b> lets you pick any level, with coach marks that point out threats and ask twice before a move that hands Gray a win.</li>
+        <li><b>Pass-and-play</b> and an analysis board for games with a friend.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="ranks" id="ranks" role="img" aria-label="The ranks by rating: Iron 300, Bronze 600, Silver 900, Gold 1,200, Platinum 1,500, Diamond 1,800, Master 2,100, Top Cat 2,400, and Alpha boop at about 3,229"></div>
+      <p style="font-size:14px;color:var(--muted);margin-top:12px">The rating where each rank begins. Alpha boop plays at about 3,229; Alpha Max, a Practice level, at about 3,350.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap two">
+    <div class="review">
+      <p style="margin:0 0 10px;font:600 18px Fredoka,system-ui,sans-serif">Game review · you won</p>
+      <div class="graph" id="graph" role="img" aria-label="Your win chance through a game: steady, a dip at move 10, then climbing to a win"></div>
+      <div class="moment"><span class="tag" style="background:#2E6FB2">Missed win in 2</span><span>Move 10 · V · Patch</span><span class="chip">−31</span></div>
+      <div class="moment"><span class="tag" style="background:#E0524A">Defense</span><span>Move 14 · stopped Gray's Corner · Patch</span></div>
+      <p style="font-size:13px;color:var(--muted);margin-top:10px">An example review.</p>
+    </div>
+    <div>
+      <h2>A coach after every game</h2>
+      <p>While you play, the app quietly checks every move at Expert depth, so the review is ready the moment the game ends.</p>
+      <ul class="list">
+        <li><b>Key moments</b>: the wins you missed, the threats you stopped, and the moves that let Gray in, each named by its pattern.</li>
+        <li><b>Explain</b> says what any move wins, stops, threatens and boops. <b>Alpha</b> gives a second opinion.</li>
+        <li>Missed wins go to <b>My mistakes</b>, a puzzle deck built from your own games.</li>
+        <li><b>Your games</b> shows your rating over time and the patterns you miss more often than players at your level.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band promise">
+  <div class="wrap">
+    <h2>Built to help you improve, not to keep you hooked</h2>
+    <div class="facts">
+      <div><h3>No streaks</h3><p>No timers, no notifications, no guilt. Today's puzzle is there when you want it.</p></div>
+      <div><h3>Always checked</h3><p>Every lesson, puzzle and example is verified by the solver: the win really is forced.</p></div>
+      <div><h3>Yours alone</h3><p>Your games and progress stay in your browser. Back them up from Settings.</p></div>
+      <div><h3>Free and offline</h3><p>Install it once and it works without a connection, on a phone or a computer.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap" style="display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between">
+    <p style="margin:0;max-width:44em">boop.tool is an unofficial, fan-made trainer. boop. is a real board game: buy a copy and support its creators.</p>
+    <a class="btn" style="margin:0" href="./">Start learning →</a>
+  </div>
+</footer>
+
+<script>
+{
+const BADGE={iron:{head:'#9AA0A8',edge:'#3C4149',face:'#22262D',plate:'#1C2026',rim:'#5F656E',L:0,iron:true},bronze:{head:'#CD8B52',edge:'#5E3517',face:'#3B200C',plate:'#2B1E17',rim:'#9A6234',L:0},silver:{head:'#DCE3EC',edge:'#5E6B7E',face:'#2A3344',plate:'#242C3B',rim:'#B4BFCE',L:1},
+  gold:{head:'#F7C948',edge:'#8A6110',face:'#4A3405',plate:'#2E2614',rim:'#E8B730',L:2},plat:{head:'#A8E6DE',edge:'#2C7A71',face:'#123B36',plate:'#183338',rim:'#86D8CD',L:3},
+  diamond:{head:'#9DD2FF',edge:'#275C9A',face:'#102A4C',plate:'#14203D',rim:'#B3DDFF',L:4},master:{head:'#CFA6FF',edge:'#59309A',face:'#2A1450',plate:'#22163D',rim:'#B58AF2',L:5},
+  top:{head:'#FF9F3A',edge:'#9C4D07',face:'#4A2203',plate:'#331A0E',rim:'#F5C842',L:6},
+  none:{head:'#8E97AE',edge:'#4C566F',face:'#2A3148',plate:'#20283C',rim:'#6C7690',L:0}};
+const Badges=(()=>{
+  const WREATH={2:'#E8B730',3:'#86D8CD',4:'#B3DDFF',5:'#B58AF2',6:'#F5C842'},LEAVES={2:3,3:3,4:4,5:4,6:5},WINGF={3:'#D9F5F1',4:'#E3F2FF',5:'#E6D6FF',6:'#FFE08A'},WINGS={3:.55,4:.75,5:.95,6:1.05};
+  const HEAD='M17 44 L19 9 Q21 6 24 8 L43 27 Q50 25 57 27 L76 8 Q79 6 81 9 L83 44 Q93 60 84 76 Q72 92 50 92 Q28 92 16 76 Q7 60 17 44Z';
+  const f=n=>n.toFixed(1),st=(fill,edge,w)=>`fill:${fill};stroke:${edge};stroke-width:${w};stroke-linejoin:round`;
+  const wing=(s,sc,fill,edge)=>[[-18,1],[0,.88],[18,.72]].map(([dy,ln])=>{const x0=100+s*52,y0=100+dy,x1=100+s*(52+62*ln*sc),y1=y0-22*sc+dy*.25,x2=100+s*(52+50*ln*sc),y2=y0+10*sc;
+    return `<path d="M${f(x0)} ${f(y0-8)} Q${f((x0+x1)/2)} ${f(y1-12)} ${f(x1)} ${f(y1)} Q${f(x2+s*4)} ${f((y1+y2)/2)} ${f(x2)} ${f(y2)} Q${f((x0+x2)/2)} ${f(y2)} ${f(x0)} ${f(y0+8)}Z" style="${st(fill,edge,3)}"/>`;}).join('');
+  function wreath(side,fill,edge,n){const cx=100,cy=106,r1=70,r2=60,a0=104*Math.PI/180,a1=196*Math.PI/180;
+    const P=(r,a)=>{const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;return [side>0?2*cx-x:x,y];};
+    let p=P(r2,a0),q=P(r1,a0),d=`M${f(p[0])} ${f(p[1])} L${f(q[0])} ${f(q[1])}`;
+    for(let i=0;i<n;i++){const c=P(r1+17,a0+(a1-a0)*(i+.5)/n),e=P(r1,a0+(a1-a0)*(i+1)/n);d+=` Q${f(c[0])} ${f(c[1])} ${f(e[0])} ${f(e[1])}`;}
+    for(let k=16;k>=0;k--){const e=P(r2,a0+(a1-a0)*k/16);d+=` L${f(e[0])} ${f(e[1])}`;}
+    const v=[];for(let k=1;k<12;k++){const e=P(68,a0+(a1-a0)*k/12);v.push(f(e[0])+','+f(e[1]));}
+    return `<path d="${d}Z" style="${st(fill,edge,2.4)}"/><polyline points="${v.join(' ')}" style="fill:none;stroke:${edge};stroke-width:1.4;opacity:.45;stroke-linecap:round"/>`;}
+  function plate(t){const L=t.L,p=t.plate,r=t.rim;
+    if(t.iron)return `<circle cx="100" cy="104" r="60" style="${st(p,r,5)}"/>`+[45,135,225,315].map(a=>`<circle cx="${f(100+Math.cos(a*Math.PI/180)*60)}" cy="${f(104+Math.sin(a*Math.PI/180)*60)}" r="3.4" style="fill:${t.head};stroke:${t.edge};stroke-width:1.2"/>`).join('');
+    if(L<=1)return `<circle cx="100" cy="104" r="60" style="${st(p,r,6)}"/>`+(L===1?`<circle cx="100" cy="104" r="51" style="fill:none;stroke:${r};stroke-width:2;opacity:.7"/>`:'');
+    if(L<=3)return `<path d="M100 40 Q138 44 158 58 Q160 118 100 168 Q40 118 42 58 Q62 44 100 40Z" style="${st(p,r,6)}"/><path d="M100 52 Q130 55 147 66 Q147 113 100 154 Q53 113 53 66 Q70 55 100 52Z" style="fill:none;stroke:${r};stroke-width:2;opacity:.6"/>`;
+    if(L===4)return `<polygon points="100,36 152,62 160,112 100,170 40,112 48,62" style="${st(p,r,6)}"/><path d="M100 36 L100 170 M48 62 L160 112 M152 62 L40 112" style="stroke:${r};stroke-width:1.5;opacity:.35"/>`;
+    const pts=[];for(let i=0;i<16;i++){const a=Math.PI/8*i-Math.PI/2,rad=i%2?56:72;pts.push(f(100+Math.cos(a)*rad)+','+f(106+Math.sin(a)*rad));}
+    return `<polygon points="${pts.join(' ')}" style="${st(p,r,6)}"/><circle cx="100" cy="106" r="50" style="fill:none;stroke:${r};stroke-width:2;opacity:.55"/>`;}
+  function face(t,unranked){const L=t.L,e=t.edge,c=t.face;
+    if(unranked)return `<text x="50" y="72" text-anchor="middle" style="font:700 44px Fredoka,system-ui,sans-serif;fill:${c}">?</text>`;
+    let eyes;if(t.iron)eyes=`<path d="M30 56 Q36 60 42 56 M58 56 Q64 60 70 56" style="fill:none;stroke:${c};stroke-width:4;stroke-linecap:round"/>`;
+    else if(L<=1)eyes=`<circle cx="36" cy="55" r="6" style="fill:${c}"/><circle cx="64" cy="55" r="6" style="fill:${c}"/><circle cx="38" cy="53" r="2" style="fill:#fff"/><circle cx="66" cy="53" r="2" style="fill:#fff"/>`;
+    else if(L<=3)eyes=`<path d="M29 56 Q36 49 43 56 Q36 61 29 56Z M57 56 Q64 49 71 56 Q64 61 57 56Z" style="fill:${c}"/>`;
+    else if(L<=5)eyes=`<path d="M28 57 Q37 47 45 55 Q36 60 28 57Z M72 57 Q63 47 55 55 Q64 60 72 57Z" style="fill:${c}"/>`;
+    else eyes=`<path d="M28 57 Q37 47 45 55 Q36 60 28 57Z" style="fill:${c}"/><path d="M56 56 Q64 50 72 56" style="fill:none;stroke:${c};stroke-width:4;stroke-linecap:round"/>`;
+    const mouth=t.iron?`<path d="M44 82 Q50 85 56 82" style="fill:none;stroke:${e};stroke-width:4;stroke-linecap:round"/>`:L<=1?`<path d="M40 80 Q45 85 50 80 Q55 85 60 80" style="fill:none;stroke:${e};stroke-width:4;stroke-linecap:round"/>`:`<path d="M30 86 Q50 96 70 86" style="fill:none;stroke:${e};stroke-width:6;stroke-linecap:round"/>`;
+    const tufts=L>=3?`<path d="M22 12 L18 2 L27 10 M78 12 L82 2 L73 10" style="fill:none;stroke:${e};stroke-width:3;stroke-linecap:round;stroke-linejoin:round"/>`:'';
+    const ruff=L>=5?`<path d="M14 72 L6 78 L16 80 L10 88 L22 86 M86 72 L94 78 L84 80 L90 88 L78 86" style="fill:none;stroke:${e};stroke-width:3;stroke-linecap:round;stroke-linejoin:round"/>`:'';
+    const gem=L>=4?`<path d="M50 30 L57 39 L50 48 L43 39Z" style="${st(L===4?'#FFFFFF':L===6?'#E8463A':'#F2E6FF',e,2.5)}"/>`:'';
+    const bell=L===1?`<path d="M38 89 Q50 95 62 89" style="fill:none;stroke:#4F7FD1;stroke-width:5;stroke-linecap:round"/><circle cx="50" cy="96" r="6" style="${st('#F5C842',e,2)}"/>`:'';
+    return tufts+ruff+eyes+`<path d="M46 66 L54 66 L50 71Z" style="fill:${c}"/><path d="M8 66 L33 69 M10 76 L34 73 M92 66 L67 69 M90 76 L66 73" style="fill:none;stroke:${c};stroke-width:3;stroke-linecap:round"/>`+mouth+gem+bell;}
+  function crown(t){const big=t.L===6,w=big?58:44,h=big?30:22,x=100-w/2,y=big?16:24,fill=big?'#F5C842':'#D9C2FF',e=t.edge;
+    let s=`<polygon points="${[[x,y+h],[x,y+8],[x+w*.22,y+h*.55],[x+w*.5,y],[x+w*.78,y+h*.55],[x+w,y+8],[x+w,y+h]].map(p=>f(p[0])+','+f(p[1])).join(' ')}" style="${st(fill,e,3)}"/>`;
+    s+=[[x,y+8],[x+w/2,y],[x+w,y+8]].map(p=>`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="3.2" style="${st(fill,e,1.5)}"/>`).join('');
+    s+=`<circle cx="100" cy="${f(y+h-7)}" r="${big?4.5:3.5}" style="${st(big?'#E8463A':'#FFFFFF',e,1.5)}"/>`;
+    if(big)s+=`<circle cx="${f(x+12)}" cy="${f(y+h-6)}" r="3" style="${st('#4FC3F7',e,1.2)}"/><circle cx="${f(x+w-12)}" cy="${f(y+h-6)}" r="3" style="${st('#4FC3F7',e,1.2)}"/>`;
+    return s;}
+  function rays(c){let s='';for(let i=0;i<16;i++){const a=Math.PI/8*i;s+=`<polygon points="100,106 ${f(100+Math.cos(a+.12)*98)},${f(106+Math.sin(a+.12)*98)} ${f(100+Math.cos(a-.12)*98)},${f(106+Math.sin(a-.12)*98)}" style="fill:${c};opacity:${i%2?.3:.55}"/>`;}return s;}
+  // a badge in separate parts, so the animations can build it piece by piece
+  function svg(key,cls,label){const t=BADGE[key],L=t.L,g=(p,inner)=>`<g class="${cls}-${p}">${inner}</g>`;
+    let s=`<svg class="badge ${cls}" viewBox="0 0 200 200" role="img" aria-label="${label||''}">`;
+    if(L===6)s+=g('rays',rays(t.rim));
+    if(L>=3)s+=g('wl',wing(-1,WINGS[L],WINGF[L],t.edge))+g('wr',wing(1,WINGS[L],WINGF[L],t.edge));
+    if(L>=2)s+=g('ewl',wreath(-1,WREATH[L],t.edge,LEAVES[L]))+g('ewr',wreath(1,WREATH[L],t.edge,LEAVES[L]));
+    s+=g('plate',plate(t))+g('head',`<g transform="translate(53 58) scale(0.94)"><path d="${HEAD}" style="${st(t.head,t.edge,5)}"/><path d="M24 16 L36 28 L25 34Z M76 16 L64 28 L75 34Z" style="fill:${t.edge};opacity:.35"/>${face(t,key==='none')}</g>`);
+    if(L>=5)s+=g('crown',crown(t));return s+'</svg>';}
+  function parts(root,cls){const q=p=>root.querySelector('.'+cls+'-'+p);return {rays:q('rays'),wl:q('wl'),wr:q('wr'),ewl:q('ewl'),ewr:q('ewr'),plate:q('plate'),head:q('head'),crown:q('crown')};}
+  const sc=(el,s,cx,cy,extra)=>{if(el)el.setAttribute('transform',`translate(${cx} ${cy}) scale(${Math.max(.001,s).toFixed(3)}) translate(${-cx} ${-cy})${extra||''}`);};
+  function pose(P,k,t){sc(P.plate,k.plate,100,106);sc(P.head,k.head,100,106,` translate(0 ${((1-Math.min(1,k.head))*-30).toFixed(1)})`);
+    sc(P.ewl,k.wreath,100,172);sc(P.ewr,k.wreath,100,172);
+    if(P.wl){P.wl.setAttribute('transform',`rotate(${(-70*(1-k.wings)).toFixed(2)} 52 100)`);P.wl.style.opacity=Math.min(1,k.wings*2);}
+    if(P.wr){P.wr.setAttribute('transform',`rotate(${(70*(1-k.wings)).toFixed(2)} 148 100)`);P.wr.style.opacity=Math.min(1,k.wings*2);}
+    if(P.crown){P.crown.setAttribute('transform',`translate(0 ${(-70*(1-k.crown)).toFixed(1)})`);P.crown.style.opacity=Math.min(1,k.crown*3);}
+    if(P.rays){P.rays.setAttribute('transform',`rotate(${(t*9).toFixed(2)} 100 106)`);P.rays.style.opacity=k.rays;}}
+  return {svg,parts,pose};})();
+const Q='#3D5B8C',P='#4C6EA3',ME='#F28C28',MEE='#9C4D07',TH='#B9BFCC',THE='#4F5668',GOLD='#F5C842';
+const sq=n=>['abcdef'.indexOf(n[0]),6-+n[1]];
+document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="head" viewBox="0 0 100 100"><path d="M17 44 L19 9 Q21 6 24 8 L43 27 Q50 25 57 27 L76 8 Q79 6 81 9 L83 44 Q93 60 84 76 Q72 92 50 92 Q28 92 16 76 Q7 60 17 44Z" fill="currentColor" stroke="var(--edge)" stroke-width="5" stroke-linejoin="round"/><path d="M24 16 L36 28 L25 34Z M76 16 L64 28 L75 34Z" fill="var(--edge)" opacity=".35"/></symbol><symbol id="face-cat" viewBox="0 0 100 100"><path d="M29 56 Q36 49 43 56 Q36 61 29 56Z M57 56 Q64 49 71 56 Q64 61 57 56Z" fill="var(--face)"/><path d="M46 66 L54 66 L50 71Z" fill="var(--face)"/><path d="M8 66 L33 69 M10 76 L34 73 M92 66 L67 69 M90 76 L66 73" stroke="var(--face)" stroke-width="3" stroke-linecap="round"/><path d="M30 86 Q50 96 70 86" stroke="var(--edge)" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M28 86 Q50 97 72 86" stroke="#4F7FD1" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="50" cy="95" r="6.5" fill="#F5C842" stroke="var(--edge)" stroke-width="2"/></symbol><symbol id="kit" viewBox="0 0 100 100"><path d="M20 46 Q16 30 22 20 Q26 14 32 18 L42 28 Q50 26 58 28 L68 18 Q74 14 78 20 Q84 30 80 46 Q92 60 84 76 Q72 90 50 90 Q28 90 16 76 Q8 60 20 46Z" fill="currentColor" stroke="var(--edge)" stroke-width="5" stroke-linejoin="round"/><path d="M27 24 L36 30 L28 35Z M73 24 L64 30 L72 35Z" fill="var(--edge)" opacity=".3"/><circle cx="36" cy="58" r="7.5" fill="var(--face)"/><circle cx="64" cy="58" r="7.5" fill="var(--face)"/><circle cx="38.2" cy="55.4" r="2.6" fill="#fff"/><circle cx="66.2" cy="55.4" r="2.6" fill="#fff"/><path d="M46 70 Q50 74 54 70" stroke="var(--face)" stroke-width="4" fill="none" stroke-linecap="round"/></symbol></defs></svg>`);
+// the app's own piece art: kitten = round head with big eyes; cat = big head, whiskers, collar and bell
+function cat(x,y,s,col,edge,kitten){const w=s*(kitten?.66:.9);
+  return `<svg x="${x-w/2}" y="${y-4-w/2}" width="${w}" height="${w}" viewBox="0 0 100 100" overflow="visible" style="color:${col};--edge:${edge};--face:#22283A">${kitten?'<use href="#kit"/>':'<use href="#head"/><use href="#face-cat"/>'}</svg>`;}
+function board(o){const N=6,S=100,pad=o.pad??22,W=N*S+pad*2;let g=`<svg viewBox="0 0 ${W} ${W}" aria-hidden="true"><rect width="${W}" height="${W}" rx="${pad*1.3}" fill="#24365C"/>`;
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)g+=`<rect x="${pad+c*S+3}" y="${pad+r*S+3}" width="${S-6}" height="${S-6}" rx="12" fill="${(r+c)%2?Q:P}"/><rect x="${pad+c*S+10}" y="${pad+r*S+10}" width="${S-20}" height="${S-20}" rx="9" fill="none" stroke="rgba(232,240,255,.35)" stroke-width="2.5" stroke-dasharray="7 6"/>`;
+  for(const n of o.gold||[]){const [c,r]=sq(n);g+=`<rect x="${pad+c*S+8}" y="${pad+r*S+8}" width="${S-16}" height="${S-16}" rx="12" fill="rgba(245,200,66,.18)" stroke="${GOLD}" stroke-width="7"/>`;}
+  for(const [n,me,k] of o.pieces||[]){const [c,r]=sq(n);g+=cat(pad+c*S+S/2,pad+r*S+S/2+4,S,me?ME:TH,me?MEE:THE,k);}
+  for(const [a,b] of o.arrows||[]){const [c1,r1]=sq(a),[c2,r2]=sq(b);g+=`<line x1="${pad+c1*S+S/2}" y1="${pad+r1*S+S/2}" x2="${pad+c2*S+S/2}" y2="${pad+r2*S+S/2}" stroke="${GOLD}" stroke-width="9" stroke-linecap="round" marker-end="url(#ah)"/>`;}
+  return g+`<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="${GOLD}"/></marker></defs></svg>`;}
+
+const steps=[
+  {t:'Learn the rules',d:'Play your first game with Gray. It sets up each rule for you to try, draws what every move does, and checks off your missions as you go.',fig:board({pad:10,pieces:[['c3',1],['d3',0,1],['c4',1,1]],arrows:[['d3','e3']]})},
+  {t:'Lessons',d:'59 short puzzles in 11 chapters. You make a threat, watch Gray answer, and find the pattern before it has a name.',fig:board({pad:10,pieces:[['b4',1],['c4',1],['a6',0]],gold:['a4','d4']})},
+  {t:'Tactics',d:'Every way to win in two moves, as a map: four shapes by three reasons Gray can’t stop them, each with an animated example.',fig:tacticsMini()},
+  {t:'Puzzles',d:'Today’s puzzle, sets for each pattern, puzzles from real games, and My mistakes from yours. Hints go one step at a time.',fig:weekMini()},
+  {t:'Play and review',d:'Play Gray at your level, then let the review show the moments that decided the game.',fig:board({pad:10,pieces:[['b5',1],['c4',1],['d3',0],['e3',0],['d5',1,1]],gold:['a6']})}];
+function tacticsMini(){let g='<svg viewBox="0 0 300 160" aria-hidden="true">';const cols=['#F28C28','#F5C842','#7FB3FF'];
+  for(let r=0;r<4;r++)for(let c=0;c<3;c++)g+=`<rect x="${70+c*72}" y="${12+r*36}" width="64" height="30" rx="7" fill="${(r+c)%2?'#3D5B8C':'#4C6EA3'}"/><circle cx="${102+c*72}" cy="${27+r*36}" r="${5+((r*3+c)*7%9)}" fill="${cols[c]}" opacity=".9"/>`;
+  ['Pair','Corner','V','Wedge'].forEach((n,r)=>g+=`<text x="62" y="${32+r*36}" text-anchor="end" font-family="Fredoka,system-ui" font-size="14" fill="#E8ECF7">${n}</text>`);return g+'</svg>';}
+function weekMini(){let g='<svg viewBox="0 0 300 160" aria-hidden="true">';'MTWTFSS'.split('').forEach((d,i)=>{const h=30+i*14;
+  g+=`<rect x="${16+i*39}" y="${130-h}" width="30" height="${h}" rx="7" fill="${i===3?'#F28C28':'#4C6EA3'}"/><text x="${31+i*39}" y="150" text-anchor="middle" font-family="Fredoka,system-ui" font-size="14" fill="#E8ECF7">${d}</text>`;});
+  return g+`<text x="16" y="24" font-family="Fredoka,system-ui" font-size="15" fill="#F5C842">A little harder each day</text></svg>`;}
+document.getElementById('path').innerHTML=steps.map((s,i)=>`<article class="step"><div class="mini">${s.fig}</div><span class="n">Step ${i+1}</span><h3>${s.t}</h3><p>${s.d}</p></article>`).join('');
+const RK=[['iron','Iron',300],['bronze','Bronze',600],['silver','Silver',900],['gold','Gold',1200],['plat','Platinum',1500],['diamond','Diamond',1800],['master','Master',2100],['top','Top Cat',2400],['alpha','Alpha',3229]];
+const BARC={iron:'#9AA0A8',bronze:'#CD8B52',silver:'#C9D2DE',gold:'#F7C948',plat:'#86D8CD',diamond:'#9DD2FF',master:'#CFA6FF',top:'#FF9F3A',alpha:'#F28C28'};
+const alphaBadge=()=>`<svg class="badge" viewBox="0 0 200 200" aria-hidden="true">${[...Array(16)].map((_,i)=>{const a=Math.PI/8*i,f=n=>n.toFixed(1);return `<polygon points="100,106 ${f(100+Math.cos(a+.12)*98)},${f(106+Math.sin(a+.12)*98)} ${f(100+Math.cos(a-.12)*98)},${f(106+Math.sin(a-.12)*98)}" style="fill:#F5C842;opacity:${i%2?.3:.55}"/>`;}).join('')}<circle cx="100" cy="106" r="62" style="fill:#1D2C4D;stroke:#F5C842;stroke-width:7"/><text x="100" y="134" text-anchor="middle" style="font:700 92px Fredoka,system-ui,sans-serif;fill:#F28C28">α</text></svg>`;
+document.getElementById('ranks').innerHTML=RK.map(([id,n,e],i)=>`<div class="bar-col" style="--i:${i};--bc:${BARC[id]};--w:${(e/3229*100).toFixed(1)}%">${id==='alpha'?alphaBadge():Badges.svg(id,'rb',n)}<div class="bar" style="height:${(e/3229*230).toFixed(0)}px"></div><b>${n}</b><span>${e.toLocaleString('en-US')}</span></div>`).join('');
+const gEl=document.getElementById('graph');
+const pts=[.5,.52,.55,.53,.57,.6,.58,.62,.64,.66,.44,.47,.52,.58,.63,.7,.74,.81,.86,.9,.95];
+const draw=()=>{const W=gEl.clientWidth,H=gEl.clientHeight,x=i=>i/(pts.length-1)*W,y=v=>H-v*H;
+  const line=pts.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  gEl.innerHTML=`<svg aria-hidden="true"><line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}" stroke="var(--rule)" stroke-dasharray="5 5"/><polygon points="0,${H} ${line} ${W},${H}" fill="color-mix(in srgb,#F28C28 25%,transparent)"/><polyline id="gline" pathLength="1" points="${line}" fill="none" stroke="#F28C28" stroke-width="3" stroke-linejoin="round"/><circle cx="${x(10)}" cy="${y(pts[10])}" r="6" fill="#2E6FB2" stroke="var(--card)" stroke-width="2"/><circle cx="${x(14)}" cy="${y(pts[14])}" r="6" fill="#E0524A" stroke="var(--card)" stroke-width="2"/></svg>`;};
+const ro=new ResizeObserver(draw);ro.observe(gEl);
+
+// ---- the boop demo: a real little game against a simple Gray, with what happens drawn on the bed
+const grid=document.getElementById('pgrid'),pcsEl=document.getElementById('pcs'),fx=document.getElementById('pfx'),tags=document.getElementById('ptags'),tip=document.getElementById('pmsg'),turnEl=document.getElementById('pturn'),over=document.getElementById('pover');
+const bK=document.getElementById('pk'),bC=document.getElementById('pcat'),hGr=document.getElementById('hgray');
+const DIRS=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]],LINES=[];
+for(let y=0;y<6;y++)for(let x=0;x<6;x++)for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){const x2=x+2*dx,y2=y+2*dy;if(x2>=0&&x2<6&&y2>=0&&y2<6)LINES.push([y*6+x,(y+dy)*6+x+dx,y2*6+x2]);}
+const RM=matchMedia('(prefers-reduced-motion: reduce)');const wait=ms=>new Promise(r=>setTimeout(r,RM.matches?Math.min(ms,60):ms));
+// a position: b[36] with +1/+2 your kitten/cat, -1/-2 Gray's; h[side]=[kittens,cats] in hand (side 0 you, 1 Gray)
+function apply(S,side,cell,cat){const b=S.b.slice(),h=S.h.map(x=>x.slice()),sg=side?-1:1,x=cell%6,y=(cell/6)|0;
+  h[side][cat?1:0]--;b[cell]=sg*(cat?2:1);const ev={moves:[],offs:[],stuck:[],heavy:[],grads:[],win:-1};
+  for(const [dx,dy] of DIRS){const nx=x+dx,ny=y+dy;if(nx<0||nx>5||ny<0||ny>5)continue;const n=ny*6+nx,v=b[n];if(!v)continue;
+    if(Math.abs(v)===2&&!cat){ev.heavy.push([n,dx,dy]);continue;}
+    const tx=nx+dx,ty=ny+dy;if(tx<0||tx>5||ty<0||ty>5){ev.offs.push([n,dx,dy]);b[n]=0;h[v>0?0:1][Math.abs(v)-1]++;continue;}
+    const t=ty*6+tx;if(b[t]){ev.stuck.push([n,dx,dy]);continue;}b[t]=v;b[n]=0;ev.moves.push([n,t]);}
+  // only the mover's lines resolve now; a line booped together for the other side waits for that side's own turn
+  {const sd=side,s2=sg,mine=LINES.filter(L=>L.every(i=>b[i]*s2>0));
+    if(mine.some(L=>L.every(i=>b[i]*s2===2))){ev.win=sd;ev.grads.push({side:sd,cells:mine.find(L=>L.every(i=>b[i]*s2===2)),win:true});}
+    else if(mine.length){const L=mine[0];L.forEach(i=>{b[i]=0;});h[sd][1]+=3;ev.grads.push({side:sd,cells:L});}}
+  if(ev.win<0&&b.filter(v=>v*sg===2).length===8)ev.win=side;
+  return {s:{b,h},ev};}
+const legal=(S,side)=>{const out=[];for(let i=0;i<36;i++)if(!S.b[i]){if(S.h[side][0])out.push([i,false]);if(S.h[side][1])out.push([i,true]);}return out;};
+// Gray: wins if it can, avoids handing you a win or a graduation, likes booping your pieces off and lining up its own
+function grayMove(S){let best=null,bs=-1e9;
+  for(const [c,cat] of legal(S,1)){const {s,ev}=apply(S,1,c,cat);let sc=Math.random()*12-(cat?8:0);
+    if(ev.win===1)sc+=1e5;else if(ev.win===0)sc-=1e5;
+    for(const g of ev.grads)sc+=g.side===1?500:-500;
+    for(const [n] of ev.offs)sc+=S.b[n]>0?(S.b[n]===2?90:45):-45;
+    sc+=LINES.reduce((a,L)=>{const v=L.map(i=>s.b[i]);const g=v.filter(z=>z<0).length,m=v.filter(z=>z>0).length;return a+(g===2&&!m?14:0)-(m===2&&!g?16:0);},0);
+    if(ev.win<0){let worst=0;for(const [c2,cat2] of legal(s,0)){const r=apply(s,0,c2,cat2).ev;const w=r.win===0?-9e4:r.grads.some(g=>g.side===0)?-450:0;if(w<worst)worst=w;}sc+=worst;}
+    if(sc>bs){bs=sc;best=[c,cat];}}
+  return best;}
+// drawing
+const els=Array(36).fill(null);let S,turn,useCat=false,busy=false,done=false,seen={};
+const pieceSVG=v=>`<svg viewBox="0 0 100 100">${cat(50,54,100,v>0?ME:TH,v>0?MEE:THE,Math.abs(v)===1)}</svg>`;
+const XY=c=>[c%6,(c/6)|0];
+function put(c,v,cls){const d=document.createElement('div');d.className='pc'+(cls?' '+cls:'');d.innerHTML=pieceSVG(v);pcsEl.appendChild(d);moveEl(d,...XY(c));return d;}
+function moveEl(d,x,y){const t=`translate(${x*100}%,${y*100}%)`;d.style.transform=t;d.style.setProperty('--t',t);}
+const ctr=c=>{const [x,y]=XY(c);return [x*100+50,y*100+50];};
+function arrow(a,b,cls){const [x1,y1]=a,[x2,y2]=b,L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,s=28;
+  return `<g class="${cls}"><line x1="${x1+ux*s}" y1="${y1+uy*s}" x2="${x2-ux*20}" y2="${y2-uy*20}" pathLength="1"/><path d="M${x2-ux*6} ${y2-uy*6} L${x2-ux*30-uy*14} ${y2-uy*30+ux*14} L${x2-ux*30+uy*14} ${y2-uy*30-ux*14}Z"/></g>`;}
+function tag(c,text,dx=0,dy=-38){const [x,y]=ctr(c);const t=document.createElement('span');t.className='tagfx';t.textContent=text;t.style.left=((x+dx)/6)+'%';t.style.top=((y+dy)/6)+'%';tags.appendChild(t);setTimeout(()=>t.remove(),1600);}
+function hands(){const icons=(k,c,v)=>`<span class="hc${k?'':' out'}"><i>${pieceSVG(v)}</i><b>${k}</b><em>${k===1?'kitten':'kittens'}</em></span><span class="hc${c?'':' out'}"><i>${pieceSVG(v*2)}</i><b>${c}</b><em>${c===1?'cat':'cats'}</em></span>`;
+  hGr.innerHTML=`<span class="hl">Gray has</span>`+icons(S.h[1][0],S.h[1][1],-1);
+  if(useCat&&!S.h[0][1])useCat=false;if(!useCat&&!S.h[0][0]&&S.h[0][1])useCat=true;
+  bK.querySelector('b').textContent=S.h[0][0];bC.querySelector('b').textContent=S.h[0][1];bK.disabled=!S.h[0][0];bC.disabled=!S.h[0][1];
+  bK.setAttribute('aria-pressed',!useCat);bC.setAttribute('aria-pressed',useCat);}
+function setTurn(t){turn=t;turnEl.textContent=t===0?'Your turn':'Gray’s turn';turnEl.className='turn '+(t===0?'me':'gray');grid.classList.toggle('wait',t!==0);}
+function say(key,text){if(seen[key])return;seen[key]=1;tip.textContent=text;}
+async function play(side,c,cat){clearPreview();const sg=side?-1:1,res=apply(S,side,c,cat),ev=res.ev;
+  els[c]=put(c,sg*(cat?2:1),'drop');S.h[side][cat?1:0]--;hands();await wait(200);
+  let svg='';
+  for(const [a,b] of ev.moves){const d=els[a];els[a]=null;els[b]=d;moveEl(d,...XY(b));svg+=arrow(ctr(a),ctr(b),'ar');}
+  for(const [n,dx,dy] of ev.offs){const d=els[n];els[n]=null;const [x,y]=XY(n);moveEl(d,x+dx*.55,y+dy*.55);d.classList.add('offb');svg+=arrow(ctr(n),[ctr(n)[0]+dx*75,ctr(n)[1]+dy*75],'ar off');setTimeout(()=>d.remove(),1100);}
+  for(const [n,dx,dy] of ev.stuck){const d=els[n];d.style.setProperty('--nx',dx*10+'%');d.style.setProperty('--ny',dy*10+'%');d.classList.remove('nudge');void d.offsetWidth;d.classList.add('nudge');svg+=`<g class="stop"><line x1="${ctr(n)[0]+dx*44-dy*18}" y1="${ctr(n)[1]+dy*44+dx*18}" x2="${ctr(n)[0]+dx*44+dy*18}" y2="${ctr(n)[1]+dy*44-dx*18}"/></g>`;}
+  for(const [n,dx,dy] of ev.heavy){const d=els[n];d.style.setProperty('--nx',dx*6+'%');d.style.setProperty('--ny',dy*6+'%');d.classList.remove('nudge');void d.offsetWidth;d.classList.add('nudge');}
+  fx.innerHTML=svg;
+  if(ev.moves.length||ev.offs.length)tag(c,'boop!');
+  ev.stuck.forEach(([n])=>tag(n,'no room',0,40));ev.heavy.forEach(([n])=>tag(n,'too heavy',0,40));
+  if(side===0){if(ev.offs.length)say('off','Pushed off the bed, a piece goes back to its owner’s hand.');else if(ev.heavy.length)say('heavy','Kittens are too light to push cats.');else if(ev.stuck.length)say('stuck','A piece with no room behind it stays put.');else if(ev.moves.length)say('boop','Every piece next to yours slides one square away.');}
+  await wait(650);
+  for(const g of ev.grads){const [a,,b]=g.cells;fx.innerHTML+=`<line class="gline" x1="${ctr(a)[0]}" y1="${ctr(a)[1]}" x2="${ctr(b)[0]}" y2="${ctr(b)[1]}" pathLength="1"/>`;g.cells.forEach(i=>els[i]&&els[i].classList.add('glow'));tag(g.cells[1],g.win?'three cats!':'graduate!');
+    if(!g.win){await wait(750);g.cells.forEach(i=>{const d=els[i];els[i]=null;if(d){d.classList.add('gone');setTimeout(()=>d.remove(),350);}});if(g.side===0)say('grad','Three in a row graduate: they come back to your hand as cats.');}}
+  S=res.s;hands();await wait(ev.grads.length?350:200);fx.innerHTML='';
+  if(ev.win>=0){done=true;over.hidden=false;over.querySelector('b').textContent=ev.win===0?'You win!':'Gray wins this one';over.querySelector('p').textContent=ev.win===0?'Three cats in a row. That’s boop.':'Gray got there first. Its cats line up just like yours.';return true;}
+  return false;}
+async function takeBack(side){// all 8 on the bed and nothing in hand: one piece comes back as a cat
+  if(S.h[side][0]+S.h[side][1])return;const sg=side?-1:1;let c=S.b.findIndex(v=>v===sg);if(c<0)c=S.b.findIndex(v=>v===2*sg);if(c<0)return;
+  els[c].classList.add('glow');tag(c,'back as a cat');await wait(700);els[c].classList.add('gone');const d=els[c];els[c]=null;setTimeout(()=>d.remove(),350);S.b[c]=0;S.h[side][1]++;hands();}
+grid.onclick=async e=>{const btn=e.target.closest('button');if(!btn||busy||done||turn!==0)return;const c=+btn.dataset.i;if(S.b[c])return;
+  busy=true;if(await play(0,c,useCat)){busy=false;return;}setTurn(1);await takeBack(1);await wait(500);
+  const m=grayMove(S);if(m&&!(await play(1,m[0],m[1]))){setTurn(0);await takeBack(0);}busy=false;};
+// hover preview: a ghost of your piece, and dashed arrows for what it would boop
+let ghost=null;function clearPreview(){if(ghost){ghost.remove();ghost=null;}if(!busy)fx.innerHTML='';}
+grid.addEventListener('pointerover',e=>{const btn=e.target.closest('button');if(!btn||e.pointerType!=='mouse'||busy||done||turn!==0)return;const c=+btn.dataset.i;clearPreview();if(S.b[c])return;
+  const {ev}=apply(S,0,c,useCat);ghost=put(c,useCat?2:1,'ghostpc');
+  fx.innerHTML=ev.moves.map(([a,b])=>arrow(ctr(a),ctr(b),'ar pre')).join('')+ev.offs.map(([n,dx,dy])=>arrow(ctr(n),[ctr(n)[0]+dx*75,ctr(n)[1]+dy*75],'ar pre')).join('');});
+grid.addEventListener('pointerleave',clearPreview);
+bK.onclick=()=>{useCat=false;hands();};bC.onclick=()=>{useCat=true;hands();};
+function newGame(){pcsEl.innerHTML='';fx.innerHTML='';tags.innerHTML='';els.fill(null);done=false;busy=false;over.hidden=true;useCat=false;seen={};
+  S={b:Array(36).fill(0),h:[[6,0],[6,0]]};for(const [c,v] of [[14,1],[21,1],[15,-1],[27,-1]]){S.b[c]=v;els[c]=put(c,v);}
+  hands();setTurn(0);tip.textContent='Drop a kitten next to a piece and watch it boop. Line up three to graduate; three cats in a row wins.';}
+bK.querySelector('.mi').innerHTML=pieceSVG(1);bC.querySelector('.mi').innerHTML=pieceSVG(2);
+grid.innerHTML=[...Array(36)].map((_,i)=>`<button class="${(i%6+((i/6)|0))%2?'':'alt'}" aria-label="Row ${((i/6)|0)+1}, column ${i%6+1}" data-i="${i}"></button>`).join('');
+document.getElementById('preset').onclick=newGame;over.querySelector('button').onclick=newGame;
+newGame();
+}
+</script>
+
+</body>
+</html>

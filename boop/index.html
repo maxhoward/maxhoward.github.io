@@ -74,7 +74,7 @@ header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:spac
 .pieces{position:absolute;inset:3.2%;pointer-events:none}
 .pc{position:absolute;width:16.6667%;height:16.6667%;display:grid;place-items:center;transition:left .3s cubic-bezier(.3,.7,.3,1.2),top .3s cubic-bezier(.3,.7,.3,1.2),opacity .4s,transform .4s}
 .pc svg{display:block;overflow:visible;filter:drop-shadow(0 3px 0 rgba(0,0,0,.28))}
-.pc.kit svg{width:60%}
+.pc.kit svg{width:66%}
 .pc.cat svg{width:90%}
 .pc.me{color:var(--me);--edge:var(--me-edge)}
 .pc.them{color:var(--them);--edge:var(--them-edge)}
@@ -430,11 +430,44 @@ ul.legend .lg{margin:0}
 .auto-wrap{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin:2px 0 8px}
 .auto-wrap input{width:18px;height:18px;accent-color:var(--me)}
 .tut-step{margin:0;color:var(--muted);font:600 13px var(--display)}
+.tg-top{margin:0 0 8px}
+.tg-mission{margin:0;font:700 17px var(--display)}.tg-n{display:block;font:600 12px var(--display);color:var(--me);letter-spacing:.02em}
+.tg-did{margin:6px 0 0;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--good,#3FA56B) 18%,var(--panel));font-size:15px}
+.tg-did::before{content:"✓ ";font-weight:700;color:var(--good,#3FA56B)}
+.tg-say{margin:6px 0 0;font-size:15px;color:var(--ink);min-height:1.4em}.tg-say::before{content:"Gray: ";font:600 14px var(--display);color:var(--muted)}
+.tg-list{list-style:none;padding:0;margin:4px 0 12px;display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.tg-list li{display:flex;align-items:center;gap:8px}.tg-list li.just .tg-ck{animation:rbump .4s ease-out}.tg-list li.now{color:var(--ink);font-weight:700}.tg-list li.done{color:var(--ink)}
+.tg-ck{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--rule,rgba(128,128,128,.5));display:grid;place-items:center;font-size:12px;line-height:1}
+.tg-list li.done .tg-ck{background:var(--good,#3FA56B);border-color:var(--good,#3FA56B);color:#fff}.tg-list li.now .tg-ck{border-color:var(--me)}
+.tg-end{background:var(--panel);border-radius:14px;padding:12px 16px;margin:0 0 12px}.tg-end h3{margin:0 0 4px;font:700 22px var(--display)}.tg-end p{margin:0 0 6px}.tg-rest{margin:0 0 8px;padding-left:20px}
+.tut-ref{margin-top:28px}.tut-ref>summary{cursor:pointer;font:700 17px var(--display);padding:8px 0}
 .tut-title{font:700 22px var(--display);margin:2px 0 6px}
 .tut-after{background:var(--panel);border-left:4px solid var(--me);border-radius:4px 12px 12px 4px;padding:8px 14px;margin:8px 0;max-width:60ch}
 .card-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
 .card-acts .btn{margin:0}
 .board .lines{position:absolute;left:3.2%;top:3.2%;width:93.6%;height:93.6%;pointer-events:none}
+/* rules overlay: what a move does, drawn on the bed */
+.board .rfx{position:absolute;left:3.2%;top:3.2%;width:93.6%;height:93.6%;pointer-events:none;overflow:visible;z-index:2}
+.rfx .ar line{stroke:var(--gold);stroke-width:9;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:rdraw .35s ease-out forwards}
+.rfx .ar path{fill:var(--gold);opacity:0;animation:rfade .2s .3s forwards}
+.rfx .ar.pre line{stroke-dasharray:.06 .05;stroke-dashoffset:0;animation:none;opacity:.8}.rfx .ar.pre path{opacity:.8;animation:none}
+.rfx .stop line{stroke:var(--danger);stroke-width:9;stroke-linecap:round}
+.rfx .stop{animation:rfadeout .2s ease-in .55s forwards}@keyframes rfadeout{to{opacity:0}}
+.rfx .gline{stroke:var(--gold);stroke-width:16;stroke-linecap:round;opacity:.85;stroke-dasharray:1;stroke-dashoffset:1;animation:rdraw .4s ease-out forwards}
+.rfx .old{opacity:.45}.rfx .gline.out{transition:opacity .25s;opacity:0}
+@keyframes rdraw{to{stroke-dashoffset:0}}@keyframes rfade{to{opacity:1}}
+.board .rtags{position:absolute;inset:3.2%;pointer-events:none;z-index:3}
+.rtag{position:absolute;transform:translate(-50%,-50%);font:600 14px var(--display);color:#1C1206;background:var(--gold);padding:2px 9px;border-radius:999px;white-space:nowrap;animation:rtagup 1.5s ease-out forwards;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.rtag.red{background:var(--danger);color:#fff}
+@keyframes rtagup{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}15%{opacity:1;transform:translate(-50%,-60%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-100%)}}
+.pc.wiggle{animation:rnudge .32s ease-in-out}
+@keyframes rnudge{50%{transform:translate(var(--nx),var(--ny))}}
+.pc.ghost{opacity:.45}
+.pc.morph{animation:rmorph .5s cubic-bezier(.3,.7,.3,1.4)}
+@keyframes rmorph{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.bump{animation:rbump .3s ease-out}
+@keyframes rbump{40%{transform:scale(1.12)}}
+.no-anim .rfx .ar line,.no-anim .rfx .gline{animation:none;stroke-dashoffset:0}.no-anim .rfx .ar path{animation:none;opacity:1}.no-anim .rtag,.no-anim .pc.wiggle{animation:none}.no-anim .rfx .stop{animation:none}
 .choose-pill{display:block;width:100%;margin:10px 0 0;border:0;border-radius:999px;background:var(--gold);color:#1C2442;font:700 15px var(--display);padding:9px 18px;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;white-space:nowrap}
 .choose-acts{display:flex;gap:8px;margin-top:6px}
 .tray.side-gray .tray-ic{color:var(--them);--edge:var(--them-edge)}
@@ -540,7 +573,9 @@ ol.pv{margin:4px 0 8px;padding-left:22px}ol.pv li{margin:2px 0}
   <defs>
     <symbol id="head" viewBox="0 0 100 100"><path d="M17 44 L19 9 Q21 6 24 8 L43 27 Q50 25 57 27 L76 8 Q79 6 81 9 L83 44 Q93 60 84 76 Q72 92 50 92 Q28 92 16 76 Q7 60 17 44Z" fill="currentColor" stroke="var(--edge)" stroke-width="5" stroke-linejoin="round"/><path d="M24 16 L36 28 L25 34Z M76 16 L64 28 L75 34Z" fill="var(--edge)" opacity=".35"/></symbol>
     <symbol id="face-kit" viewBox="0 0 100 100"><circle cx="37" cy="58" r="6" fill="var(--face)"/><circle cx="63" cy="58" r="6" fill="var(--face)"/><path d="M46 70 Q50 74 54 70" stroke="var(--face)" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
-    <symbol id="face-cat" viewBox="0 0 100 100"><path d="M29 56 Q36 49 43 56 Q36 61 29 56Z M57 56 Q64 49 71 56 Q64 61 57 56Z" fill="var(--face)"/><path d="M46 66 L54 66 L50 71Z" fill="var(--face)"/><path d="M8 66 L33 69 M10 76 L34 73 M92 66 L67 69 M90 76 L66 73" stroke="var(--face)" stroke-width="3" stroke-linecap="round"/><path d="M30 86 Q50 96 70 86" stroke="var(--edge)" stroke-width="6" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="face-cat" viewBox="0 0 100 100"><path d="M29 56 Q36 49 43 56 Q36 61 29 56Z M57 56 Q64 49 71 56 Q64 61 57 56Z" fill="var(--face)"/><path d="M46 66 L54 66 L50 71Z" fill="var(--face)"/><path d="M8 66 L33 69 M10 76 L34 73 M92 66 L67 69 M90 76 L66 73" stroke="var(--face)" stroke-width="3" stroke-linecap="round"/><path d="M30 86 Q50 96 70 86" stroke="var(--edge)" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M28 86 Q50 97 72 86" stroke="#4F7FD1" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="50" cy="95" r="6.5" fill="#F5C842" stroke="var(--edge)" stroke-width="2"/></symbol>
+    <!-- 2.10: kittens get their own round head, short ears and big eyes; cats wear a collar with a gold bell -->
+    <symbol id="kit" viewBox="0 0 100 100"><path d="M20 46 Q16 30 22 20 Q26 14 32 18 L42 28 Q50 26 58 28 L68 18 Q74 14 78 20 Q84 30 80 46 Q92 60 84 76 Q72 90 50 90 Q28 90 16 76 Q8 60 20 46Z" fill="currentColor" stroke="var(--edge)" stroke-width="5" stroke-linejoin="round"/><path d="M27 24 L36 30 L28 35Z M73 24 L64 30 L72 35Z" fill="var(--edge)" opacity=".3"/><circle cx="36" cy="58" r="7.5" fill="var(--face)"/><circle cx="64" cy="58" r="7.5" fill="var(--face)"/><circle cx="38.2" cy="55.4" r="2.6" fill="#fff"/><circle cx="66.2" cy="55.4" r="2.6" fill="#fff"/><path d="M46 70 Q50 74 54 70" stroke="var(--face)" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
 <main>
@@ -557,8 +592,9 @@ ol.pv{margin:4px 0 8px;padding-left:22px}ol.pv li{margin:2px 0}
   <p id="install-help" class="install-help" hidden>On iPhone or iPad: tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>. It then opens like an app and works offline.</p>
 
   <section class="panel" id="rules" hidden>
-    <div class="lesson-head"><h2>How to play</h2><p class="intro">New to boop? Play through these steps; each one is a single move.</p></div>
-    <div class="app" id="tut-app"></div>
+    <div class="lesson-head"><h2>How to play</h2><p class="intro">New to boop? Play a game with Gray. It sets up each rule for you to try, and checks off your missions as you go.</p></div>
+    <div class="app" id="teach-app"></div>
+    <details class="tut-ref" id="tut-ref"><summary>Rules reference: each rule in one move</summary><div class="app" id="tut-app"></div></details>
   </section>
 
   <section class="panel" id="patterns" hidden>
@@ -1168,13 +1204,13 @@ function applyAnim(){REDUCED=SYS_REDUCED||!SETTINGS.anim;T=REDUCED?0:1;document.
 applyAnim();
 let PID=1;
 function pieceSVG(cat){
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#head"/>${cat?'<use href="#face-cat"/>':'<use href="#face-kit"/>'}</svg>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${cat?'<use href="#head"/><use href="#face-cat"/>':'<use href="#kit"/>'}</svg>`;
 }
 class BoardView{
   constructor(root){
     this.root=root;this.s=newState(0);this.ids=new Array(36).fill(0);this.els=new Map();
     root.classList.add('board');
-    root.innerHTML='<div class="cells"></div><svg class="lines" viewBox="0 0 6 6" preserveAspectRatio="none" aria-hidden="true"></svg><div class="pieces"></div><div class="coords"></div><div class="toast" aria-hidden="true"></div>';
+    root.innerHTML='<div class="cells"></div><svg class="lines" viewBox="0 0 6 6" preserveAspectRatio="none" aria-hidden="true"></svg><div class="pieces"></div><svg class="rfx" viewBox="0 0 600 600" aria-hidden="true"></svg><div class="rtags" aria-hidden="true"></div><div class="coords"></div><div class="toast" aria-hidden="true"></div>';
     this.cellsEl=root.querySelector('.cells');this.piecesEl=root.querySelector('.pieces');this.linesEl=root.querySelector('.lines');
     for(let i=0;i<36;i++){const b=document.createElement('button');b.className='cell';b.dataset.i=i;b.dataset.alt=((((i/6)|0)+i%6)%2);
       b.setAttribute('aria-label',nm(i));b.innerHTML='<span class="mark"></span>';this.cellsEl.appendChild(b);}
@@ -1183,7 +1219,50 @@ class BoardView{
     for(let r=0;r<6;r++){const s=document.createElement('span');s.className='cr';s.style.top=(r*100/6)+'%';s.textContent=6-r;co.appendChild(s);}
     this.onCell=null;this.clearMarks();
     this.cellsEl.addEventListener('click',e=>{const b=e.target.closest('.cell');if(b&&this.onCell)this.onCell(+b.dataset.i);});
+    // rules overlay: rules=true (always), 'setting' (follows Settings) or false; preview()=cat? for a hover ghost, or null when it isn't the player's move
+    this.rules=false;this.preview=null;this.fxEl=root.querySelector('.rfx');this.tagsEl=root.querySelector('.rtags');
+    this.cellsEl.addEventListener('pointerover',e=>{const b=e.target.closest('.cell');if(!b||e.pointerType!=='mouse')return;this.showPreview(+b.dataset.i);});
+    this.cellsEl.addEventListener('pointerleave',()=>this.clearPreview());
   }
+  get rulesOn(){return this.rules===true||(this.rules==='setting'&&!!SETTINGS.rules);}
+  fxCtr(c){return [c%6*100+50,((c/6)|0)*100+50];}
+  fxArrow(a,b,cls){const [x1,y1]=a,[x2,y2]=b,L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,s=28;
+    return `<g class="${cls}"><line x1="${x1+ux*s}" y1="${y1+uy*s}" x2="${x2-ux*20}" y2="${y2-uy*20}" pathLength="1"/><path d="M${x2-ux*6} ${y2-uy*6} L${x2-ux*30-uy*14} ${y2-uy*30+ux*14} L${x2-ux*30+uy*14} ${y2-uy*30-ux*14}Z"/></g>`;}
+  fxTag(c,text,dy=-38,cls){const [x,y]=this.fxCtr(c);const t=document.createElement('span');t.className='rtag'+(cls?' '+cls:'');t.textContent=text;
+    t.style.left=Math.min(88,Math.max(12,x/6))+'%';t.style.top=Math.min(94,Math.max(5,(y+dy)/6))+'%';this.tagsEl.appendChild(t);setTimeout(()=>t.remove(),1600);}
+  fxClear(){if(this.fxEl){this.fxEl.innerHTML='';this.tagsEl.innerHTML='';}this.ghost=null;}
+  clearPreview(){if(this.ghost){this.ghost.remove();this.ghost=null;}const g=this.fxEl&&this.fxEl.querySelector('.pre-g');if(g)g.remove();
+    if(this.fxEl)this.fxEl.querySelectorAll('.last-g').forEach(x=>x.classList.remove('old'));}
+  showPreview(i){this.clearPreview();if(!this.rulesOn||!this.preview||this.s.b[i]||this.s.winner>=0)return;const cat=this.preview();if(cat==null)return;
+    const me=this.s.turn===0;const el=document.createElement('div');el.className=`pc ${me?'me':'them'} ${cat?'cat':'kit'} ghost`;el.innerHTML=pieceSVG(cat);this.pos(el,i);this.piecesEl.appendChild(el);this.ghost=el;
+    const {moves}=place(this.s,i,cat);let g='';
+    for(const [f,to] of moves){const dr=((f/6)|0)-((i/6)|0),dc=f%6-i%6;g+=this.fxArrow(this.fxCtr(f),to>=0?this.fxCtr(to):[this.fxCtr(f)[0]+dc*75,this.fxCtr(f)[1]+dr*75],'ar pre');}
+    this.fxEl.querySelectorAll('.last-g').forEach(x=>x.classList.add('old'));this.fxEl.insertAdjacentHTML('beforeend',`<g class="pre-g">${g}</g>`);}
+  async gradFly(cells){const me=this.s.turn,wrap=this.root.closest('.board-wrap');
+    const tray=wrap&&wrap.querySelector('.tray'),trayMe=tray&&!tray.hidden&&(tray.classList.contains('side-gray')?1:0)===me;
+    const target=trayMe?tray.querySelector('[data-t=cat]'):wrap&&wrap.querySelector('.opp .opp-item:last-child');
+    const els=cells.map(c=>this.els.get(this.ids[c]));
+    // kittens become cats where they stand
+    for(const el of els)if(el&&el.classList.contains('kit')){el.classList.replace('kit','cat');el.innerHTML=pieceSVG(true);el.classList.remove('morph');void el.offsetWidth;el.classList.add('morph');}
+    await sleep(420);
+    // the line goes with the cats
+    this.fxEl.querySelectorAll('.gline').forEach(l=>{l.classList.add('out');setTimeout(()=>l.remove(),300);});
+    // the hand shows what is in it right now, then counts up as each cat arrives
+    let n=this.s.pool[me][1];const show=()=>{if(!target)return;if(trayMe){const b=target.querySelector('b');b.textContent=n;}
+      else{const t=[...target.childNodes].pop();if(t&&t.nodeType===3)t.textContent=`${n} cat${n===1?'':'s'}`;}
+      target.classList.remove('bump');void target.offsetWidth;target.classList.add('bump');};
+    if(trayMe){const k=tray.querySelector('[data-t=kit] b');if(k)k.textContent=this.s.pool[me][0];}show();
+    const to=target&&(target.querySelector('svg')||target).getBoundingClientRect();
+    const flights=els.map((el,k)=>new Promise(res=>{const c=cells[k];this.els.delete(this.ids[c]);this.ids[c]=0;if(!el){res();return;}
+      setTimeout(()=>{const r=el.getBoundingClientRect();if(!to||!r.width){el.remove();n++;show();res();return;}
+        const f=el.cloneNode(true);f.classList.remove('glow','morph');Object.assign(f.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:0,zIndex:50,transition:'none'});
+        document.body.appendChild(f);el.remove();
+        const dx=to.left+to.width/2-(r.left+r.width/2),dy=to.top+to.height/2-(r.top+r.height/2),sc=Math.max(.25,to.width/r.width);
+        const a=f.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.5}px,${dy*.5-40}px) scale(${(1+sc)/2})`,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(${sc})`}],{duration:380,easing:'ease-in'});
+        a.onfinish=()=>{f.remove();n++;show();res();};},k*150);}));
+    await Promise.all(flights);await sleep(80);}
+  // what a placement does to each neighbor: slides, falls off, has no room, or is too heavy for a kitten
+  fxEvents(cell,cat){return moveEvents(this.s,cell,cat);}
   toast(t){let el=this.toastEl;
     // the message pops up just under the kitten/cat buttons, so it never covers the board
     if(!el){el=this.root.querySelector('.toast');const wrap=this.root.closest('.board-wrap');const tray=wrap&&wrap.querySelector('.tray');
@@ -1191,7 +1270,7 @@ class BoardView{
     el.textContent=t;el.classList.add('show');clearTimeout(this.tt);this.tt=setTimeout(()=>el.classList.remove('show'),1800);}
   setState(s){this.epoch=(this.epoch||0)+1; // anything still animating on the old position sees this and stops
     if(this.cancelChoose){const c=this.cancelChoose;this.cancelChoose=null;c();}this.s=clone(s);this.ids=this.ids.map((_,i)=>s.b[i]?PID++:0);
-    this.piecesEl.innerHTML='';this.els.clear();this.render(true);this.clearMarks();}
+    this.piecesEl.innerHTML='';this.els.clear();this.render(true);this.clearMarks();this.fxClear&&this.fxEl&&this.fxClear();}
   pos(el,i,dr=0,dc=0){const r=((i/6)|0)+dr,c=i%6+dc;el.style.left=(c*100/6)+'%';el.style.top=(r*100/6)+'%';}
   render(instant){
     const seen=new Set();
@@ -1207,6 +1286,7 @@ class BoardView{
   mark(i,cls,txt){const b=this.cellsEl.children[i];b.classList.add(cls);if(txt!=null)b.querySelector('.mark').textContent=txt;}
   // Animate placing a piece; returns {t,moves}
   async animPlace(cell,cat){
+    const rules=this.rulesOn,evs=rules?this.fxEvents(cell,cat):null;if(this.fxEl){this.clearPreview();this.fxClear();}
     const {t,moves}=place(this.s,cell,cat);
     const newIds=this.ids.slice();newIds[cell]=PID++;
     const offEls=[];
@@ -1214,16 +1294,32 @@ class BoardView{
       if(to>=0)newIds[to]=id;
       else{const el=this.els.get(id);this.els.delete(id);offEls.push(el);
         const dr=((f/6)|0)-((cell/6)|0),dc=f%6-cell%6;this.pos(el,f,dr,dc);el.classList.add('gone');setTimeout(()=>el.remove(),450*T+20);}}
+    const stuckEls=rules?evs.filter(e=>e.k==='stuck'||e.k==='heavy').map(e=>[e,this.els.get(this.ids[e.n])]):[];
     this.s=t;this.ids=newIds;this.clearMarks();this.mark(cell,'last');this.render(false);
-    await sleep(moves.length?380*T:200*T);
+    if(rules&&evs.length){let g='';const C=c=>this.fxCtr(c);
+      for(const e of evs){if(e.k==='move')g+=this.fxArrow(C(e.n),C(e.to),'ar');else if(e.k==='off')g+=this.fxArrow(C(e.n),[C(e.n)[0]+e.dc*75,C(e.n)[1]+e.dr*75],'ar');
+        else if(e.k==='stuck'){const [x,y]=C(e.n);g+=`<g class="stop"><line x1="${x+e.dc*44-e.dr*18}" y1="${y+e.dr*44+e.dc*18}" x2="${x+e.dc*44+e.dr*18}" y2="${y+e.dr*44-e.dc*18}"/></g>`;}}
+      for(const [e,el] of stuckEls)if(el){el.style.setProperty('--nx',e.dc*(e.k==='heavy'?6:10)+'%');el.style.setProperty('--ny',e.dr*(e.k==='heavy'?6:10)+'%');el.classList.remove('wiggle');void el.offsetWidth;el.classList.add('wiggle');}
+      this.fxEl.innerHTML=`<g class="last-g">${g}</g>`;
+      if(evs.some(e=>e.k==='move'||e.k==='off'))this.fxTag(cell,'boop!');
+      for(const e of evs){if(e.k==='stuck')this.fxTag(e.n,'no room',40,'red');else if(e.k==='heavy')this.fxTag(e.n,'too heavy',40,'red');else if(e.k==='off')this.fxTag(e.n,'off the bed',40);}
+      await sleep(700*T);}
+    else await sleep(moves.length?380*T:200*T);
+    if(this.onPhase)await this.onPhase('placed');
     return {t,moves};
   }
   async animResolve(R,o){
     const cells=R.win?(R.winLine||[]):o?o.cells:[];
     for(const c of cells){const el=this.els.get(this.ids[c]);if(el)el.classList.add('glow');}
-    const ep=this.epoch;if(cells.length)await sleep(520*T);if(ep!==this.epoch)return null;
+    const rules=this.rulesOn&&cells.length;
+    if(rules){if(cells.length===3){const [a,,b]=cells,A=this.fxCtr(a),B=this.fxCtr(b);this.fxEl.insertAdjacentHTML('beforeend',`<line class="gline" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" pathLength="1"/>`);
+        this.fxTag(cells[1],R.win?'three cats!':'graduate!');}
+      else if(R.win)this.fxTag(cells[0],'8 cats!');else this.fxTag(cells[0],this.s.b[cells[0]]%2?'back as a cat':'back to hand');}
+    const ep=this.epoch;if(cells.length)await sleep((rules?700:520)*T);if(ep!==this.epoch)return null;
+    if(this.onPhase)await this.onPhase('resolve',o);if(ep!==this.epoch)return null;
     if(R.win){const u=finish(this.s,R,null);this.s=u;return u;}
-    for(const c of cells){const el=this.els.get(this.ids[c]);if(el){el.classList.add('grad');this.els.delete(this.ids[c]);setTimeout(()=>el.remove(),420*T+20);}this.ids[c]=0;}
+    if(rules&&T&&o&&o.kind==='line'){await this.gradFly(cells);if(ep!==this.epoch)return null;}
+    else for(const c of cells){const el=this.els.get(this.ids[c]);if(el){el.classList.add('grad');this.els.delete(this.ids[c]);setTimeout(()=>el.remove(),420*T+20);}this.ids[c]=0;}
     const u=finish(this.s,R,o);this.s=u;if(cells.length)await sleep(300*T);return u;
   }
 }
@@ -1264,7 +1360,7 @@ function chooseOption(view,R,ui){
 }
 // Play one move with animation. opt: option object, or 'ask' for human.
 async function playMove(view,cell,cat,opt,chooserUI){
-  if(view.s.turn===1)view.toast(`Gray: ${cat?'cat':'kitten'} on ${nm(cell)}`);
+  if(view.s.turn===1&&!view.quiet)view.toast(`Gray: ${cat?'cat':'kitten'} on ${nm(cell)}`);
   const ep=view.epoch;
   const {t}=await view.animPlace(cell,cat);if(ep!==view.epoch)return {aborted:true};
   const R=resolutions(t);
@@ -1303,7 +1399,7 @@ function threatSquares(s,goal){ // squares where side to move succeeds immediate
 }
 // ===== Shared pool/toggle control =====
 function makeTray(el,getState,onPick,getSide){const side=()=>getSide?getSide():0;
-  el.innerHTML=`<button class="tray-btn" data-t="kit"><svg viewBox="0 0 100 100" class="tray-ic me kit"><use href="#head"/><use href="#face-kit"/></svg><span>Kitten</span><b>0</b></button>
+  el.innerHTML=`<button class="tray-btn" data-t="kit"><svg viewBox="0 0 100 100" class="tray-ic me kit"><use href="#kit"/></svg><span>Kitten</span><b>0</b></button>
   <button class="tray-btn" data-t="cat"><svg viewBox="0 0 100 100" class="tray-ic me cat"><use href="#head"/><use href="#face-cat"/></svg><span>Cat</span><b>0</b></button>`;
   const tray={sel:'kit',
     update(){const s=getState();const sd=side();const p=s.pool[sd];el.classList.toggle('side-gray',sd===1);
@@ -1320,7 +1416,7 @@ function makeTray(el,getState,onPick,getSide){const side=()=>getSide?getSide():0
   el.addEventListener('click',e=>{const b=e.target.closest('.tray-btn');if(!b||b.disabled)return;tray.sel=b.dataset.t;tray.update();onPick&&onPick();});
   return tray;
 }
-function oppHTML(s,who){who=who==null?1:who;const p=s.pool[who];return `<span class="opp-label">${who===1?'Gray’s':'Orange’s'} hand</span><span class="opp-item"><svg viewBox="0 0 100 100" class="tray-ic ${who===1?'them':'me'} kit"><use href="#head"/><use href="#face-kit"/></svg>${p[0]} kitten${p[0]===1?'':'s'}</span><span class="opp-item"><svg viewBox="0 0 100 100" class="tray-ic ${who===1?'them':'me'} cat"><use href="#head"/><use href="#face-cat"/></svg>${p[1]} cat${p[1]===1?'':'s'}</span>`;}
+function oppHTML(s,who){who=who==null?1:who;const p=s.pool[who];return `<span class="opp-label">${who===1?'Gray’s':'Orange’s'} hand</span><span class="opp-item"><svg viewBox="0 0 100 100" class="tray-ic ${who===1?'them':'me'} kit"><use href="#kit"/></svg>${p[0]} kitten${p[0]===1?'':'s'}</span><span class="opp-item"><svg viewBox="0 0 100 100" class="tray-ic ${who===1?'them':'me'} cat"><use href="#head"/><use href="#face-cat"/></svg>${p[1]} cat${p[1]===1?'':'s'}</span>`;}
 function oppText(s){const p=s.pool[1];return `Gray’s hand: ${p[0]} kitten${p[0]===1?'':'s'}, ${p[1]} cat${p[1]===1?'':'s'}`;}
 
 // ===== Puzzle controller (lessons + drills) =====
@@ -1904,7 +2000,10 @@ function rankTarget(R,rating){if(!R.placed||R.t===TOP)return rating;const P=rank
 // after a win and down after a loss to find your ceiling. After placement: your rank, nudged toward your hidden rating.
 function nextGrayElo(R,k){const last=k.hist[k.hist.length-1];
   const off=R.placed?0:k.games===0?-400:k.games===1?-250:k.games===2?0:last&&last.r===1?250:-100;
-  return Math.max(100,rankTarget(R,k.rating)+off);}
+  let e=Math.max(100,rankTarget(R,k.rating)+off);
+  // the tutorial's game moves the first placement game half a ladder step: up after a win, down after a loss
+  if(!R.placed&&k.games===0&&k.tut)e=Math.max(100,xToElo(Math.max(-2,Math.min(RANK_TOP,eloToX(e)+k.tut/2))));
+  return e;}
 function rankBetter(a,b){return !b||a.t>b.t||(a.t===b.t&&a.d>b.d);}
 // add stars, promoting through full divisions; a new division starts with its shield and one game of grace
 function rankAddStars(R,g,ev){R.s+=g;
@@ -2236,6 +2335,7 @@ class Play{
      <p class="rated-note" hidden>Ranked games turn off coach marks and undo, and alternate who moves first. Gray is matched to your rank, so climbing gets harder as you go up. <button class="linkbtn" data-a="resetskill">Reset rank</button></p></div>`;
     this.view=new BoardView(root.querySelector('.bv'));
     this.tray=makeTray(root.querySelector('.tray'),()=>this.view.s,null,()=>this.pvp?this.view.s.turn:0);
+    this.view.rules='setting';this.view.preview=()=>{const s=this.view.s;return this.busy||this.reviewing||s.winner>=0||(!this.pvp&&s.turn!==0)?null:this.tray.sel==='cat';};
     const q=x=>root.querySelector(x);
     this.statusEl=q('.status');this.oppEl=q('.opp');this.chooser=q('.chooser');
     this.coachBox=q('.coachbox');this.coachList=q('.coach-list');this.card=q('.skillcard');
@@ -2286,6 +2386,15 @@ class Play{
     const n=document.createElement('button');n.className='btn small ghost';n.textContent='Cancel';
     y.onclick=()=>{c.innerHTML='';onYes();};n.onclick=()=>{c.innerHTML='';};c.append(y,n);y.focus();
     c.scrollIntoView({block:'nearest',behavior:REDUCED?'auto':'smooth'});}
+  // the tutorial's last step: a Practice game against Beginner with the rules overlay on, you moving first
+  startTutorialGame(){if(this.inProgress()){this.ask('Leaving a rated game counts as a loss. Start the tutorial game anyway?','Leave game',()=>{this.recordResult(0,true);this.startTutorialGame();});return;}
+    this.levelSel.value='L0';this.prevLevel='L0';this.firstSel.value='0';this.tutNext=true;this.newGame(false,true);
+    this.say('Your move. The overlay draws what every move does: watch the arrows when you place, and when Gray does.','turn');}
+  tutEnd(won){const k=this.skill;let line='';
+    if(!k.games&&!k.tut){k.tut=won?1:-1;saveSkill(k);line=won?' Your first ranked game will start a step harder.':' Your first ranked game will start a step easier.';}
+    const c=this.chooser;c.innerHTML=`<p class="choose-msg">${won?'You beat Gray in your first game.':'Gray won this one. It gets easier fast.'}${line} Keep the rules overlay on for your games? You can change it any time in Settings.</p>
+      <div class="choose-acts"><button class="btn small" data-r="1">Keep it on</button><button class="btn small ghost" data-r="0">Turn it off</button></div>`;
+    c.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{SETTINGS.rules=b.dataset.r==='1';saveSettings();c.innerHTML='';this.view.toast(SETTINGS.rules?'Rules overlay on':'Rules overlay off');});}
   get adaptive(){return this.levelSel.value==='adaptive';}
   get pvp(){const v=this.levelSel.value;return v==='pvp'||v==='analyze';}   // both sides moved by hand: Friend and the analysis board
   sync(){this.tray.update();this.oppEl.innerHTML=oppHTML(this.view.s,this.pvp?1-this.view.s.turn:1);
@@ -2311,6 +2420,7 @@ class Play{
       const k=this.skill;const x=eloToX(nextGrayElo(R,k));first=k.nextFirst||0;
       this.game={rated:true,x,belo:xToElo(x),first,missed:0,handed:0,recorded:false};}
     else this.game={rated:false};
+    this.game.tut=!!this.tutNext;this.tutNext=false;this.view.rules=this.game.tut?true:'setting';
     this.setPending(null);this.nextCfg=null;Ponder.stop();this.ebShown=null;this.reviewTitle=null;this.renderCard();this.renderLevels();this.syncMode();this.setCompact(ad);this.renderYourGames();
     this.view.setState(newState(first));this.sync();this.tray.sel='kit';this.tray.reset();this.next();   // a new game starts with all kittens, so Kitten is selected
   }
@@ -2622,7 +2732,7 @@ class Play{
     if(s.winner>=0){this.coachBox.hidden=true;
       if(this.game.rated)this.recordResult(s.winner===0?1:0);
       this.view.toast(s.winner===0?'You win!':'Gray wins');
-      this.say(s.winner===0?'You win!':'Gray wins',s.winner===0?'win':'no');return;}
+      this.say(s.winner===0?'You win!':'Gray wins',s.winner===0?'win':'no');if(this.game.tut)this.tutEnd(s.winner===0);return;}
     if(this.plies>=240){if(this.game.rated)this.recordResult(0.5);this.say('Draw: move limit','info');return;}
     if(s.turn===0){this.say('Your move','turn');this.coach();
       // Hard and Expert: choose Gray's settings for its next move now, and work on likely replies while you think
@@ -2830,7 +2940,7 @@ class Play{
     const same=mkey(ev.best)===mkey(p.m);
     const M=m=>`a ${m.cat?'cat':'kitten'} on ${nm(m.cell)}${m.opt&&m.opt.kind==='line'?` (graduating ${m.opt.cells.map(nm).join('–')})`:m.opt&&m.opt.kind==='one'?` (taking back ${nm(m.opt.cells[0])})`:''}`;
     // visual comparison: the mover's chances after the move played vs after the engine's best
-    const pic=(m)=>`<svg viewBox="0 0 100 100" class="tray-ic ${me===0?'me':'them'} ${m.cat?'cat':'kit'}"><use href="#head"/><use href="#face-${m.cat?'cat':'kit'}"/></svg>`;
+    const pic=(m)=>`<svg viewBox="0 0 100 100" class="tray-ic ${me===0?'me':'them'} ${m.cat?'cat':'kit'}">${m.cat?'<use href="#head"/><use href="#face-cat"/>':'<use href="#kit"/>'}</svg>`;
     const note=m=>m.opt&&m.opt.kind==='line'?`<small>graduates ${m.opt.cells.map(nm).join('–')}</small>`:m.opt&&m.opt.kind==='one'?`<small>takes back ${nm(m.opt.cells[0])}</small>`:'';
     const row=(m,pc,cls,lab)=>`<div class="cmp-row ${cls}"><span class="cmp-lbl">${pic(m)}<span><b>${nm(m.cell)}</b> <em>${lab}</em>${note(m)}</span></span><span class="cmp-bar"><i style="width:${pc}%"></i></span><b class="cmp-pc">${pc}%</b></div>`;
     const mb=Math.round(100*vToP(bv)),mp=Math.round(100*vToP(moverAfter));
@@ -4287,7 +4397,7 @@ const TUT=[
   text:'Your last kitten is in your hand. When all 8 of your pieces are on the bed and no line formed, you must take one back. Place it on e1, then tap a piece to take back.',
   after:'A kitten taken back comes home as a cat. A slow way to earn cats, and you never run out of moves.'},
  {title:'You know the rules',done:true,
-  text:'That’s everything: place, boop, graduate lines into cats, and win with three cats in a row or all 8 cats on the bed. The Lessons tab teaches the tactics, or try a game against Beginner.'}
+  text:'That’s everything: place, boop, graduate lines into cats, and win with three cats in a row or all 8 cats on the bed. Last step: play a real game against Gray at Beginner. The rules overlay stays on, so every boop is drawn on the bed.'}
 ];
 class Tutorial{
   constructor(root){
@@ -4296,24 +4406,28 @@ class Tutorial{
       <div class="side"><p class="tut-step"></p><h3 class="tut-title"></h3><p class="status" aria-live="polite"></p><div class="chooser"></div>
       <p class="tut-after" hidden></p>
       <div class="actions"><button class="btn ghost" data-t="back">Back</button><button class="btn ghost" data-t="again">Try again</button><button class="btn" data-t="next">Next</button></div>
-      <div class="actions tut-end" hidden><button class="btn" data-t="lessons">Go to Lessons</button><button class="btn ghost" data-t="play">Play Beginner</button></div></div>`;
+      <div class="actions tut-end" hidden><button class="btn" data-t="play">Play a game</button><button class="btn ghost" data-t="lessons">Go to Lessons</button></div></div>`;
     this.view=new BoardView(root.querySelector('.bv'));this.tray=makeTray(root.querySelector('.tray'),()=>this.view.s);
+    this.view.rules=true;this.view.preview=()=>{const S=TUT[this.i];return this.busy||this.done||!S||S.done?null:this.tray.sel==='cat';};
     const q=x=>root.querySelector(x);this.q=q;
     this.view.onCell=i=>this.click(i);
     q('[data-t=back]').onclick=()=>this.load(Math.max(0,this.i-1));
     q('[data-t=again]').onclick=()=>this.load(this.i);
-    q('[data-t=next]').onclick=()=>{this.load(Math.min(TUT.length-1,this.i+1));window.scrollTo(0,0);};
+    q('[data-t=next]').onclick=()=>{if(this.queue){const n=this.queue.shift();if(n==null){const f=this.onQueueDone;this.queue=null;this.onQueueDone=null;this.load(TUT.length-1);f&&f();return;}this.load(n);return;}
+      this.load(Math.min(TUT.length-1,this.i+1));window.scrollTo(0,0);};
     q('[data-t=lessons]').onclick=()=>{showTab('patterns');window.scrollTo(0,0);};
-    q('[data-t=play]').onclick=()=>{showTab('play');const sel=play.levelSel;sel.value='L0';sel.onchange();window.scrollTo(0,0);};
+    q('[data-t=play]').onclick=()=>{showTab('play');play.startTutorialGame();window.scrollTo(0,0);};
     this.load(0);
   }
+  // play a few steps in a row (the rules the teaching game didn't show), then call back
+  runQueue(list,onDone){const L=list.filter(x=>x>=0);if(!L.length){onDone&&onDone();return;}this.queue=L.slice(1);this.onQueueDone=onDone;this.load(L[0]);}
   load(i){this.i=i;const S=TUT[i];this.busy=false;this.done=false;const q=this.q;
     q('.tut-step').textContent=`Step ${i+1} of ${TUT.length}`;q('.tut-title').textContent=S.title;
     q('.status').textContent=S.text;q('.tut-after').hidden=true;q('.chooser').innerHTML='';
     q('[data-t=back]').hidden=i===0;q('[data-t=again]').hidden=true;
     const end=!!S.done;q('.tut-end').hidden=!end;q('[data-t=next]').hidden=end;q('.board-wrap').hidden=end;
     if(end){try{localStorage.setItem('boop-tut-done','1');}catch(e){}return;}
-    q('[data-t=next]').textContent=i===TUT.length-2?'Finish':'Next';
+    q('[data-t=next]').textContent=this.queue?(this.queue.length?'Next':'Done'):i===TUT.length-2?'Finish':'Next';if(this.queue)q('[data-t=back]').hidden=true;
     this.view.setState(stateFrom(S));this.tray.sel=S.piece==='cat'?'kit':'kit';this.tray.reset();this.sync();
     if(S.target)this.view.mark(sqi(S.target),'m-win');}
   sync(){this.tray.update();this.q('.opp').innerHTML=oppHTML(this.view.s);}
@@ -4329,8 +4443,198 @@ class Tutorial{
     this.q('[data-t=again]').hidden=false;
     this.view.toast(m.win?'You win!':m.opt&&m.opt.kind==='line'?'Graduated!':'Nice');}
 }
+// ===== Teaching game (logic) =====
+// The Rules tab teaches inside one real game. Each objective is something one of your moves can show; Gray chooses its
+// own moves to set up the next one, and never tries to win. Rules that rarely come up in play are shown afterwards.
+// what a placement does to each neighbor: slides (move), falls off (off), has no room (stuck), or is too heavy for a kitten
+function moveEvents(s,cell,cat){const out=[];const r0=(cell/6)|0,c0=cell%6;
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const r=r0+dr,c=c0+dc;if(r<0||r>5||c<0||c>5)continue;const n=r*6+c,v=s.b[n];if(!v)continue;
+    const r2=r+dr,c2=c+dc;let k;if(Math.abs(v)===2&&!cat)k='heavy';else if(r2<0||r2>5||c2<0||c2>5)k='off';else if(s.b[r2*6+c2])k='stuck';else k='move';
+    out.push({n,dr,dc,k,v,to:k==='move'?r2*6+c2:-1});}
+  return out;}
+const TEACH=[
+  {id:'place',m:'Place a kitten'},
+  {id:'boop',m:'Boop one of Gray’s kittens',say:'Place a piece next to one of mine. Everything next to a new piece slides one square away from it.'},
+  {id:'multi',m:'Boop two pieces with one move',say:'A new piece pushes all its neighbors at once. Place one next to two pieces with room to move.'},
+  {id:'off',m:'Boop a piece off the bed',say:'One of my pieces is on the edge. Push it off the bed and it goes back to my hand.'},
+  {id:'blocked',m:'Push a piece that has no room behind it',say:'Something is right behind one of my pieces. See what happens if you push it.'},
+  {id:'grad',m:'Make three in a row',say:'Three of your pieces in a row graduate. Line them up.'},
+  {id:'cat',m:'Place a cat',say:'You have a cat in your hand. Tap Cat and place it.'},
+  {id:'heavy',m:'Try to push a cat with a kitten',say:'Kittens are light. Place a kitten right next to a cat and watch.'},
+  {id:'catboop',m:'Boop a cat with a cat',say:'Cats push everything, cats included. Place a cat next to a cat.'},
+  {id:'mixed',m:'Graduate a line of cats and kittens',say:'Line up cats and kittens together. A mixed line still graduates.'},
+  {id:'win',m:'Win with three cats in a row',say:'Three cats in a row wins the game. Go for it.'}];
+const TEACH_IDS=TEACH.map(x=>x.id);
+// does this move show the objective? opt: the line or piece chosen (undefined: any choice would do)
+function teachDet(id,s,cell,cat,t,R,ev,opt){
+  const lines=R.win?[]:R.opts.filter(o=>o.kind==='line');
+  const mixed=o=>{const a=o.cells.map(c=>Math.abs(t.b[c]));return a.includes(1)&&a.includes(2);};
+  switch(id){
+    case 'place':return true;
+    case 'boop':return ev.some(e=>e.k==='move'&&e.v<0);
+    case 'multi':return ev.filter(e=>e.k==='move'||e.k==='off').length>=2;
+    case 'off':return ev.some(e=>e.k==='off'&&e.v<0);
+    case 'blocked':return ev.some(e=>e.k==='stuck');
+    case 'grad':return opt!==undefined?!!opt&&opt.kind==='line':lines.length>0;
+    case 'cat':return !!cat;
+    case 'heavy':return !cat&&ev.some(e=>e.k==='heavy');
+    case 'catboop':return !!cat&&ev.some(e=>e.k!=='heavy'&&e.k!=='stuck'&&Math.abs(e.v)===2);
+    case 'mixed':return opt!==undefined?!!opt&&opt.kind==='line'&&mixed(opt):lines.some(mixed);
+    case 'two':return lines.length>=2;
+    case 'win':return R.win&&!!R.winLine;}
+  return false;}
+// every move the side to move has, with what it does (no resolution chosen yet)
+function teachMoves(s){const out=[],me=s.turn,types=[];if(s.pool[me][0]>0)types.push(false);if(s.pool[me][1]>0)types.push(true);
+  for(let cell=0;cell<36;cell++){if(s.b[cell])continue;for(const cat of types){const {t}=place(s,cell,cat);out.push({cell,cat,t,R:resolutions(t),ev:moveEvents(s,cell,cat)});}}
+  return out;}
+// the player's moves (s: player to move) that show objective id
+function teachHits(s,id){return teachMoves(s).filter(m=>teachDet(id,s,m.cell,m.cat,m.t,m.R,m.ev));}
+// how close the player is to the objective when no single move shows it yet
+function teachPotential(id,s){const b=s.b;let p=0;
+  if(['grad','mixed','two','win'].includes(id))for(const w of WINDOWS){const v=w.map(i=>b[i]);if(v.some(x=>x<0))continue;const mine=v.filter(x=>x>0);
+    if(mine.length===2)p+=id==='win'?mine.filter(x=>x===2).length:1;}
+  if(id==='two'){const hit=new Array(36).fill(0);for(const w of WINDOWS){const v=w.map(i=>b[i]);if(v.some(x=>x<0)||v.filter(x=>x>0).length!==2)continue;hit[w[v.indexOf(0)]]++;}
+    for(const c of hit)if(c>=2)p+=6;}
+  if(['heavy','catboop','win','mixed'].includes(id))p+=b.filter(x=>x===2).length;
+  if((id==='cat'||id==='catboop'||id==='win')&&s.pool[0][1])p+=2;
+  return p;}
+// Gray's move (s: Gray to move): set up the objective, keep other open objectives reachable, never win, and don't hand
+// the player a win before the last objective
+function teachGray(s,target,open,rnd){rnd=rnd||Math.random;let best=null,bs=-Infinity,bk=0;
+  for(const g of genMoves(s)){if(g.win)continue;const s1=g.s;let k=0,other=0,early=false;
+    for(const m of teachMoves(s1)){if(m.R.win&&target!=='win')early=true;
+      if(teachDet(target,s1,m.cell,m.cat,m.t,m.R,m.ev))k++;else if(open.some(id=>id!==target&&teachDet(id,s1,m.cell,m.cat,m.t,m.R,m.ev)))other++;}
+    const sc=(k?1000+Math.min(k,8)*15:0)+Math.min(other,6)*12+teachPotential(target,s1)*14-(early?5000:0)-(g.opt&&g.opt.kind==='line'?60:0)+rnd()*12;
+    if(sc>bs){bs=sc;best=g;bk=k;}}
+  return best&&{cell:best.cell,cat:best.cat,opt:best.opt,s:best.s,k:bk};}
+// when no move shows the objective soon: find a move for the player (Gray will ask for it) after which one Gray reply
+// sets the objective up. s: player to move. Returns {cell,cat,opt,hits} or null.
+function teachPlan(s,target,rnd,ms){rnd=rnd||Math.random;let best=null,bh=0;const stop=Date.now()+(ms||350);
+  // moves next to your own pieces first: they are the ones that build lines
+  const near=c=>{let n=0;for(const [dr,dc] of DIRS){const r=((c/6)|0)+dr,q=c%6+dc;if(r>=0&&r<6&&q>=0&&q<6&&s.b[r*6+q]>0)n++;}return n;};
+  const M=genMoves(s).map(m=>[m,near(m.cell)+rnd()]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  for(const m of M){if(Date.now()>stop)break;if(m.win||m.s.winner>=0)continue;
+    for(const g of genMoves(m.s)){if(g.win)continue;let h=0,early=false;
+      for(const r of teachMoves(g.s)){if(r.R.win&&target!=='win'){early=true;break;}if(teachDet(target,g.s,r.cell,r.cat,r.t,r.R,r.ev))h++;}
+      if(early||!h)continue;const sc=Math.min(h,6)+rnd()*.5;if(sc>bh){bh=sc;best={cell:m.cell,cat:m.cat,opt:m.opt,hits:h};}}}
+  return best;}
+// ===== Teaching game (end logic) =====
+// ===== Teaching game (UI) =====
+const TEACH_DID={place:'That’s a whole turn. Now Gray places one, and so on.',
+  boop:'Boop! It slid one square straight away from your piece. A new piece pushes in all 8 directions.',
+  multi:'Two at once! A new piece pushes all its neighbors together, yours and Gray’s alike.',
+  off:'Off the bed! A piece pushed off goes back to its owner’s hand.',
+  blocked:'No room behind it, so it stayed put. A push never shoves two pieces.',
+  grad:'Three in a row graduate: they leave the bed and come back to your hand as cats.',
+  cat:'Your first cat on the bed. Cats are what win games.',
+  heavy:'Too heavy: kittens can’t push cats.',
+  catboop:'Cats push kittens and cats alike. That’s what makes them strong.',
+  mixed:'Mixed lines graduate too: three cats back to your hand. Only three cats in a row wins.',
+  two:'Two lines at once: one graduates, your pick. The other can graduate later if it survives.',
+  win:'Three cats in a row. You win!'};
+// rules a game may never show: taught afterwards with the one-move steps of the rules reference
+const TEACH_SCENE={boop:'Boop!',multi:'Boop several at once',off:'Off the edge',blocked:'Blocked boops',grad:'Graduate a line',cat:'Cats boop everything',heavy:'Kittens can’t boop cats',
+  catboop:'Cats boop everything',mixed:'Mixed lines',two:'Two lines at once',win:'Win with cats',full:'All 8 on the bed',eight:'Eight cats on the bed'};
+// what Gray says to set up a mission, matched to the moves that really show it
+function teachSay(id,hits){const T=TEACH[TEACH_IDS.indexOf(id)];
+  if(id==='blocked'){let gray=false,mine=false;for(const h of hits)for(const e of h.ev)if(e.k==='stuck'){if(e.v<0)gray=true;else mine=true;}
+    return gray&&mine?'Some pieces have something right behind them. Push one and see what happens.':mine?'One of your pieces has something right behind it. See what happens if you push it.':'Something is right behind one of my pieces. See what happens if you push it.';}
+  if(id==='heavy'){let gray=false,mine=false;for(const h of hits)for(const e of h.ev)if(e.k==='heavy'){if(e.v<0)gray=true;else mine=true;}
+    return `Kittens are light. Place a kitten right next to ${gray&&!mine?'my cat':mine&&!gray?'your cat':'a cat'} and watch.`;}
+  if(id==='catboop'){let gray=false,mine=false;for(const h of hits)for(const e of h.ev)if((e.k==='move'||e.k==='off')&&Math.abs(e.v)===2){if(e.v<0)gray=true;else mine=true;}
+    return `Cats push everything, cats included. Place a cat next to ${gray&&!mine?'my cat':mine&&!gray?'your cat':'a cat'}.`;}
+  return T.say||'Your move.';}
+const TEACH_KEY='boop-teach-v1',TEACH_LIMIT=10,TEACH_MAX=40;
+class TeachGame{
+  constructor(root){this.root=root;
+    root.innerHTML=`<div class="board-wrap"><div class="tg-top"><p class="tg-mission"></p><p class="tg-did" hidden></p><p class="tg-say" aria-live="polite"></p></div><p class="opp"></p><div class="bv"></div><div class="tray"></div></div>
+      <div class="side"><div class="chooser"></div><ol class="tg-list" aria-label="Missions"></ol><div class="tg-end" hidden></div>
+      <div class="actions"><button class="btn ghost small" data-g="restart">Start over</button></div></div>`;
+    const q=x=>root.querySelector(x);this.q=q;
+    this.view=new BoardView(q('.bv'));this.tray=makeTray(q('.tray'),()=>this.view.s);
+    this.view.rules=true;this.view.quiet=true;this.view.preview=()=>this.busy||this.over||this.view.s.turn!==0?null:this.tray.sel==='cat';
+    this.view.onCell=i=>this.click(i);this.view.onPhase=(ph,o)=>this.phase(ph,o);
+    q('[data-g=restart]').onclick=()=>this.start();
+    if(!this.restore())this.start();}
+  open(){return TEACH_IDS.filter(id=>!this.done.has(id)&&!this.deferred.has(id));}
+  start(){this.done=new Set();this.deferred=new Set();this.target='place';this.onT=0;this.missed=0;this.plies=0;this.full=false;this.eight=false;this.two=false;this.over=false;this.plan=null;this.busy=false;
+    this.did('');this.view.setState(newState(0));this.tray.sel='kit';this.tray.reset();this.q('.tg-end').hidden=true;
+    this.say('Let’s play a real game, and I’ll set up each rule for you to try. Your move: place a kitten anywhere.');this.save();this.turn();}
+  save(){try{localStorage.setItem(TEACH_KEY,JSON.stringify({s:{b:[...this.view.s.b],pool:this.view.s.pool,turn:this.view.s.turn,winner:this.view.s.winner},done:[...this.done],
+    deferred:[...this.deferred],target:this.target,onT:this.onT,missed:this.missed,plies:this.plies,full:this.full,eight:this.eight,two:this.two,over:this.over,say:this.sayText}));}catch(e){}}
+  restore(){let d;try{d=JSON.parse(localStorage.getItem(TEACH_KEY));}catch(e){}if(!d||!d.s||d.over)return false;
+    Object.assign(this,{done:new Set(d.done),deferred:new Set(d.deferred),target:d.target,onT:d.onT,missed:d.missed,plies:d.plies,full:d.full,eight:d.eight,two:!!d.two,over:false,plan:null,busy:false});
+    const s=newState(0);s.b=Int8Array.from(d.s.b);s.pool=d.s.pool;s.turn=0;this.view.setState(s);this.tray.reset();
+    this.say(d.say||'Welcome back. Your move.');this.turn();return true;}
+  say(t){this.sayText=t;this.q('.tg-say').textContent=t;}
+  async phase(ph,o){const S=this.step;if(!S)return;const late=['grad','mixed','two','win'];
+    const ids=ph==='placed'?S.pred.filter(id=>!late.includes(id)):TEACH_IDS.filter(id=>late.includes(id)&&!this.done.has(id)&&teachDet(id,S.before,S.i,S.cat,S.t,S.R,S.ev,o||null));
+    for(const id of ids){if(this.done.has(id))continue;this.done.add(id);this.deferred.delete(id);S.shown.push(id);
+      this.sync();const li=this.q(`.tg-list li:nth-child(${TEACH_IDS.indexOf(id)+1})`);if(li)li.classList.add('just');
+      this.did(TEACH_DID[id]);await sleep(T?2100:0);}}
+  did(t){const el=this.q('.tg-did');el.hidden=!t;el.textContent=t||'';}
+  sync(){this.tray.update();this.q('.opp').innerHTML=oppHTML(this.view.s);
+    const n=TEACH_IDS.indexOf(this.target)+1,T=TEACH[n-1];
+    this.q('.tg-mission').innerHTML=this.over?'':`<span class="tg-n">Mission ${n} of ${TEACH.length}</span> ${T.m}`;
+    this.q('.tg-list').innerHTML=TEACH.map(x=>{const st=this.done.has(x.id)?'done':this.deferred.has(x.id)?'later':x.id===this.target&&!this.over?'now':'';
+      return `<li class="${st}"><span class="tg-ck" aria-hidden="true">${st==='done'?'✓':''}</span>${x.m}${st==='later'?' <small>(after the game)</small>':''}</li>`;}).join('');}
+  // the player's turn: mark the squares when Gray asks for a move, or after a couple of missed chances
+  turn(){this.sync();this.view.clearMarks();this.req=null;if(this.over)return;
+    const s=this.view.s;this.hits=teachHits(s,this.target);
+    if(!this.hits.length&&this.onT>=2&&['grad','mixed','two','win'].includes(this.target)){
+      const p=teachPlan(s,this.target);if(p){this.plan=p;this.view.mark(p.cell,'m-force');this.req=[{cell:p.cell,cat:p.cat}];
+        this.say(`Let me help. Place a ${p.cat?'cat':'kitten'} on the marked square, and I’ll show you why.`);}}
+    else if(this.hits.length&&this.missed>=2){for(const h of this.hits)this.view.mark(h.cell,'m-guess');
+      if(this.missed>=4){this.req=this.hits.map(h=>({cell:h.cell,cat:h.cat}));this.say(`Try one of the marked squares${this.hits.every(h=>h.cat)?' with a cat':this.hits.every(h=>!h.cat)?' with a kitten':''}.`);}}
+    this.save();}
+  async click(i){const s=this.view.s;if(this.busy||this.over||s.turn!==0||s.winner>=0||s.b[i])return;const cat=this.tray.sel==='cat';
+    if(this.req){const ok=this.req.find(r=>r.cell===i);if(!ok){this.view.toast('Try a marked square');return;}
+      if(ok.cat!==cat&&!this.req.some(r=>r.cell===i&&r.cat===cat)){this.view.toast(ok.cat?'Tap Cat first':'Use a kitten');return;}}
+    if(this.tray.blocked())return;
+    this.busy=true;this.view.clearMarks();const before=clone(s),ev=moveEvents(before,i,cat),{t}=place(before,i,cat),R=resolutions(t);
+    // one move that completes several missions is explained one step at a time, as it happens on the bed
+    const pred=TEACH_IDS.filter(id=>!this.done.has(id)&&teachDet(id,before,i,cat,t,R,ev));
+    this.step=pred.length>=2?{before,i,cat,t,R,ev,pred,shown:[]}:null;
+    const m=await playMove(this.view,i,cat,'ask',this.q('.chooser'));const step=this.step;this.step=null;if(m.aborted){this.busy=false;return;}
+    const had=this.hits.length>0,fresh=step?step.shown.slice():[];
+    for(const id of TEACH_IDS)if(!this.done.has(id)&&teachDet(id,before,i,cat,t,R,ev,m.opt)){this.done.add(id);this.deferred.delete(id);fresh.push(id);}
+    if(m.opt&&m.opt.kind==='one')this.full=true;if(m.win&&!R.winLine)this.eight=true;if(!R.win&&R.opts.filter(o=>o.kind==='line').length>=2)this.two=true;
+    if(had&&!this.done.has(this.target))this.missed++;this.plies++;this.plan=null;
+    let line=step&&step.shown.length?fresh.filter(id=>!step.shown.includes(id)).map(id=>TEACH_DID[id]).join(' ')||TEACH_DID[step.shown[step.shown.length-1]]:fresh.length?fresh.map(id=>TEACH_DID[id]).join(' '):'';
+    if(m.opt&&m.opt.kind==='one')line+=' All 8 of your pieces were on the bed, so one came back. A kitten comes home as a cat.';
+    if(this.done.has(this.target)||++this.onT>TEACH_LIMIT){if(!this.done.has(this.target))this.deferred.add(this.target);this.onT=0;this.missed=0;this.target=this.open()[0]||'win';}
+    this.did(line.trim());this.sync();
+    if(m.win){this.end(true);return;}
+    if(this.plies>=TEACH_MAX*2){this.end(false);return;}
+    await sleep(line?1100*T+300:500*T+150);
+    await this.gray(line);}
+  async gray(prev){const s=this.view.s,g=teachGray(s,this.target,this.open());if(!g){this.busy=false;this.turn();return;}
+    const r=await playMove(this.view,g.cell,g.cat,g.opt);if(r.aborted){this.busy=false;return;}this.plies++;
+    let line='';
+    if(g.opt&&g.opt.kind==='one'){this.full=true;line='All 8 of my pieces were on the bed, so I took one back. A kitten comes home as a cat. ';}
+    else if(g.opt&&g.opt.kind==='line')line='My three in a row graduated, so I get cats too. ';
+    const mine=WINDOWS.some(w=>w.every(c=>r.s.b[c]>0)&&!w.every(c=>s.b[c]>0));
+    if(mine&&!this.seenWait){this.seenWait=true;line+='I pushed your pieces into a line. It graduates after your next move, if it’s still there. ';}
+    line+=g.k?teachSay(this.target,teachHits(r.s,this.target)):'Your move.';
+    this.say(line);this.busy=false;this.turn();}
+  end(won){this.over=true;this.busy=false;this.view.clearMarks();try{localStorage.setItem('boop-tut-done','1');}catch(e){}
+    const rest=[...TEACH_IDS.filter(id=>!this.done.has(id)&&id!=='place')];if(!this.two)rest.push('two');if(!this.full)rest.push('full');if(!this.eight)rest.push('eight');
+    const titles=[...new Set(rest.map(id=>TEACH_SCENE[id]).filter(Boolean))];this.save();this.sync();
+    const box=this.q('.tg-end');box.hidden=false;
+    box.innerHTML=`<h3>${won?'You win!':'Good game.'}</h3><p>${titles.length?`${titles.length===1?'One rule':'A few rules'} didn’t come up in this game. ${titles.length===1?'It takes':'Each takes'} one move:`:'You’ve seen every rule.'}</p>
+      ${titles.length?`<ul class="tg-rest">${titles.map(t=>`<li>${t}</li>`).join('')}</ul><div class="actions"><button class="btn" data-g="rest">Show me</button></div>`:''}
+      <div class="actions tg-next"${titles.length?' hidden':''}><button class="btn" data-g="play">Play a game against Beginner</button><button class="btn ghost" data-g="lessons">Go to Lessons</button></div>`;
+    const next=box.querySelector('.tg-next');
+    box.querySelector('[data-g=play]').onclick=()=>{showTab('play');play.startTutorialGame();window.scrollTo(0,0);};
+    box.querySelector('[data-g=lessons]').onclick=()=>{showTab('patterns');window.scrollTo(0,0);};
+    const rb=box.querySelector('[data-g=rest]');if(rb)rb.onclick=()=>{const ref=document.getElementById('tut-ref');ref.open=true;
+      tutorial.runQueue(titles.map(t=>TUT.findIndex(x=>x.title===t)),()=>{next.hidden=false;rb.hidden=true;box.scrollIntoView({block:'nearest',behavior:REDUCED?'auto':'smooth'});});
+      ref.scrollIntoView({block:'start',behavior:REDUCED?'auto':'smooth'});};
+    this.say(won?'You win! That’s boop.':'Let’s stop here.');
+    box.scrollIntoView({block:'nearest',behavior:REDUCED?'auto':'smooth'});}
+}
 // ===== Version & feedback =====
-const APP_VERSION='2.9';
+const APP_VERSION='2.10';
 // Leave empty to auto-detect from a github.io address (USERNAME/USERNAME.github.io); set to 'owner/repo' to override
 const FEEDBACK_REPO='';
 (function(){
@@ -4356,7 +4660,7 @@ const FEEDBACK_REPO='';
 })();
 // ===== Tabs & boot =====
 const playRoot=document.getElementById('play-app');
-let play=null,lesson=null,drill=null,tutorial=null;
+let play=null,lesson=null,drill=null,tutorial=null,teach=null;
 function showTab(name){
   document.querySelectorAll('[role=tab]').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===name));
   document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==name);
@@ -4373,7 +4677,7 @@ function showTab(name){
     const nb=document.createElement('button');nb.className='btn';nb.innerHTML=icon('next')+'<span>Next</span>';nb.setAttribute('aria-label','Next puzzle');nb.onclick=()=>nextDrill();
     const acts=drill.root.querySelector('.actions');acts.insertBefore(nb,acts.firstChild);addAutoToggle(drill);drill.onAuto=()=>nextDrill();newDrill();}
   if(name==='shapes'&&!shapePuzzle)buildShapesTab();
-  if(name==='rules'&&!tutorial)tutorial=new Tutorial(document.getElementById('tut-app'));
+  if(name==='rules'&&!tutorial){tutorial=new Tutorial(document.getElementById('tut-app'));teach=new TeachGame(document.getElementById('teach-app'));}
   if(location.hash.slice(1)!==name)history.replaceState(null,'','#'+name);
 }
 document.querySelectorAll('[role=tab]').forEach(t=>t.onclick=()=>showTab(t.dataset.tab));
@@ -4564,6 +4868,7 @@ function openSettings(){let d=document.getElementById('settings-dlg');if(d)d.rem
       <label class="set-row"><input type="checkbox" data-set="confirm" ${SETTINGS.confirm?'checked':''}><span><b>Confirm each move</b><small>Tap twice to place.</small></span></label>
       <label class="set-row"><input type="checkbox" data-set="anim" ${SETTINGS.anim?'checked':''}><span><b>Animations</b>${SYS_REDUCED?'<small>Your device asks for reduced motion.</small>':''}</span></label>
       <label class="set-row"><input type="checkbox" data-set="ponder" ${SETTINGS.ponder!==false?'checked':''}><span><b>Let Gray think on your time</b><small>Faster Hard and Expert replies. Same moves, a little more battery.</small></span></label>
+      <label class="set-row"><input type="checkbox" data-set="rules" ${SETTINGS.rules?'checked':''}><span><b>Rules overlay</b><small>Draws what each move does: arrows for boops, “no room”, “too heavy”, and the lines that graduate. Busy, but it helps while you learn.</small></span></label>
       <label class="set-row"><input type="checkbox" data-set="coach" ${SETTINGS.coach?'checked':''}><span><b>Coach marks in Practice</b><small>Marks threats, and asks twice before a move that lets Gray win.</small></span></label>
       <label class="set-row"><input type="checkbox" data-set="evalbar" ${ev?'checked':''}><span><b>Eval bar in Practice</b></span></label>
     </section>
@@ -4591,6 +4896,7 @@ function openSettings(){let d=document.getElementById('settings-dlg');if(d)d.rem
     if(k==='anim')applyAnim();
     if(k==='coach'&&play){play.coachChk.checked=c.checked;play.coachChk.onchange();}
     if(k==='confirm'&&play)play.setPending(null);
+    if(k==='rules'&&play&&!c.checked)play.view.fxClear();
     if(k==='ponder'&&!c.checked)Ponder.stop();});
   d.querySelector('[data-act=export]').onclick=()=>{const data={};for(const k of boopKeys())data[k]=localStorage.getItem(k);
     const blob=new Blob([JSON.stringify({app:'boop.tool',version:APP_VERSION,saved:new Date().toISOString(),data},null,1)],{type:'application/json'});

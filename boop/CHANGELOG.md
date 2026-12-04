@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.10 — 2026-12-04
+
+- **Learn by playing:** How to play is now a real game with Gray. Gray sets up each rule for you to try, gives you missions to check off (boop two at once, knock a piece off the bed, make three in a row, win with three cats), marks the squares if you get stuck, and picks up where you left off. Any rule the game didn't show comes after it, one move each. The old one-move steps stay as a rules reference.
+- **Rules overlay:** see what every move does, drawn on the bed: gold arrows for boops, "no room" and "too heavy" when a piece can't move, and a gold line when three graduate. Graduating kittens turn into cats and fly to your hand. On in How to play, and a switch in Settings for your own games. On a computer, hovering shows what a move would boop.
+- **New pieces:** round kittens with big eyes, and cats with a collar and a gold bell, so kittens and cats are easy to tell apart at a glance.
+- **A first game:** after How to play, try a game against Beginner with the overlay on. Win it and your first ranked game starts a little higher.
+- **About page:** a page to send to new players, at /boop/about, with a playable demo game.
+
 ## 2.9 — 2026-12-04
 
 - **Lessons you work out yourself:** every chapter opens with a question, puzzles state only the goal, and a pattern's name appears only after you've found it. New "try" lessons ask you to predict Gray's answer, and a wrong guess plays out on the board before the real answer. A missed defense now plays on to Gray's win, then starts over. Tactic names in lessons and hints open their animated card. Lessons open at your first unfinished one, with a Back button beside Next.
