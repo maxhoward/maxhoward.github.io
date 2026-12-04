@@ -327,10 +327,11 @@ function apply(S,side,cell,cat){const b=S.b.slice(),h=S.h.map(x=>x.slice()),sg=s
     if(Math.abs(v)===2&&!cat){ev.heavy.push([n,dx,dy]);continue;}
     const tx=nx+dx,ty=ny+dy;if(tx<0||tx>5||ty<0||ty>5){ev.offs.push([n,dx,dy]);b[n]=0;h[v>0?0:1][Math.abs(v)-1]++;continue;}
     const t=ty*6+tx;if(b[t]){ev.stuck.push([n,dx,dy]);continue;}b[t]=v;b[n]=0;ev.moves.push([n,t]);}
-  for(const sd of [side,1-side]){const s2=sd?-1:1,mine=LINES.filter(L=>L.every(i=>b[i]*s2>0));
-    if(mine.some(L=>L.every(i=>b[i]*s2===2))){ev.win=sd;ev.grads.push({side:sd,cells:mine.find(L=>L.every(i=>b[i]*s2===2)),win:true});break;}
-    if(mine.length){const L=mine[0];L.forEach(i=>{b[i]=0;});h[sd][1]+=3;ev.grads.push({side:sd,cells:L});}}
-  for(const sd of [0,1])if(ev.win<0){const s2=sd?-1:1;if(b.filter(v=>v*s2===2).length===8)ev.win=sd;}
+  // only the mover's lines resolve now; a line booped together for the other side waits for that side's own turn
+  {const sd=side,s2=sg,mine=LINES.filter(L=>L.every(i=>b[i]*s2>0));
+    if(mine.some(L=>L.every(i=>b[i]*s2===2))){ev.win=sd;ev.grads.push({side:sd,cells:mine.find(L=>L.every(i=>b[i]*s2===2)),win:true});}
+    else if(mine.length){const L=mine[0];L.forEach(i=>{b[i]=0;});h[sd][1]+=3;ev.grads.push({side:sd,cells:L});}}
+  if(ev.win<0&&b.filter(v=>v*sg===2).length===8)ev.win=side;
   return {s:{b,h},ev};}
 const legal=(S,side)=>{const out=[];for(let i=0;i<36;i++)if(!S.b[i]){if(S.h[side][0])out.push([i,false]);if(S.h[side][1])out.push([i,true]);}return out;};
 // Gray: wins if it can, avoids handing you a win or a graduation, likes booping your pieces off and lining up its own
