@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.9 — 2026-12-04
+
+- **Lessons you work out yourself:** every chapter opens with a question, puzzles state only the goal, and a pattern's name appears only after you've found it. New "try" lessons ask you to predict Gray's answer, and a wrong guess plays out on the board before the real answer. A missed defense now plays on to Gray's win, then starts over. Tactic names in lessons and hints open their animated card. Lessons open at your first unfinished one, with a Back button beside Next.
+- **Tactics, shown not told:** every pattern card plays an animated example from real engine games, with drawn boop arrows, pieces sliding off the bed and glowing graduations. The shapes are now Open pair, Corner, V and Wedge, each a building block that shows its two threats and the push that answers both. Snap back is gone (every such win was really a patch or a wall), and the Y is a V · Patch.
+- **Deeper game review:** every move is checked at Expert depth while you play, so the review is ready when the game ends and is saved with it. Choose Standard or Quick in Settings, and Go deeper on any review for the most careful verdict. Reviews also have Explain, Alpha's second opinion, Share game and the game's moves in notation.
+- **Alpha Max:** a new top Practice level, about 3350, that keeps its thinking from move to move. The engine is safer, Alpha uses three to five times less memory, and older browsers get a fallback engine.
+- **Today's puzzle:** the same for everyone each day, a little harder through the week.
+- **Your games:** blind spots compared with players at your level, a tappable rating chart, and a coach warning before a move that hands Gray a forced win.
+- **Also:** a Speed test in Settings for comparing devices, and corrected strategy notes (moving first counts; graduating first matters less than it seemed).
+
 ## 2.8 — 2026-12-02
 
 - **Alpha boop:** a new top level above Expert, a different kind of engine that learned from its own games and plays with a tree search. It beats Expert by about 140 rating points and thinks less than half as long (about 3229 on the ladder), and plays the same on every device.
