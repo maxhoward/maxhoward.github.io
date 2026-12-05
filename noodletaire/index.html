@@ -1,0 +1,1144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Noodletaire</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f2f0eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Noodletaire">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="description" content="Noodletaire: solitaire where the suits are secret word groups. Find four words that belong together, Connections-style, to clear the table.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wdth,wght@75..125,400..700&family=Nunito:wght@400;600;800&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cute, bouncy card game; quiet by default, louder as you unlock themes
+   IDEA: a solitaire table whose suits are secret word groups; every surface is a skin you can buy
+   PICTURE: the table itself on the play screen; the home screen leads with big Quick start and Daily cards
+   COLOUR and TYPE: all colours come from the equipped theme (CSS variables); group colours stay the classic four; Fredoka + Nunito
+   LAYOUT: one column up to 760px; stacked cards and panels; sheets slide up from the bottom */
+:root{--bg:#f2f0eb;--bgimg:none;--ink:#2b2a33;--muted:#6d6a78;--panel:#fff;--line:#dcd8d0;--acc:#4a6cf7;--acc-ink:#fff;
+  --card:#fff;--cink:#2b2a33;--cline:#c9c5bc;--cshadow:0 1px 2px rgba(0,0,0,.18);--cfont:"Nunito";--cweight:800;--cstretch:100%;--cradius:8px;
+  --back:#4a6cf7;--backimg:none;--backline:#fff;--y:#ffe27a;--g:#bde88a;--b:#a9d6ff;--p:#e2b5ff;--tink:#2b2a33;--cw:48px;
+  --display:"Fredoka",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;--body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:var(--bg) var(--bgimg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip;-webkit-tap-highlight-color:transparent;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);transition:background-color .4s}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.view{max-width:760px;margin:0 auto;padding:12px max(3vw,10px) 48px}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1}
+h2{font-size:24px}h3{font-size:19px}
+.muted{color:var(--muted)}.small{font-size:14px}.center{text-align:center}.lede{color:var(--muted);margin:4px 0 14px;max-width:62ch}
+code{background:var(--panel);border:1px solid var(--line);padding:0 5px;border-radius:5px;font-size:14px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);
+  font:600 16px var(--display);cursor:pointer;box-shadow:0 3px 0 var(--ink);text-decoration:none;transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn.solid{background:var(--acc);color:var(--acc-ink)}.btn.wide{width:100%;margin-top:12px}.btn.danger{border-color:#c0392b;color:#c0392b;box-shadow:0 3px 0 #c0392b}
+.btn svg,.chip svg,.tile span svg{width:18px;height:18px}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--panel);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.iconbtn svg{width:22px;height:22px}.iconbtn.sm{width:36px;height:36px;font-size:20px;line-height:1}
+.link{background:none;border:0;color:var(--acc);font-weight:700;cursor:pointer;text-decoration:underline;min-height:44px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.bar.center{justify-content:center}
+
+/* top bars and wallet */
+.bar-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}.bar-top h2{flex:1}
+.wallet{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--panel);border:2px solid var(--line);font:600 16px var(--display)}
+.chip svg{color:var(--acc)}.chip.sp svg{color:#f5b301}
+
+/* home */
+.hero{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.logo{font:700 clamp(36px,9vw,54px)/1 var(--display);color:var(--ink)}.logo svg{display:block;width:100%;height:10px;margin-top:3px}
+.tag{margin:6px 0 0;color:var(--muted)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-bottom:12px}
+.card-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;padding:16px 18px;border-radius:20px;border:2px solid var(--ink);background:var(--panel);
+  box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .1s,box-shadow .1s}
+.card-btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+.card-btn b{font:700 24px/1.1 var(--display)}.card-btn span{color:var(--muted);font-size:15px}
+.card-btn.big{background:var(--acc);color:var(--acc-ink)}.card-btn.big span{color:inherit;opacity:.85}
+.card-btn.cont{margin-bottom:12px;border-style:dashed}
+.done{font-style:normal;color:#f5b301;font-size:18px;margin-left:6px}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin:12px 0}
+.panel h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.mult{font:700 18px var(--display);color:var(--acc)}
+.row{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:8px 0}.row>span{width:96px;font-weight:700;font-size:15px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:color-mix(in srgb,var(--ink) 7%,transparent);padding:4px;border-radius:999px}
+.seg.wide{display:flex;margin-bottom:6px}.seg.wide button{flex:1}
+.seg button{min-height:38px;padding:0 12px;border-radius:999px;border:0;background:transparent;font:600 15px var(--display);cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);box-shadow:0 2px 0 color-mix(in srgb,var(--ink) 40%,transparent)}
+.field{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-weight:700;font-size:15px}
+.field select,.field input,.field textarea,textarea{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px;font-weight:400;width:100%}
+.note{color:var(--muted);font-size:14px;margin:6px 0}
+.more{margin-top:6px}.more summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.togs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tog2{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);cursor:pointer;font:500 16px var(--display)}
+.tog2 input{width:18px;height:18px;accent-color:var(--acc);margin:0}
+.navgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.navgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:16px;border:2px solid var(--line);background:var(--panel);cursor:pointer;color:var(--ink)}
+.navgrid svg{width:24px;height:24px;color:var(--acc)}.navgrid b{font:600 15px var(--display);text-align:center}
+
+/* play */
+.bar-top.play .ptitle{flex:1;display:flex;flex-direction:column;line-height:1.2}.ptitle b{font:600 17px var(--display)}.ptitle span{font-size:13px;color:var(--muted)}
+.lives{display:flex;gap:4px;align-items:center}.mist{font-size:14px;color:var(--muted)}
+.life{width:22px;height:22px;color:var(--acc);display:inline-block;transition:transform .2s,opacity .2s}.life svg{width:100%;height:100%;stroke:var(--ink);stroke-width:1.2}
+.life.off{opacity:.25;transform:scale(.8)}
+.msg{min-height:24px;font-size:15px;color:var(--muted);margin:2px 0 8px}.msg b{color:var(--ink)}
+.table{--ch:calc(var(--cw)*1.4);display:grid;gap:5px;grid-template-columns:repeat(var(--cols),var(--cw));justify-content:center}
+.slot{position:relative;width:var(--cw);height:var(--ch);border-radius:var(--cradius);border:2px dashed var(--line);cursor:pointer}
+.slot.f{border-style:solid;background:color-mix(in srgb,var(--panel) 70%,transparent)}
+.col{position:relative;width:var(--cw);min-height:var(--ch);cursor:pointer}.col.empty{border-radius:var(--cradius);border:2px dashed var(--line)}
+.gap{width:var(--cw)}.tab{margin-top:12px}
+.card{position:absolute;left:0;width:var(--cw);height:var(--ch);border-radius:var(--cradius);background:var(--card);color:var(--cink);border:2px solid var(--cline);box-shadow:var(--cshadow);
+  font-family:var(--cfont),var(--display);font-weight:var(--cweight);font-stretch:var(--cstretch);font-size:calc(var(--cw)*.3);line-height:1.05;text-align:center;white-space:nowrap;padding:5px 2px 0;overflow:hidden;
+  transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.wd{display:inline-block}
+.card.down{background:var(--back) var(--backimg);border-color:var(--backline)}
+.card.sel{transform:translateY(-6px) rotate(-3deg);box-shadow:0 0 0 3px var(--acc),0 8px 12px rgba(0,0,0,.25);z-index:2}
+.card.hint{box-shadow:0 0 0 4px #ffd23f,0 0 18px #ffd23f;animation:wig .5s 2}@keyframes wig{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.card.under{filter:brightness(.92)}.card.w1{left:-4px}.card.w2{left:-8px}
+.card .ls{white-space:normal;font-size:.8em;color:color-mix(in srgb,var(--cink) 60%,transparent);margin-top:3px}
+.count{position:absolute;bottom:3px;right:6px;font:600 12px var(--display);color:var(--muted)}.count.on{color:var(--backline);z-index:1}.count.big{inset:0;display:grid;place-items:center;font-size:22px}
+.card .count{color:color-mix(in srgb,var(--cink) 55%,transparent)}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.card.glow{box-shadow:0 0 0 2px var(--acc),0 0 12px color-mix(in srgb,var(--acc) 60%,transparent)}
+.card.flipin{animation:flipin .45s cubic-bezier(.3,1.6,.5,1)}@keyframes flipin{from{transform:rotateY(90deg) scale(.9)}}
+.stock.shimmer .card.down::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffffffa0 50%,transparent 65%);transform:translateX(-120%);animation:shim 3.5s infinite}
+@keyframes shim{40%,100%{transform:translateX(120%)}}
+.card.down.foil{border-color:transparent;background:linear-gradient(var(--back),var(--back)) padding-box,conic-gradient(from var(--a,0deg),#ffd23f,#ff6fae,#7ee0c3,#a9d6ff,#ffd23f) border-box;animation:foil 4s linear infinite}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}@keyframes foil{to{--a:360deg}}
+.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.controls button{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--panel);font:600 15px var(--display);cursor:pointer}
+.controls button:disabled{opacity:.4}
+.bank{margin-top:14px;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.bank h3{margin:0 0 6px;font-size:17px;display:flex;justify-content:space-between;gap:8px}.bank h3 span{font-weight:400;color:var(--muted);font-family:var(--body);font-size:14px}
+.words{display:flex;flex-wrap:wrap;gap:4px 6px}
+.w{font:500 15px/1.6 var(--display);padding:0 7px;border-radius:6px;background:color-mix(in srgb,var(--ink) 9%,transparent);white-space:nowrap}
+.w.done{text-decoration:line-through;opacity:.6;color:var(--tink)}.w.y{background:var(--y)}.w.g{background:var(--g)}.w.b{background:var(--b)}.w.p{background:var(--p)}
+.notes{margin-top:8px;font-size:14px;color:var(--muted)}.notes b{color:var(--ink);font-weight:600}
+.solved{display:grid;gap:6px;margin:14px 0 0}
+.grp{position:relative;overflow:hidden;border-radius:16px;padding:9px 12px;color:var(--tink);text-align:center;border:2px solid var(--tink);box-shadow:0 3px 0 var(--tink);animation:pop .6s cubic-bezier(.3,1.7,.5,1)}
+.grp b{display:block;font:700 17px/1.2 var(--display)}.grp span{font-size:14px}
+.grp.new::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#ffffffd0 50%,transparent 70%);transform:translateX(-100%);animation:shine 1s .3s}
+@keyframes shine{to{transform:translateX(100%)}}@keyframes pop{from{transform:scale(.6);opacity:0}}
+.y{background:var(--y)}.g{background:var(--g)}.b{background:var(--b)}.p{background:var(--p)}
+.stats-line{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* effects */
+.fx,#ambient{position:fixed;inset:0;pointer-events:none;overflow:hidden}.fx{z-index:40}#ambient{z-index:0}
+.view{position:relative;z-index:1}
+.spk{position:absolute;will-change:transform,opacity}.spk svg{width:100%;height:100%;display:block;overflow:visible}
+.amb{position:absolute;top:0;opacity:0}.amb svg{width:100%;height:100%}
+.yay{position:absolute;font:700 28px var(--display);-webkit-text-stroke:1.5px var(--ink);white-space:nowrap}
+.flash{position:fixed;inset:0}
+:root[data-board-lv="3"] body{animation:hue 30s linear infinite}@keyframes hue{50%{filter:hue-rotate(25deg)}}
+
+/* sheet + toast */
+.sheet-wrap{position:fixed;inset:0;z-index:30;background:color-mix(in srgb,#000 45%,transparent);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet-wrap.on{opacity:1;pointer-events:auto}
+.sheet{background:var(--panel);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;border:2px solid var(--ink);border-bottom:0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0));transform:translateY(30px);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.sheet-wrap.on .sheet{transform:none}.sheet h2{margin-bottom:8px}.sheet:focus{outline:none}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0));transform:translate(-50%,40px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font:600 15px var(--display);opacity:0;transition:.25s;z-index:50;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* shop & customize */
+.theme{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:12px;margin:12px 0}
+.theme-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.theme-h p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.owned{font:600 14px var(--display);color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:14px;border:2px solid var(--line);background:var(--bg);cursor:pointer;color:var(--ink)}
+.tile b{font:600 14px var(--display);text-align:center}.tile span{display:inline-flex;align-items:center;gap:3px;font-size:13px;color:var(--muted)}
+.tile.own{border-style:solid}.tile.eq{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.pv{width:72px;height:72px;display:grid;place-items:center;border-radius:12px}
+.pv-board{border:2px solid #0002;position:relative;font:700 20px var(--display)}.pv-board i{position:absolute;right:8px;bottom:8px;width:14px;height:14px;border-radius:50%}
+.mini{position:relative;width:46px;height:64px;border:2px solid;border-radius:8px;display:grid;place-items:start center;padding-top:6px;font-size:12px;overflow:hidden;white-space:nowrap}
+.pv-cel span{position:absolute;width:22px;height:22px;animation:bob 1.6s ease-in-out infinite;animation-delay:calc(var(--i)*.2s)}.pv-cel{position:relative}
+.pv-cel span:nth-child(1){left:10px;top:12px}.pv-cel span:nth-child(2){left:38px;top:8px}.pv-cel span:nth-child(3){left:24px;top:38px}
+@keyframes bob{50%{transform:translateY(-6px) rotate(15deg)}}
+.pv-life{display:flex;gap:2px}.pv-life .life{width:20px;height:20px}
+.big-pv{display:grid;place-items:center;padding:10px;margin:6px 0 10px;background:var(--bg);border-radius:16px}.big-pv .pv{transform:scale(1.6);margin:24px}
+.levels{display:grid;gap:6px;margin:8px 0}.lvl{display:flex;gap:10px;align-items:baseline;padding:8px 10px;border-radius:12px;border:2px dashed var(--line);color:var(--muted)}
+.lvl.on{border-style:solid;border-color:var(--acc);color:var(--ink)}.lvl b{font-family:var(--display);flex:none}
+
+/* workshop */
+.deckrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin:8px 0}
+.deckrow b{font:600 18px var(--display);display:block}.deckrow span{color:var(--muted);font-size:14px}
+.grow{border:2px solid var(--line);border-radius:14px;padding:8px;margin:8px 0}
+.grow-h{display:flex;gap:6px;align-items:center}.grow-h select{min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:0 6px}
+.grow-h input,.gwords input{min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:6px 10px;font-size:16px;width:100%}
+.gwords{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}.gwords input{text-transform:uppercase}
+.report{display:none;margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:15px}.report.on{display:block}.report ul{margin:6px 0;padding-left:20px}
+.ok{color:#2f8a3a}.bad{color:#c0392b}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.stat{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px;text-align:center}.stat b{display:block;font:700 28px/1.1 var(--display)}.stat span{font-size:14px;color:var(--muted)}
+.meter{height:12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin-bottom:10px}.meter i{display:block;height:100%;background:var(--acc)}
+.coll{display:flex;flex-wrap:wrap;gap:4px 8px;margin:10px 0;font-size:14px;align-items:center}.coll span{padding:1px 8px;border-radius:999px;background:var(--bg)}.coll span.unk{color:var(--muted);letter-spacing:1px}
+.pill{padding:1px 10px;border-radius:999px;color:var(--tink);font:600 13px var(--display)}
+.dials summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px;min-height:44px;justify-content:center}
+.dials h4{font:600 16px var(--display);margin:14px 0 4px}
+.dialgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.dialgrid label{display:grid;gap:2px;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:10px}
+.dialgrid input{min-height:40px;border-radius:8px;border:2px solid var(--line);background:var(--bg);padding:4px 8px;font-size:16px}.dialgrid i{font-style:normal;font-size:12px;color:var(--muted);font-family:ui-monospace,monospace}
+
+/* result */
+.result{text-align:center}.stars{display:flex;justify-content:center;gap:8px;margin:10px 0}
+.st{display:inline-block;width:54px;height:54px;color:color-mix(in srgb,var(--ink) 18%,transparent)}.st svg{width:100%;height:100%}
+.st.on{color:#ffc93c;animation:starpop .5s cubic-bezier(.3,1.8,.5,1) both;animation-delay:var(--d)}@keyframes starpop{from{transform:scale(0) rotate(-90deg)}}
+.grade{font:700 44px/1 var(--display)}.grade small{display:block;font:500 14px var(--body);color:var(--muted);margin-top:4px}
+.brk{margin:12px auto;border-collapse:collapse;min-width:240px;font-size:15px}.brk td{padding:4px 8px;text-align:left}.brk td+td{text-align:right;font-variant-numeric:tabular-nums}
+.brk tr.tot td{border-top:2px solid var(--line);font-weight:800}
+.reward{display:flex;justify-content:center;gap:12px;margin:6px 0}.reward span{display:inline-flex;align-items:center;gap:6px;font:700 24px var(--display);padding:6px 14px;border-radius:999px;background:var(--bg)}
+.reward svg{width:24px;height:24px;color:var(--acc)}.reward .sp svg{color:#f5b301}
+.result .solved{text-align:left}
+.help h3{margin-top:14px}.help p,.help li{max-width:64ch}
+@media(max-width:420px){.row>span{width:100%}.navgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+</head>
+<body>
+<div id="ambient" aria-hidden="true"></div>
+<section id="v-home" class="view" hidden></section>
+<section id="v-play" class="view" hidden>
+  <div class="bar-top play"><button class="iconbtn" data-go="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="ptitle"><b id="pTitle"></b><span id="pMult"></span></div><div class="lives" id="pLives" aria-label="Lives"></div></div>
+  <div class="msg" id="pMsg" aria-live="polite"></div>
+  <div class="table" id="tTop"></div>
+  <div class="table tab" id="tTab"></div>
+  <div class="controls"><button id="bUndo">Undo</button><button id="bHint">Hint</button><button id="bRestart">Restart</button><button id="bGiveUp">Give up</button></div>
+  <div class="bank" id="pBank"></div>
+  <div class="solved" id="pSolved"></div>
+  <div class="stats-line" id="pStats"></div>
+</section>
+<section id="v-shop" class="view" hidden></section>
+<section id="v-locker" class="view" hidden></section>
+<section id="v-workshop" class="view" hidden></section>
+<section id="v-stats" class="view" hidden></section>
+<section id="v-settings" class="view" hidden></section>
+<section id="v-help" class="view help" hidden>
+  <div class="bar-top"><button class="iconbtn" data-go="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>How to play</h2></div>
+  <div id="helpBody">
+  <p>The deck is secretly made of groups of four words that belong together, like <b>Planets</b> or <b>___BALL</b>. Clear the table by finding every group.</p>
+  <ul>
+    <li>It's dealt like Klondike: columns with only the top card face up, and a stock to draw from.</li>
+    <li><b>Tap a card, then tap where it goes.</b> You can stack it on another column's top card only if they're in the same group. An empty column takes anything.</li>
+    <li>The <b>group slots</b> along the top take any card to start a group, then only its groupmates. Once a card is there it stays.</li>
+    <li>When four groupmates meet, the group is solved and leaves the table, and you get a life back.</li>
+    <li>A wrong stack costs a life. Some decks have <b>red herrings</b>: words that look like they fit two groups. The <b>word bank</b> lists every word in the deck, so you can count your way out.</li>
+  </ul>
+  </div>
+  <h3>Rating and rewards</h3>
+  <p>Your rating starts at 100 for solving every group and drops for mistakes, hints, undos and restarts. Stars and a grade come from the rating. Harder settings raise the multiplier, so the same rating pays more noodles. Stars earn sparkles.</p>
+  <p>Spend <b>noodles</b> in the Shop on boards, card backs, card faces, celebrations and life icons. Spend <b>sparkles</b> in Customize to upgrade a piece you own.</p>
+  <h3>Your own decks</h3>
+  <p>The Deck workshop checks that your deck splits into its groups one way only, and makes a link you can send to friends.</p>
+</section>
+<div class="fx" id="fx" aria-hidden="true"></div>
+<div class="sheet-wrap" id="sheet"><div class="sheet" id="sheetBox" tabindex="-1" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="bank.js"></script>
+<script>
+const APP_VERSION='1.0';
+// Leave empty to auto-detect from a github.io address (USERNAME/USERNAME.github.io); set to 'owner/repo' to override
+const FEEDBACK_REPO='';
+{
+// ---------- core.js ----------
+// ===== Core: deck text format, exact-cover analysis, RNG, share codes =====
+function parseDeck(text){
+  const groups=[], errors=[];
+  text.split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('#')).forEach((line,i)=>{
+    const parts=line.split('|').map(s=>s.trim());
+    if(parts.length!==3){errors.push(`Line ${i+1}: need "tier | Group name | words"`);return;}
+    const [tier,name,list]=parts;
+    const words=list.split(',').map(s=>s.trim()).filter(Boolean).map(w=>{
+      const [word,...also]=w.split('>').map(s=>s.trim());
+      return {word:word.toUpperCase(),also};
+    });
+    if(words.length!==4) errors.push(`"${name}" has ${words.length} words (need 4)`);
+    groups.push({tier:tier.toLowerCase(),name,words});
+  });
+  const names=new Set(groups.map(g=>g.name)), seen=new Set();
+  groups.forEach(g=>g.words.forEach(w=>{
+    if(seen.has(w.word)) errors.push(`${w.word} appears twice`); seen.add(w.word);
+    w.also.forEach(a=>{ if(!names.has(a)) errors.push(`${w.word}: unknown group "${a}"`); });
+  }));
+  return {groups,errors};
+}
+
+// Count exact covers: each word -> one candidate group, every group gets exactly 4.
+function analyse(groups, cap=20){
+  const G=groups.length, idx=new Map(groups.map((g,i)=>[g.name,i]));
+  const words=[]; groups.forEach((g,gi)=>g.words.forEach(w=>words.push({word:w.word,truth:gi,cands:[gi,...w.also.map(a=>idx.get(a)).filter(x=>x!==undefined)]})));
+  const N=words.length, assign=new Array(N).fill(-1), cap4=new Array(G).fill(4), sols=[];
+  function avail(g){let c=0;for(let i=0;i<N;i++)if(assign[i]<0&&words[i].cands.includes(g))c++;return c;}
+  function rec(){
+    if(sols.length>=cap) return;
+    for(let g=0;g<G;g++) if(avail(g)<cap4[g]) return;
+    let best=-1,bo=null;
+    for(let i=0;i<N;i++) if(assign[i]<0){const o=words[i].cands.filter(g=>cap4[g]>0); if(!o.length) return; if(!bo||o.length<bo.length){best=i;bo=o;}}
+    if(best<0){sols.push(assign.slice());return;}
+    for(const g of bo){assign[best]=g;cap4[g]--;rec();cap4[g]++;assign[best]=-1;}
+  }
+  rec();
+  // Deduction trace using only counting ("this group has exactly k candidates left" / "this word fits one group")
+  const a2=new Array(N).fill(-1), c2=new Array(G).fill(4), trace=[]; let progress=true;
+  while(progress){
+    progress=false;
+    for(let i=0;i<N;i++) if(a2[i]<0){const o=words[i].cands.filter(g=>c2[g]>0); if(o.length===1){
+      if(words[i].cands.length>1&&trace.length<40){const full=words[i].cands.filter(g=>g!==o[0]).map(g=>groups[g].name);trace.push(`${full.join(' and ')} ${full.length>1?'are':'is'} already full, so ${words[i].word} must be ${groups[o[0]].name}`)}
+      a2[i]=o[0];c2[o[0]]--;progress=true;}}
+    for(let g=0;g<G;g++){ if(!c2[g]) continue;
+      const free=[];for(let i=0;i<N;i++) if(a2[i]<0&&words[i].cands.includes(g)) free.push(i);
+      if(free.length===c2[g]){
+        const decoyed=free.filter(i=>words[i].cands.length>1);
+        free.forEach(i=>{a2[i]=g;c2[g]--;});
+        if(decoyed.length) trace.push(`${groups[g].name} has ${free.length} open slot${free.length>1?'s':''} and only ${free.length} word${free.length>1?'s':''} that can fill ${free.length>1?'them':'it'}, so ${decoyed.map(i=>words[i].word).join(', ')} must go there`);
+        progress=true;
+      }
+    }
+  }
+  const residual=a2.filter(x=>x<0).length;
+  const decoys=words.filter(w=>w.cands.length>1).length;
+  return {count:sols.length, capped:sols.length>=cap, sols, words, trace, residual, decoys, multi:groups.map((g,gi)=>words.filter(w=>w.cands.includes(gi)).length)};
+}
+
+
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function hashStr(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+// Deck <-> text (the format used by the workshop and share codes)
+function deckToText(groups){return groups.map(g=>`${g.tier} | ${g.name} | ${g.words.map(w=>w.word+(w.also&&w.also.length?'>'+w.also.join('>'):'')).join(', ')}`).join('\n')}
+const b64u={enc:u=>{let s='';u.forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+  dec:t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const s=atob(t);return Uint8Array.from(s,c=>c.charCodeAt(0))}};
+async function packCode(obj){const str=JSON.stringify(obj);
+  if(typeof CompressionStream!=='undefined'){try{const s=new Blob([str]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'z'+b64u.enc(new Uint8Array(await new Response(s).arrayBuffer()))}catch(e){}}
+  return 'j'+b64u.enc(new TextEncoder().encode(str))}
+async function unpackCode(code){code=String(code).trim();const m=code.match(/[?&#]d=([A-Za-z0-9_-]+)/);if(m)code=m[1];
+  const kind=code[0],body=b64u.dec(code.slice(1));
+  if(kind==='z'){const s=new Blob([body]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(s).text())}
+  if(kind==='j')return JSON.parse(new TextDecoder().decode(body));throw new Error('Not a Noodletaire code')}
+
+// ---------- config.js ----------
+// ===== Tuning dials =====
+// Every number here can be changed live in Settings → Tuning dials (saved per device), so playtests
+// can try values without editing code. Change the defaults here once a value feels right.
+const DIAL_DEFAULTS={
+  // Rating: performance starts at 100 × (groups solved / groups) and loses these per use
+  penaltyMistake:8, penaltyHint:6, penaltyRestart:12, penaltyUndo:1, penaltyHerring:0,
+  star3:90, star2:70, star1:45,            // performance needed for each star (wins only above 1 star)
+  // Payout
+  noodlesPerPerf:1.0,                      // noodles = performance × (groups/8) × multiplier × this
+  sparklesPerStar:0.5,                     // sparkles = floor(stars × multiplier × this)
+  dailyBonusSparkles:2, customDeckPayout:0.5, startingNoodles:250, startingSparkles:3,
+  // Difficulty multipliers (multiplied together)
+  multLives1:1.6, multLives2:1.35, multLives3:1.15, multLives4:1, multLives6:0.85, multLivesInf:0.6,
+  multDecoy2:1.2, multDecoy4:1.4, multDecoy6:1.6,
+  multEasy:0.8, multMixed:1, multHard:1.3, multFiendish:1.6,
+  multGroups6:0.85, multGroups8:1, multGroups10:1.15, multGroups13:1.3,
+  multNoWordBank:1.3, multNoFreeHerrings:1.1, multDraw3:1.15, multPasses3:1.1, multPasses1:1.25,
+  multSlots3:1.1, multSlots2:1.25, multNoHints:1.05,
+  // Shop
+  priceScale:1, upgradeCost2:3, upgradeCost3:8, bundleDiscount:0.15,
+  // Deck builder
+  builderTries:400, recentCategoryMemory:60,
+};
+const DIAL_INFO={multLives1:'1 life',multLives2:'2 lives',multLives3:'3 lives',multLives4:'4 lives',multLives6:'6 lives',multLivesInf:'Unlimited lives',multDecoy2:'A few red herrings',multDecoy4:'Some red herrings',multDecoy6:'Lots of red herrings',multEasy:'Easy categories',multMixed:'Mixed categories',multHard:'Hard categories',multFiendish:'Fiendish categories',multGroups6:'6 groups',multGroups8:'8 groups',multGroups10:'10 groups',multGroups13:'13 groups',multNoWordBank:'Word bank off',multNoFreeHerrings:'Free red herrings off',multDraw3:'Draw 3',multPasses3:'3 passes',multPasses1:'1 pass',multSlots3:'3 group slots',multSlots2:'2 group slots',multNoHints:'Hints off',penaltyMistake:'Rating lost per wrong stack',penaltyHint:'Rating lost per hint',penaltyRestart:'Rating lost per restart',
+  penaltyUndo:'Rating lost per undo',penaltyHerring:'Rating lost per free red herring',star3:'Rating for 3 stars',star2:'Rating for 2 stars',star1:'Rating for 1 star',
+  noodlesPerPerf:'Noodles per rating point (at 8 groups, ×1)',sparklesPerStar:'Sparkles per star (× multiplier)',dailyBonusSparkles:'Extra sparkles for a daily deal',
+  customDeckPayout:'Payout factor for custom decks',startingNoodles:'Noodles a new player starts with',startingSparkles:'Sparkles a new player starts with',
+  priceScale:'Shop price multiplier',upgradeCost2:'Sparkles for upgrade level 2',upgradeCost3:'Sparkles for upgrade level 3',bundleDiscount:'Discount for buying a whole theme',
+  builderTries:'Deck builder attempts',recentCategoryMemory:'Recently seen categories to avoid'};
+let DIAL={...DIAL_DEFAULTS};
+function loadDials(over){DIAL={...DIAL_DEFAULTS,...(over||{})}}
+
+const TIER_NAMES=['','yellow','green','blue','purple'];
+const TIER_PRESETS={
+  easy:{label:'Easy',mult:'multEasy',mix:{1:.6,2:.4}},
+  mixed:{label:'Mixed',mult:'multMixed',mix:{1:.3,2:.35,3:.2,4:.15}},
+  hard:{label:'Hard',mult:'multHard',mix:{1:.1,2:.3,3:.35,4:.25}},
+  fiendish:{label:'Fiendish',mult:'multFiendish',mix:{2:.2,3:.35,4:.45}},
+};
+const QUICK_SETTINGS={groups:8,lives:4,decoys:0,tiers:'mixed',wordBank:true,freeHerrings:true,hints:true,draw:1,passes:0,slots:4};
+const DAILY_SETTINGS={groups:8,lives:4,decoys:2,tiers:'mixed',wordBank:true,freeHerrings:true,hints:true,draw:1,passes:0,slots:4};
+const OPTIONS={
+  groups:[[6,'6'],[8,'8'],[10,'10'],[13,'13']],
+  lives:[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[6,'6'],[0,'∞']],
+  decoys:[[0,'None'],[2,'A few'],[4,'Some'],[6,'Lots']],
+  tiers:Object.entries(TIER_PRESETS).map(([k,v])=>[k,v.label]),
+  draw:[[1,'Draw 1'],[3,'Draw 3']],
+  passes:[[0,'Unlimited'],[3,'3 passes'],[1,'1 pass']],
+  slots:[[4,'4 slots'],[3,'3 slots'],[2,'2 slots']],
+};
+function multiplier(s){
+  let m=1;const L={1:'multLives1',2:'multLives2',3:'multLives3',4:'multLives4',6:'multLives6',0:'multLivesInf'}[s.lives];m*=DIAL[L]??1;
+  if(s.decoys)m*=DIAL['multDecoy'+s.decoys]??1;
+  m*=DIAL[TIER_PRESETS[s.tiers]?.mult]??1;
+  m*=DIAL['multGroups'+s.groups]??1;
+  if(!s.wordBank)m*=DIAL.multNoWordBank;
+  if(!s.freeHerrings&&s.decoys)m*=DIAL.multNoFreeHerrings;
+  if(s.draw===3)m*=DIAL.multDraw3;
+  if(s.passes===3)m*=DIAL.multPasses3;if(s.passes===1)m*=DIAL.multPasses1;
+  if(s.slots===3)m*=DIAL.multSlots3;if(s.slots===2)m*=DIAL.multSlots2;
+  if(!s.hints)m*=DIAL.multNoHints;
+  return Math.round(m*100)/100;
+}
+const DIAL_GROUPS=[['Rating',k=>/^(penalty|star\d)/.test(k)],['Payout',k=>/Payout|^noodles|^sparkles|^daily|^starting/.test(k)],['Difficulty multipliers',k=>/^mult/.test(k)],
+  ['Shop',k=>/price|upgrade|bundle/i.test(k)],['Deck builder',k=>/builder|recent/.test(k)]].map(([n,f])=>[n,Object.keys(DIAL_DEFAULTS).filter(f)]);
+
+// ---------- builder.js ----------
+// ===== Deck builder: deals a fresh deck from the category bank =====
+// Guarantees: categories from different families; every word fits only its own group unless it was
+// picked as one of the requested red herrings; the deck splits into its groups exactly one way, and
+// (by default) red herrings can be resolved by counting with the word bank.
+const BANK=(()=>{
+  const cats=NT_BANK.cats.map(([name,tier,fam,words],id)=>({id,name,tier,fam,words}));
+  const fitsOf=w=>NT_BANK.fits[w]||cats.filter(c=>c.words.includes(w)).map(c=>c.id);
+  const memo=new Map();
+  return {cats,fits:w=>{if(!memo.has(w))memo.set(w,fitsOf(w));return memo.get(w)},byTier:t=>cats.filter(c=>c.tier===t&&c.words.length>=4)};
+})();
+
+function tierCounts(n,mix){
+  const ent=Object.entries(mix).map(([t,f])=>[+t,f*n]);const out={};let used=0;
+  ent.forEach(([t,x])=>{out[t]=Math.floor(x);used+=out[t]});
+  ent.sort((a,b)=>(b[1]%1)-(a[1]%1));for(let i=0;used<n;i++,used++)out[ent[i%ent.length][0]]++;
+  return out;
+}
+
+function buildDeck({groups=8,tiers='mixed',decoys=0,seed=1,recent=[],countable=true}){
+  const r=rng(seed),preset=TIER_PRESETS[tiers]||TIER_PRESETS.mixed,want=tierCounts(groups,preset.mix);
+  const recentSet=new Set(recent);
+  for(let attempt=0;attempt<DIAL.builderTries;attempt++){
+    // 1. pick categories, avoiding shared families and (when possible) recently seen ones
+    const chosen=[],fams=new Set();let ok=true;
+    for(const t of [4,3,2,1]){
+      const pool=shuffle(BANK.byTier(t).slice(),r);
+      pool.sort((a,b)=>(recentSet.has(a.name)?1:0)-(recentSet.has(b.name)?1:0)+(attempt>40?r()-.5:0));
+      let need=want[t]||0;
+      for(const c of pool){if(!need)break;if(fams.has(c.fam))continue;chosen.push(c);fams.add(c.fam);need--}
+      if(need){ok=false;break}
+    }
+    if(!ok)continue;
+    const ids=new Set(chosen.map(c=>c.id));
+    const others=(w,c)=>BANK.fits(w).filter(x=>x!==c.id&&ids.has(x));
+    // 2. split each category's words into clean ones and possible red herrings
+    const clean=new Map(),herr=[];
+    for(const c of chosen){
+      clean.set(c.id,shuffle(c.words.filter(w=>!others(w,c).length),r));
+      c.words.forEach(w=>{const o=others(w,c);if(o.length)herr.push({c,w,o})});
+    }
+    // 3. choose red herrings (at most 2 per group)
+    shuffle(herr,r);const pick=new Map(chosen.map(c=>[c.id,[]])),used=new Set();let got=0;
+    for(const h of herr){if(got>=decoys)break;if(used.has(h.w)||pick.get(h.c.id).length>=2)continue;
+      if(clean.get(h.c.id).filter(w=>!used.has(w)).length<3-pick.get(h.c.id).length)continue;
+      pick.get(h.c.id).push(h.w);used.add(h.w);got++}
+    if(got<decoys)continue;
+    // 4. fill with clean words
+    for(const c of chosen){const p=pick.get(c.id);for(const w of clean.get(c.id)){if(p.length>=4)break;if(!used.has(w)){p.push(w);used.add(w)}}
+      if(p.length<4){ok=false;break}}
+    if(!ok)continue;
+    // 5. build and verify
+    const order=shuffle(chosen.slice(),r).sort((a,b)=>a.tier-b.tier);
+    const gs=order.map(c=>({tier:TIER_NAMES[c.tier],name:c.name,words:pick.get(c.id).map(w=>({word:w,also:others(w,c).map(x=>BANK.cats[x].name)}))}));
+    const a=analyse(gs,3);
+    if(a.count!==1)continue;
+    if(countable&&decoys&&a.residual)continue;
+    return {groups:gs,seed,attempt,decoys:a.decoys,trace:a.trace};
+  }
+  return null;
+}
+
+// ---------- cosmetics.js ----------
+// ===== Cosmetics: themes × slots, upgrades, celebration effects =====
+const SLOTS=[['board','Board'],['back','Card back'],['face','Card face'],['celebration','Celebration'],['life','Lives']];
+const SLOT_PRICE={board:1,back:.8,face:.7,celebration:1.2,life:.5};
+const svgU=s=>`url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+const SHAPES={
+  star:'<path d="M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z"/>',
+  dot:'<circle cx="12" cy="12" r="9"/>',
+  heart:'<path d="M12 21s-7.6-4.7-9.6-9.3C1 8.4 3.2 5 6.6 5c2.2 0 3.9 1.2 5.4 3 1.5-1.8 3.2-3 5.4-3 3.4 0 5.6 3.4 4.2 6.7C19.6 16.3 12 21 12 21z"/>',
+  leaf:'<path d="M3 21C3 9 10 3 22 2c-1 12-7 19-19 19zm0 0L14 10"/>',
+  rect:'<rect x="6" y="2" width="12" height="20" rx="2"/>',
+  square:'<rect x="3" y="3" width="18" height="18"/>',
+  noodle:'<path d="M2 12c3-6 5 6 8 0s5 6 8 0 4 4 4 4" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>',
+  ring:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3"/>',
+  sun:'<circle cx="12" cy="12" r="6"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M4 20l3-3M17 7l3-3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  bowl:'<path d="M2 11h20c0 6-4 10-10 10S2 17 2 11z"/><path d="M8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  pixelheart:'<path d="M3 6h6v3h6V6h6v6h-3v3h-3v3h-3v3h-0v0h-0v-3H9v-3H6v-3H3z"/>',
+};
+const shapeSVG=(k,extra='')=>`<svg viewBox="0 0 24 24" fill="currentColor" ${extra}>${SHAPES[k]}</svg>`;
+
+// Each theme fills all five slots. Prices are per item; buying the whole theme gets a discount.
+const THEMES=[
+ {id:'basic',name:'Basic',price:0,motif:'dot',blurb:'Clean and quiet. Where every noodle starts.',
+  board:{bg:'#f2f0eb',img:'none',ink:'#2b2a33',muted:'#6d6a78',panel:'#ffffff',line:'#dcd8d0',acc:'#4a6cf7',accInk:'#ffffff'},
+  face:{card:'#ffffff',cink:'#2b2a33',cline:'#c9c5bc',shadow:'0 1px 2px rgba(0,0,0,.18)',font:'Nunito',weight:800,stretch:'100%',radius:'8px'},
+  back:{bg:'#4a6cf7',img:'none',line:'#ffffff'},
+  celebration:{style:'pop',colors:['#4a6cf7','#f7b733','#fc4a1a','#38b2ac']},life:'dot'},
+ {id:'strawberry',name:'Strawberry milk',price:150,motif:'heart',blurb:'Pink paper, plum ink, lavender polka dots.',
+  board:{bg:'#ffe1ec',img:'radial-gradient(circle at 10px 10px,#ffffff90 2px,transparent 2.6px) 0 0/28px 28px',ink:'#4a2340',muted:'#8d5c7d',panel:'#fff4f8',line:'#f5b8d3',acc:'#ff6fae',accInk:'#ffffff'},
+  face:{card:'#fffdf9',cink:'#4a2340',cline:'#4a2340',shadow:'0 3px 0 #e48db5',font:'Fredoka',weight:600,stretch:'75%',radius:'11px'},
+  back:{bg:'#c4a8ff',img:'radial-gradient(circle,#ffffffb0 1.6px,transparent 2.2px) 0 0/9px 9px',line:'#4a2340'},
+  celebration:{style:'sparkle',colors:['#ff6fae','#ffd23f','#c98bff','#ffffff']},life:'heart'},
+ {id:'matcha',name:'Matcha café',price:250,motif:'leaf',blurb:'Whisked green tea, kraft-paper cards, falling leaves.',
+  board:{bg:'#e6eed6',img:svgU('<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44"><path d="M10 30c0-9 5-14 14-15-1 9-5 14-14 15z" fill="#cfdcb4"/></svg>'),ink:'#2f3b22',muted:'#5f7350',panel:'#f6f9ee',line:'#c3d1a6',acc:'#6c9a3b',accInk:'#ffffff'},
+  face:{card:'#f7efdc',cink:'#3b3324',cline:'#8a7856',shadow:'0 2px 0 #c2ad84',font:'Fredoka',weight:600,stretch:'75%',radius:'9px'},
+  back:{bg:'#7aa548',img:'repeating-linear-gradient(90deg,#ffffff30 0 2px,transparent 2px 7px)',line:'#2f3b22'},
+  celebration:{style:'leaves',colors:['#6c9a3b','#a8c66c','#d9e7b0','#c2ad84']},life:'leaf'},
+ {id:'bubble',name:'Bubble tea',price:300,motif:'ring',blurb:'Taro milk, tapioca pearls, bubbles that pop.',
+  board:{bg:'#ece0f6',img:'radial-gradient(circle at 30% 30%,#ffffff70 6px,transparent 7px) 0 0/46px 46px,radial-gradient(circle,#d9c6ec 3px,transparent 3.6px) 23px 23px/46px 46px',ink:'#3d2a52',muted:'#77629a',panel:'#faf5ff',line:'#d6c2ea',acc:'#a26bd6',accInk:'#ffffff'},
+  face:{card:'#fffaf2',cink:'#3d2a52',cline:'#3d2a52',shadow:'0 3px 0 #c9a9e6',font:'Fredoka',weight:600,stretch:'75%',radius:'14px'},
+  back:{bg:'#d8b98c',img:'radial-gradient(circle,#3b2416 2.6px,transparent 3.2px) 0 0/10px 10px',line:'#3d2a52'},
+  celebration:{style:'bubbles',colors:['#a26bd6','#e7c8ff','#3b2416','#ffffff']},life:'pearl'},
+ {id:'picnic',name:'Sunny picnic',price:350,motif:'sun',blurb:'Gingham blankets and a burst of confetti.',
+  board:{bg:'#fff6ea',img:'repeating-linear-gradient(0deg,#f6c9bf55 0 14px,transparent 14px 28px),repeating-linear-gradient(90deg,#f6c9bf55 0 14px,transparent 14px 28px)',ink:'#3a2a1a',muted:'#7b6046',panel:'#fffdf8',line:'#efcfb5',acc:'#e0533d',accInk:'#ffffff'},
+  face:{card:'#fffdf5',cink:'#3a2a1a',cline:'#3a2a1a',shadow:'0 2px 0 #e9b9a0',font:'Nunito',weight:800,stretch:'100%',radius:'8px'},
+  back:{bg:'#ffffff',img:'repeating-linear-gradient(0deg,#e0533d99 0 5px,transparent 5px 10px),repeating-linear-gradient(90deg,#e0533d99 0 5px,transparent 5px 10px)',line:'#3a2a1a'},
+  celebration:{style:'confetti',colors:['#e0533d','#f7b733','#4fb286','#4a90e2','#ffffff']},life:'sun'},
+ {id:'midnight',name:'Midnight ramen',price:450,motif:'noodle',blurb:'A late-night noodle bar: steam, neon and slurps.',
+  board:{bg:'#1d1832',img:svgU('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60"><path d="M10 40c4-8 8 8 12 0s8 8 12 0" fill="none" stroke="#2c2550" stroke-width="3" stroke-linecap="round"/></svg>'),ink:'#f4ecff',muted:'#b3a7d6',panel:'#28223f',line:'#3b3360',acc:'#ff7a59',accInk:'#1d1832'},
+  face:{card:'#2e2749',cink:'#fff6ec',cline:'#ff7a59',shadow:'0 3px 0 #120f22',font:'Fredoka',weight:600,stretch:'75%',radius:'10px'},
+  back:{bg:'#ff7a59',img:svgU('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="12"><path d="M0 6c3-5 7 5 10 0s7 5 10 0" fill="none" stroke="#ffd9c9" stroke-width="2"/></svg>'),line:'#120f22'},
+  celebration:{style:'noodles',colors:['#ffd166','#ff7a59','#f4ecff','#7ee0c3']},life:'bowl'},
+ {id:'starlight',name:'Starlight',price:550,motif:'star',blurb:'Deep night sky, golden constellations, fireworks.',
+  board:{bg:'#101a3c',img:'radial-gradient(circle,#ffffffaa 1px,transparent 1.5px) 0 0/37px 41px,radial-gradient(circle,#ffe7a0 1.3px,transparent 1.8px) 13px 19px/53px 47px',ink:'#eef2ff',muted:'#a8b4dc',panel:'#18244c',line:'#2c3a6c',acc:'#ffd34d',accInk:'#101a3c'},
+  face:{card:'#fbf8ef',cink:'#16204a',cline:'#ffd34d',shadow:'0 0 10px #ffd34d55',font:'Fredoka',weight:600,stretch:'75%',radius:'10px'},
+  back:{bg:'#1c2a5e',img:'radial-gradient(circle,#ffd34d 1.3px,transparent 1.8px) 0 0/11px 13px',line:'#ffd34d'},
+  celebration:{style:'fireworks',colors:['#ffd34d','#ff8fb1','#8fd3ff','#ffffff']},life:'star'},
+ {id:'arcade',name:'Retro arcade',price:650,motif:'square',blurb:'Green phosphor, pixel hearts, 8-bit bursts.',
+  board:{bg:'#111311',img:'linear-gradient(#1f2a1f 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,#1f2a1f 1px,transparent 1px) 0 0/16px 16px',ink:'#d9ffe0',muted:'#7fbf8c',panel:'#172017',line:'#2d4a31',acc:'#39ff88',accInk:'#0b120b'},
+  face:{card:'#0b120b',cink:'#39ff88',cline:'#39ff88',shadow:'0 0 6px #39ff8866',font:'VT323',weight:400,stretch:'100%',radius:'2px'},
+  back:{bg:'#0b120b',img:'conic-gradient(#39ff8833 25%,transparent 0 50%,#39ff8833 0 75%,transparent 0) 0 0/10px 10px',line:'#39ff88'},
+  celebration:{style:'pixels',colors:['#39ff88','#ffe14d','#ff4d6d','#4dd2ff']},life:'pixelheart'},
+];
+const THEME=Object.fromEntries(THEMES.map(t=>[t.id,t]));
+const LIFE_ICONS={dot:'dot',heart:'heart',leaf:'leaf',pearl:'dot',sun:'sun',bowl:'bowl',star:'star',pixelheart:'pixelheart'};
+const UPGRADE_TEXT={
+  board:['Plain board','Drifting motifs float across the board','The board slowly shifts colour too'],
+  back:['Plain backs','A shimmer sweeps the stock','Foil edge that catches the light'],
+  face:['Plain faces','Confirmed stacks glow softly','Cards flip in with a bounce'],
+  celebration:['Base effect','Bigger burst plus a cheer','Screen flash, double burst, finale rain'],
+  life:['Plain icons','Lives pop back in','Lost lives shatter'],
+};
+const itemId=(theme,slot)=>theme+'.'+slot;
+function itemPrice(theme,slot){return Math.round(THEME[theme].price*SLOT_PRICE[slot]*DIAL.priceScale/5)*5}
+function themeBundlePrice(theme,owned){const left=SLOTS.filter(([s])=>!owned[itemId(theme,s)]);return Math.round(left.reduce((n,[s])=>n+itemPrice(theme,s),0)*(left.length===SLOTS.length?1-DIAL.bundleDiscount:1)/5)*5}
+
+// Apply equipped cosmetics as CSS variables / data attributes on <html>
+function applyCosmetics(eq,levels){
+  const R=document.documentElement.style,b=THEME[eq.board].board,f=THEME[eq.face].face,k=THEME[eq.back].back;
+  const set=(n,v)=>R.setProperty(n,v);
+  set('--bg',b.bg);set('--bgimg',b.img);set('--ink',b.ink);set('--muted',b.muted);set('--panel',b.panel);set('--line',b.line);set('--acc',b.acc);set('--acc-ink',b.accInk);
+  set('--card',f.card);set('--cink',f.cink);set('--cline',f.cline);set('--cshadow',f.shadow);set('--cfont',`"${f.font}"`);set('--cweight',f.weight);set('--cstretch',f.stretch);set('--cradius',f.radius);
+  set('--back',k.bg);set('--backimg',k.img);set('--backline',k.line);
+  const H=document.documentElement;H.dataset.boardLv=levels.board;H.dataset.backLv=levels.back;H.dataset.faceLv=levels.face;
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',b.bg);
+  ambient(eq.board,levels.board);
+}
+let ambientTimer=null;
+function ambient(theme,lv){
+  clearInterval(ambientTimer);const L=document.getElementById('ambient');if(!L)return;L.innerHTML='';
+  if(lv<2||calm())return;const t=THEME[theme];
+  const add=()=>{if(document.hidden||L.children.length>9)return;const e=document.createElement('div');e.className='amb';
+    const sz=10+Math.random()*16,x=Math.random()*100;e.style.cssText=`left:${x}vw;width:${sz}px;height:${sz}px;color:${t.board.line}`;e.innerHTML=shapeSVG(t.motif);L.appendChild(e);
+    const dur=14000+Math.random()*10000;e.animate([{transform:`translateY(105vh) rotate(0)`,opacity:0},{opacity:.9,offset:.1},{opacity:.9,offset:.9},{transform:`translateY(-10vh) rotate(${(Math.random()-.5)*360}deg)`,opacity:0}],{duration:dur,easing:'linear'}).onfinish=()=>e.remove()};
+  for(let i=0;i<4;i++)setTimeout(add,i*1500);ambientTimer=setInterval(add,2600);
+}
+
+// ----- Particle effects -----
+const calm=()=>window.NT_MOTION==='off'||(window.NT_MOTION!=='on'&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function particle(x,y,{shape,color,size,dx,dy,rot,dur,ease='cubic-bezier(.15,.8,.3,1)',fall=50,steps=0,layer}){
+  const e=document.createElement('div');e.className='spk';e.style.cssText=`left:${x}px;top:${y}px;width:${size}px;height:${size}px;color:${color}`;
+  e.innerHTML=shapeSVG(shape,shape==='star'?'stroke="#0005" stroke-width="1"':'');(layer||document.getElementById('fx')).appendChild(e);
+  e.animate([{transform:'translate(-50%,-50%) scale(0)',opacity:1},{transform:`translate(calc(-50% + ${dx*.75}px),calc(-50% + ${dy*.75}px)) scale(1.1) rotate(${rot*.5}deg)`,opacity:1,offset:.45},
+    {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy+fall}px)) scale(.15) rotate(${rot}deg)`,opacity:0}],{duration:dur,easing:steps?`steps(${steps})`:ease}).onfinish=()=>e.remove();
+}
+function ringPulse(x,y,color,layer){const e=document.createElement('div');e.className='spk';e.style.cssText=`left:${x}px;top:${y}px;width:40px;height:40px;border-radius:50%;border:4px solid ${color}`;(layer||document.getElementById('fx')).appendChild(e);
+  e.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:'translate(-50%,-50%) scale(4)',opacity:0}],{duration:700,easing:'ease-out'}).onfinish=()=>e.remove()}
+const STYLE_FX={
+  pop:(x,y,c,n,o)=>{for(let i=0;i<n*.6;i++){const a=Math.random()*6.28,d=30+Math.random()*80;particle(x,y,{...o,shape:'dot',color:pick(c),size:6+Math.random()*7,dx:Math.cos(a)*d,dy:Math.sin(a)*d,rot:0,dur:600+Math.random()*400,fall:20})}},
+  sparkle:(x,y,c,n,o)=>{ringPulse(x,y,c[0],o.layer);for(let i=0;i<n;i++){const a=Math.random()*6.28,d=50+Math.random()*120;particle(x,y,{...o,shape:Math.random()<.75?'star':'dot',color:pick(c),size:Math.random()<.75?14+Math.random()*16:6+Math.random()*6,dx:Math.cos(a)*d,dy:Math.sin(a)*d-30,rot:(Math.random()-.5)*540,dur:900+Math.random()*800})}},
+  leaves:(x,y,c,n,o)=>{for(let i=0;i<n*.8;i++){const a=Math.random()*6.28,d=40+Math.random()*110;particle(x,y,{...o,shape:'leaf',color:pick(c),size:14+Math.random()*12,dx:Math.cos(a)*d,dy:Math.sin(a)*d*.6-20,rot:(Math.random()-.5)*720,dur:1400+Math.random()*900,fall:140,ease:'cubic-bezier(.2,.6,.4,1)'})}},
+  bubbles:(x,y,c,n,o)=>{for(let i=0;i<n*.8;i++){const d=(Math.random()-.5)*160;particle(x,y,{...o,shape:Math.random()<.6?'ring':'dot',color:pick(c),size:10+Math.random()*20,dx:d,dy:-80-Math.random()*160,rot:0,dur:1200+Math.random()*900,fall:-40,ease:'ease-out'})}},
+  confetti:(x,y,c,n,o)=>{for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.4,d=80+Math.random()*140;particle(x,y,{...o,shape:'rect',color:pick(c),size:8+Math.random()*8,dx:Math.cos(a)*d,dy:Math.sin(a)*d,rot:(Math.random()-.5)*1080,dur:1300+Math.random()*900,fall:220,ease:'cubic-bezier(.1,.7,.6,1)'})}},
+  noodles:(x,y,c,n,o)=>{ringPulse(x,y,c[1],o.layer);for(let i=0;i<n*.7;i++){const a=Math.random()*6.28,d=50+Math.random()*120;particle(x,y,{...o,shape:'noodle',color:pick(c),size:22+Math.random()*16,dx:Math.cos(a)*d,dy:Math.sin(a)*d-20,rot:(Math.random()-.5)*720,dur:1100+Math.random()*700,fall:60})}},
+  fireworks:(x,y,c,n,o)=>{for(let k=0;k<3;k++)setTimeout(()=>{const cx=x+(Math.random()-.5)*120,cy=y-30-Math.random()*70,col=pick(c);ringPulse(cx,cy,col,o.layer);
+    for(let i=0;i<n*.5;i++){const a=i/(n*.5)*6.28,d=60+Math.random()*30;particle(cx,cy,{...o,shape:'dot',color:col,size:5+Math.random()*4,dx:Math.cos(a)*d,dy:Math.sin(a)*d,rot:0,dur:1000+Math.random()*300,fall:40})}},k*260)},
+  pixels:(x,y,c,n,o)=>{for(let i=0;i<n;i++){const a=Math.random()*6.28,d=40+Math.random()*120;particle(x,y,{...o,shape:'square',color:pick(c),size:6+Math.floor(Math.random()*3)*4,dx:Math.round(Math.cos(a)*d/8)*8,dy:Math.round((Math.sin(a)*d-20)/8)*8,rot:0,dur:900+Math.random()*500,steps:7,fall:40})}},
+};
+function celebrate(rect,color,theme,lv,opt={}){
+  if(calm())return;const cfg=THEME[theme].celebration,x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+  const n=Math.round((opt.n||40)*(lv>=2?1.7:1)),cols=[color,...cfg.colors];
+  STYLE_FX[cfg.style](x,y,cols,n,{layer:opt.layer});
+  if(lv>=2&&!opt.quiet)cheer(rect,cfg.colors[0],opt.layer);
+  if(lv>=3&&!opt.quiet){flash(cfg.colors[0]);setTimeout(()=>STYLE_FX[cfg.style](x,y,cols,Math.round(n*.6),{layer:opt.layer}),280)}
+}
+function finale(theme,lv){if(calm())return;const cfg=THEME[theme].celebration,W=innerWidth,H=innerHeight,n=lv>=3?160:lv>=2?100:60;
+  for(let i=0;i<n;i++)setTimeout(()=>particle(Math.random()*W,-20,{shape:cfg.style==='pixels'?'square':cfg.style==='leaves'?'leaf':cfg.style==='noodles'?'noodle':Math.random()<.7?'star':'dot',color:pick(cfg.colors),size:10+Math.random()*14,dx:(Math.random()-.5)*80,dy:H*.8+Math.random()*200,rot:(Math.random()-.5)*720,dur:1800+Math.random()*1200,ease:'linear'}),i*22)}
+function cheer(r,color,layer){const e=document.createElement('div');e.className='yay';e.style.color=color;e.textContent=pick(['yay!','oodles!','woo!','yum!','slurp!','nice!']);
+  e.style.left=r.left+r.width/2+'px';e.style.top=r.top+'px';(layer||document.getElementById('fx')).appendChild(e);
+  e.animate([{transform:'translate(-50%,0) scale(.3)',opacity:0},{transform:'translate(-50%,-30px) scale(1.15) rotate(-6deg)',opacity:1,offset:.3},{transform:'translate(-50%,-70px) scale(1) rotate(4deg)',opacity:0}],{duration:1300,easing:'ease-out'}).onfinish=()=>e.remove()}
+function flash(color){const e=document.createElement('div');e.className='flash';e.style.background=color;document.getElementById('fx').appendChild(e);
+  e.animate([{opacity:.35},{opacity:0}],{duration:450}).onfinish=()=>e.remove()}
+function lifeIcon(style,on){const k=LIFE_ICONS[style]||'dot';const extra=style==='pearl'?'style="color:#3b2416"':'';return `<span class="life ${on?'':'off'}" ${extra}>${shapeSVG(k)}</span>`}
+
+// ---------- store.js ----------
+// ===== Saved progress (this device only) =====
+const SAVE_KEY='noodletaire-v1';
+function freshProfile(){return {v:1,noodles:DIAL.startingNoodles,sparkles:DIAL.startingSparkles,
+  owned:Object.fromEntries(SLOTS.map(([s])=>[itemId('basic',s),1])),
+  equipped:Object.fromEntries(SLOTS.map(([s])=>[s,'basic'])),
+  stats:{played:0,won:0,stars:0,noodlesEarned:0,bestGrade:'',dailyStreak:0,lastDaily:'',dailyDone:{}},
+  discovered:[],recent:[],rewarded:[],myDecks:[],setup:{...QUICK_SETTINGS},prefs:{motion:'auto',seenHelp:false},dials:{},level:null}}
+let P=null;
+function loadProfile(){
+  let raw=null;try{raw=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){}
+  loadDials(raw&&raw.dials);
+  P=raw&&raw.v===1?{...freshProfile(),...raw,stats:{...freshProfile().stats,...raw.stats}}:freshProfile();
+  return P;
+}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(P))}catch(e){}}
+const levelOf=(theme,slot)=>P.owned[itemId(theme,slot)]||0;
+const eqLevels=()=>Object.fromEntries(SLOTS.map(([s])=>[s,levelOf(P.equipped[s],s)||1]));
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+
+// Hand-written decks, kept from the prototype
+const CLASSIC_DECKS=[
+ {name:'Classic',text:`yellow | Planets | MARS, VENUS, SATURN, NEPTUNE
+yellow | Fish | BASS, PIKE, CARP, TROUT
+yellow | Pasta shapes | PENNE, FUSILLI, RIGATONI, ORZO
+yellow | Rivers | NILE, AMAZON, DANUBE, THAMES
+green | Green vegetables | KALE, LEEK, CELERY, OKRA
+green | Golf clubs | DRIVER, PUTTER, WEDGE, IRON
+green | Units of weight | POUND, OUNCE, TON, GRAM
+green | Card games | RUMMY, POKER, SNAP, CRIBBAGE
+green | Chess pieces | ROOK, BISHOP, KNIGHT, PAWN
+blue | Things with keys | PIANO, LOCK, MAP, KEYBOARD
+blue | Shoe parts | HEEL, TONGUE, LACE, EYELET
+purple | Hidden numbers | OFTEN, CANINE, FREIGHT, LONELY
+purple | Sound like letters | EYE, QUEUE, WHY, TEA`},
+ {name:'Wordplay',text:`yellow | Boats | CANOE, YACHT, FERRY, DINGHY
+yellow | Fruits | PLUM, FIG, DATE, MANGO
+yellow | Birds | CROW, WREN, HERON, FINCH
+yellow | Gemstones | OPAL, JADE, ONYX, TOPAZ
+green | Dances | WALTZ, RUMBA, POLKA, JIVE
+green | Dips | HUMMUS, AIOLI, TZATZIKI, PESTO
+green | Awards | EMMY, BAFTA, PULITZER, NOBEL
+blue | NATO alphabet | HOTEL, GOLF, SIERRA, ZULU
+blue | Silent K | KNIFE, KNOT, KNOB, KNACK
+blue | Palindromes | LEVEL, RADAR, CIVIC, REFER
+purple | Hidden animals | SCOWL, BEARD, PIGMENT, BATON
+purple | Starts with a body part | ARMADA, LEGEND, EARNEST, SHINDIG
+purple | Add S to the front | WORD, TALK, LICE, LOW`},
+ {name:'Nerd snipe',text:`yellow | Coffee drinks | LATTE, ESPRESSO, CORTADO, MACCHIATO
+yellow | Snakes | COBRA, VIPER, MAMBA, ADDER
+yellow | Gemstones | OPAL, JADE, ONYX, TOPAZ
+green | Shades of brown | BEIGE, KHAKI, UMBER, TAUPE
+green | Trig functions | SINE, COSINE, SECANT, TANGENT
+blue | Units named after people | KELVIN, TESLA, OHM, WATT
+blue | Mathematicians | EULER, NOETHER, RIEMANN, HILBERT
+purple | Programming languages | FORTRAN, COBOL, KOTLIN, SWIFT`},
+ {name:'Classic (red herrings)',text:`yellow | Planets | MARS, VENUS, SATURN, NEPTUNE
+yellow | Fish | BASS, PIKE, SOLE>Shoe parts, CARP
+yellow | Green vegetables | KALE, LEEK, CELERY, OKRA
+yellow | Things with keys | PIANO, LOCK, MAP, KEYBOARD
+green | Golf clubs | DRIVER, PUTTER, WEDGE>Shoe styles, WOOD
+green | Shoe styles | PUMP, LOAFER, MULE, CLOG
+green | Units of weight | POUND, OUNCE, TON, GRAM
+green | Card games | RUMMY, BRIDGE>Dental work, POKER, SNAP
+blue | Chemical elements | MERCURY>Planets, IRON>Golf clubs, NEON, TIN
+blue | Dental work | CROWN, FILLING, CAP>Shoe parts, IMPLANT
+blue | Shoe parts | HEEL, TONGUE, LACE, EYELET
+purple | Hidden numbers | OFTEN, CANINE, WEIGHT, STONE>Units of weight
+purple | Sound like letters | EYE, PEA>Green vegetables, QUEUE, WHY`},
+ {name:'Wordplay (red herrings)',text:`yellow | Boats | CANOE, YACHT, FERRY, DINGHY
+yellow | Fruits | PLUM, FIG, KIWI>Birds, DATE
+yellow | Birds | CROW, WREN, HERON, FINCH
+yellow | Chess pieces | ROOK>Birds, PAWN>Add S to the front, BISHOP, QUEEN
+green | Dances | WALTZ, SALSA>Dips, RUMBA, POLKA
+green | Dips | HUMMUS, GUACAMOLE>Hidden animals, AIOLI, TZATZIKI
+green | Awards | EMMY, TONY, GRAMMY>Hidden animals, BAFTA
+blue | NATO alphabet | HOTEL, GOLF, TANGO>Dances, OSCAR>Awards
+blue | Silent K | KNIFE, KNEE>Starts with a body part, KNIGHT>Chess pieces, KNOT
+blue | Palindromes | LEVEL, RADAR, CIVIC, KAYAK>Boats>Hidden animals
+purple | Hidden animals | SCOWL, BEARD, PIGMENT, BATON
+purple | Starts with a body part | ARMADA, LEGEND, EARNEST, SHINDIG
+purple | Add S to the front | WORD, TALK, PEAR>Fruits, LICE`},
+];
+
+// ---------- game.js ----------
+// ===== Game: dealing, moves, rendering the table, scoring =====
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TIER_CLASS={yellow:'y',green:'g',blue:'b',purple:'p'};
+let S=null,hist=[];
+
+function dealState(groups,settings,dealSeed){
+  const r=rng(dealSeed),gi=new Map(groups.map((g,i)=>[g.name,i]));
+  const cards=[];groups.forEach((g,i)=>g.words.forEach(w=>cards.push({word:w.word,g:i,also:(w.also||[]).map(a=>gi.get(a)).filter(x=>x!==undefined)})));
+  const ids=shuffle(cards.map((_,i)=>i),r);
+  let k=1;while(k<7&&(k+1)*(k+2)/2<=cards.length*.55)k++;
+  const tab=[];for(let c=0;c<k;c++){tab.push([]);for(let j=0;j<=c;j++)tab[c].push({id:ids.pop(),up:j===c})}
+  const max=settings.lives||99;
+  return {groups,cards,tab,stock:ids,waste:[],fnd:Array.from({length:settings.slots},()=>[]),solved:[],lives:max,max,
+    mistakes:0,moves:0,hints:0,undos:0,herrings:0,notes:[],pass:1,sel:null,over:false,settings};
+}
+function startLevel(level,{restart=false}={}){
+  if(restart)level.restarts++;
+  const {groups}=parseDeck(level.text);
+  S=dealState(groups,level.settings,level.dealSeed);
+  if(restart){S.restartsCarried=level.restarts}
+  hist=[];P.level=level;level.state=null;saveLevel();
+  go('play');say(restart?'Fresh deal. Same cards, same groups.':'Tap a card, then tap where it goes.');renderGame(true);
+}
+function resumeLevel(){const L=P.level;if(!L||!L.state)return false;S=L.state;S.sel=null;hist=[];go('play');say('Welcome back.');renderGame(true);return true}
+let saveT=null;function saveLevel(){clearTimeout(saveT);saveT=setTimeout(()=>{if(P.level){P.level.state=S&&!S.over?S:null}save()},150)}
+function say(h){const m=$('pMsg');if(m)m.innerHTML=h}
+
+// ----- Moves -----
+function snap(){hist.push(JSON.stringify({...S,sel:null}));if(hist.length>200)hist.shift()}
+function undo(){if(!hist.length||S.over)return;const keep={mistakes:S.mistakes,herrings:S.herrings,notes:S.notes,hints:S.hints,undos:S.undos+1};
+  const prev=JSON.parse(hist.pop());const lost=keep.mistakes-prev.mistakes;S={...prev,...keep,lives:Math.max(1,prev.lives-lost)};
+  say(`Undone. Mistakes stay on the record${DIAL.penaltyUndo?` and each undo costs ${DIAL.penaltyUndo} rating`:''}.`);renderGame();saveLevel()}
+const moving=()=>{const s=S.sel;if(!s)return[];return s.src==='waste'?[S.waste[S.waste.length-1]]:S.tab[s.col].slice(s.idx).map(c=>c.id)};
+function flipTop(c){if(c.length&&!c[c.length-1].up){c[c.length-1].up=true;S.flipped=c[c.length-1].id}}
+function removeSel(){const s=S.sel;if(s.src==='waste')S.waste.pop();else{S.tab[s.col].splice(s.idx);flipTop(S.tab[s.col])}}
+function tryMove(dest){
+  const ids=moving();if(!ids.length)return;const g=S.cards[ids[0]].g;
+  const pile=dest.t==='tab'?S.tab[dest.i]:S.fnd[dest.i];
+  const top=pile.length?(dest.t==='tab'?pile[pile.length-1].id:pile[pile.length-1]):null;
+  const destEl=()=>document.querySelector(`[data-p="${dest.t}-${dest.i}"]`);
+  if(top!==null&&S.cards[top].g!==g){
+    const A=S.cards[ids[0]],B=S.cards[top],key=[A.word,B.word].sort().join('|');S.sel=null;
+    const herring=A.also.includes(B.g)||B.also.includes(A.g)||A.also.some(x=>B.also.includes(x));
+    if(herring&&S.settings.freeHerrings&&!S.notes.includes(key)){
+      S.notes.push(key);S.herrings++;say(`<b>Red herring!</b> ${esc(A.word)} and ${esc(B.word)} look like they go together, but they're in different groups. No life lost.`);
+      renderGame();destEl()?.classList.add('shake');saveLevel();return}
+    S.mistakes++;S.lives--;lifeLost();
+    if(S.lives<=0){S.over=true;renderGame();return finishLevel(false)}
+    say(`<b>${esc(A.word)}</b> and <b>${esc(B.word)}</b> aren't in the same group.${S.max>20?'':` ${S.lives} ${S.lives===1?'life':'lives'} left.`}`);
+    renderGame();destEl()?.classList.add('shake');saveLevel();return;
+  }
+  snap();removeSel();
+  if(dest.t==='tab')ids.forEach(id=>pile.push({id,up:true}));else ids.forEach(id=>pile.push(id));
+  S.moves++;S.sel=null;
+  const run=dest.t==='tab'?runLen(pile):pile.length;
+  if(run===4){
+    const rc=destEl().getBoundingClientRect();
+    if(dest.t==='tab'){pile.splice(pile.length-4);flipTop(pile)}else pile.length=0;
+    S.solved.push(g);const gained=S.lives<S.max;S.lives=Math.min(S.max,S.lives+1);
+    const G=S.groups[g];say(`${pick(['Yay!','Oodles!','Noodle-licious!','Hooray!','Nice!'])} You found <b>${esc(G.name)}</b>.`);
+    if(!P.discovered.includes(G.name)){P.discovered.push(G.name);S.newFound=(S.newFound||0)+1}
+    const col=getComputedStyle(document.documentElement).getPropertyValue('--'+(TIER_CLASS[G.tier]||'y')).trim();
+    const lv=eqLevels();
+    if(S.solved.length===S.groups.length){S.over=true;renderGame();celebrate(rc,col,P.equipped.celebration,lv.celebration,{n:60});finale(P.equipped.celebration,lv.celebration);setTimeout(()=>finishLevel(true),1100);return}
+    S.fresh=true;renderGame();S.fresh=false;celebrate(rc,col,P.equipped.celebration,lv.celebration,{n:44});
+    const bar=$('pSolved').lastElementChild;if(bar)setTimeout(()=>celebrate(bar.getBoundingClientRect(),col,P.equipped.celebration,1,{n:16,quiet:true}),350);
+    if(gained)lifeGained();saveLevel();return;
+  }
+  say('&nbsp;');renderGame();saveLevel();
+}
+const runLen=pile=>{let n=0;const g=pile.length?S.cards[pile[pile.length-1].id].g:-1;for(let i=pile.length-1;i>=0&&pile[i].up&&S.cards[pile[i].id].g===g;i--)n++;return n};
+function canRecycle(){return !S.stock.length&&S.waste.length&&(!S.settings.passes||S.pass<S.settings.passes)}
+function draw(){S.sel=null;
+  if(!S.stock.length){if(!canRecycle()){say(S.waste.length?'No passes left through the stock.':'The stock is empty.');checkStuck();return}
+    snap();S.stock=S.waste.reverse();S.waste=[];S.pass++;S.moves++;renderGame();saveLevel();return}
+  snap();for(let i=0;i<S.settings.draw&&S.stock.length;i++)S.waste.push(S.stock.pop());S.moves++;renderGame();saveLevel();checkStuck()}
+// Ends the level when no move could ever help: no stock to draw, no empty place, and no matching pair in reach
+function checkStuck(){if(S.over)return;if(S.stock.length||canRecycle())return;
+  if(S.tab.some(c=>!c.length)||S.fnd.some(f=>!f.length))return;
+  if(findPair())return;say('No moves left that could help.');setTimeout(()=>{if(!S.over){S.over=true;renderGame();finishLevel(false,'stuck')}},900)}
+function findPair(){
+  const movers=[];if(S.waste.length)movers.push({sel:{src:'waste'},id:S.waste[S.waste.length-1],p:'w'});
+  S.tab.forEach((c,ci)=>{const i=c.findIndex(x=>x.up);if(i>=0)movers.push({sel:{src:'tab',col:ci,idx:i},id:c[i].id,p:'t'+ci})});
+  const targets=[];S.tab.forEach((c,ci)=>c.length&&targets.push({id:c[c.length-1].id,p:'t'+ci}));S.fnd.forEach((f,fi)=>f.length&&targets.push({id:f[f.length-1],p:'f'+fi}));
+  for(const m of movers)for(const t of targets)if(m.p!==t.p&&S.cards[m.id].g===S.cards[t.id].g)return [m,t];return null}
+function hint(){if(S.over||!S.settings.hints)return;const pr=findPair();
+  if(pr){S.hints++;renderGame();pr.forEach(x=>document.querySelector(`[data-id="${x.id}"]`)?.classList.add('hint'));say(`These two belong together.${DIAL.penaltyHint?` (−${DIAL.penaltyHint} rating)`:''}`);
+    setTimeout(()=>document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint')),1800);saveLevel();return}
+  say(S.stock.length||S.waste.length?'No visible pair right now. Try drawing, or park a card in an empty slot.':'No visible pairs. Park a card in an empty slot or column.')}
+
+// ----- Rendering -----
+function lifeLost(){const l=eqLevels().life;if(l<3||calm())return;const el=document.querySelectorAll('#pLives .life')[S.lives];if(!el)return;
+  const r=el.getBoundingClientRect();for(let i=0;i<8;i++){const a=Math.random()*6.28;particle(r.left+r.width/2,r.top+r.height/2,{shape:'square',color:getComputedStyle(el).color,size:5,dx:Math.cos(a)*30,dy:Math.sin(a)*30,rot:200,dur:600,fall:30})}}
+function lifeGained(){if(eqLevels().life<2||calm())return;const el=document.querySelectorAll('#pLives .life:not(.off)');const e=el[el.length-1];e&&e.animate([{transform:'scale(.2)'},{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:500,easing:'ease-out'})}
+function cardHTML(id,top,extra=''){const c=S.cards[id];return `<div class="card ${extra}" data-id="${id}" style="top:${top}px"><span class="wd">${esc(c.word)}</span></div>`}
+function fitWords(){document.querySelectorAll('.table .wd,.mini .wd').forEach(sp=>{const max=sp.parentElement.clientWidth-8;sp.style.fontSize='';if(sp.scrollWidth>max)sp.style.fontSize=Math.max(8,parseFloat(getComputedStyle(sp).fontSize)*max/sp.scrollWidth)+'px'})}
+function renderGame(full){
+  if(!S)return;const k=S.tab.length,ns=S.fnd.length,cols=Math.max(k,ns+2);
+  const W=Math.min($('v-play').clientWidth||360,760),cw=Math.min(92,Math.floor((W-5*(cols-1))/cols));
+  document.documentElement.style.setProperty('--cw',cw+'px');const ch=cw*1.4;
+  document.querySelectorAll('.table').forEach(t=>t.style.setProperty('--cols',cols));
+  const sel=S.sel,lv=eqLevels(),flipped=S.flipped;S.flipped=null;
+  const L=P.level;$('pTitle').textContent=L?L.label:'';
+  $('pMult').textContent=L?`×${multiplier(L.settings)}${L.kind==='custom'||L.kind==='classic'?' · custom':''}`:'';
+  const recyc=canRecycle();
+  let top=`<div class="slot stock ${lv.back>=2?'shimmer':''}" data-p="stock" aria-label="Stock">${S.stock.length?`<div class="card down" style="top:0"></div><span class="count on">${S.stock.length}</span>`:`<span class="count big">${recyc?'↻':'·'}</span>`}</div>`;
+  const wv=S.waste.slice(-Math.min(S.settings.draw,3));
+  top+=`<div class="slot" data-p="waste">${wv.map((id,i)=>cardHTML(id,0,(i===wv.length-1?(sel&&sel.src==='waste'?'sel':''):'under')+` w${wv.length-1-i}`)).join('')}</div>`;
+  for(let i=0;i<cols-ns-2;i++)top+='<div class="gap"></div>';
+  S.fnd.forEach((f,i)=>{top+=`<div class="slot f" data-p="fnd-${i}">${f.length?`<div class="card ${lv.face>=2?'glow':''}" data-id="${f[f.length-1]}" style="top:0"><span class="wd">${esc(S.cards[f[f.length-1]].word)}</span><div class="ls">${f.slice(0,-1).map(id=>esc(S.cards[id].word)).join('<br>')}</div><span class="count">${f.length}/4</span></div>`:''}</div>`});
+  $('tTop').innerHTML=top;
+  let tb='';
+  S.tab.forEach((c,ci)=>{let y=0,h='';const rl=c.length?runLen(c):0;
+    c.forEach((x,i)=>{const isSel=sel&&sel.src==='tab'&&sel.col===ci&&i>=sel.idx;const inRun=lv.face>=2&&rl>1&&i>=c.length-rl;
+      h+=x.up?cardHTML(x.id,y,[isSel?'sel':'',inRun?'glow':'',lv.face>=3&&x.id===flipped?'flipin':''].join(' ')).replace('class="card','data-i="'+i+'" class="card'):`<div class="card down ${lv.back>=3?'foil':''}" style="top:${y}px"></div>`;
+      y+=x.up?ch*.3:ch*.12});
+    tb+=`<div class="col ${c.length?'':'empty'}" data-p="tab-${ci}" style="height:${c.length?y-(c[c.length-1].up?ch*.3:ch*.12)+ch:ch}px">${h}</div>`});
+  for(let i=k;i<cols;i++)tb+='<div class="gap"></div>';
+  $('tTab').innerHTML=tb;
+  $('pSolved').innerHTML=S.solved.map(g=>grpHTML(S.groups[g])).join('');if(S.fresh){const b=$('pSolved').lastElementChild;b&&b.classList.add('new')}
+  $('pLives').innerHTML=S.max>20?`<span class="mist">${S.mistakes} mistake${S.mistakes===1?'':'s'}</span>`:Array.from({length:S.max},(_,i)=>lifeIcon(P.equipped.life==='basic'?'dot':THEME[P.equipped.life].life,i<S.lives)).join('');
+  const bk=$('pBank');bk.hidden=!S.settings.wordBank;
+  if(S.settings.wordBank){const left=S.cards.filter(c=>!S.solved.includes(c.g)).length;const ws=S.cards.slice().sort((a,b)=>a.word.localeCompare(b.word));
+    bk.innerHTML=`<h3>All words <span>${left} still in play</span></h3><div class="words">${ws.map(c=>{const d=S.solved.includes(c.g);return `<span class="w ${d?'done '+(TIER_CLASS[S.groups[c.g].tier]||''):''}">${esc(c.word)}</span>`}).join('')}</div>`+(S.notes.length?`<div class="notes">Not together: ${S.notes.map(k=>'<b>'+esc(k).replace('|','</b> / <b>')+'</b>').join(', ')}</div>`:'')}
+  $('bHint').hidden=!S.settings.hints;$('bUndo').disabled=!hist.length;
+  const est=perfOf(S,L);
+  $('pStats').textContent=`${S.solved.length}/${S.groups.length} groups · ${S.moves} moves · ${S.mistakes} mistakes · ${S.hints} hints · ${L?L.restarts:0} restarts${S.settings.passes?` · pass ${S.pass}/${S.settings.passes}`:''} · rating now ${est}`;
+  fitWords();
+}
+function grpHTML(G){return `<div class="grp ${TIER_CLASS[G.tier]||'y'}"><b>${esc(G.name)}</b><span>${G.words.map(w=>esc(w.word)).join(', ')}</span></div>`}
+
+// ----- Scoring -----
+function perfOf(s,L){const base=100*s.solved.length/s.groups.length;
+  const pen=DIAL.penaltyMistake*s.mistakes+DIAL.penaltyHint*s.hints+DIAL.penaltyRestart*(L?L.restarts:0)+DIAL.penaltyUndo*s.undos+DIAL.penaltyHerring*s.herrings;
+  return Math.max(0,Math.min(100,Math.round(base-pen)))}
+function rate(s,L,win){const perf=perfOf(s,L);let stars=perf>=DIAL.star3?3:perf>=DIAL.star2?2:perf>=DIAL.star1?1:0;if(!win)stars=Math.min(stars,1);
+  const grade=!win?(perf>=DIAL.star1?'C':'D'):perf>=98?'S':perf>=85?'A':perf>=70?'B':'C';return {perf,stars,grade}}
+function finishLevel(win,why){
+  const L=P.level,r=rate(S,L,win),mult=multiplier(L.settings),already=P.rewarded.includes(L.rewardKey);
+  const payoutF=(L.kind==='custom'||L.kind==='classic')?DIAL.customDeckPayout:1;
+  let noodles=already?0:Math.round(r.perf*(S.groups.length/8)*mult*DIAL.noodlesPerPerf*payoutF);
+  let sparkles=already?0:Math.floor(r.stars*mult*DIAL.sparklesPerStar*payoutF);
+  let daily=false;if(L.kind==='daily'&&win&&!already){sparkles+=DIAL.dailyBonusSparkles;daily=true;
+    const y=new Date(Date.now()-864e5),yd=`${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
+    P.stats.dailyStreak=P.stats.lastDaily===yd?P.stats.dailyStreak+1:1;P.stats.lastDaily=L.day;P.stats.dailyDone[L.day]=r.stars}
+  if(!already){P.rewarded.push(L.rewardKey);if(P.rewarded.length>400)P.rewarded.shift()}
+  P.noodles+=noodles;P.sparkles+=sparkles;P.stats.played++;if(win)P.stats.won++;P.stats.stars+=already?0:r.stars;P.stats.noodlesEarned+=noodles;
+  const order='DCBAS';if(win&&order.indexOf(r.grade)>order.indexOf(P.stats.bestGrade||'D'))P.stats.bestGrade=r.grade;
+  P.recent=[...S.groups.map(g=>g.name),...P.recent].slice(0,DIAL.recentCategoryMemory);
+  L.state=null;L.done=true;save();
+  showResult({win,why,...r,mult,noodles,sparkles,already,daily,newFound:S.newFound||0});
+}
+
+// ---------- ui.js ----------
+// ===== Screens =====
+const VIEWS=['home','play','shop','locker','workshop','stats','settings','help'];
+const ICON={noodle:shapeSVG('bowl'),spark:shapeSVG('star'),back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'};
+function go(v){if(!VIEWS.includes(v))v='home';if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);show(v)}
+function show(v){if(v==='play'&&!S){v='home';history.replaceState(null,'','#home')}
+  VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);$('sheet').classList.remove('on');if(v!=='shop')revertTry();
+  ({home:renderHome,shop:renderShop,locker:renderLocker,workshop:renderWorkshop,stats:renderStats,settings:renderSettings,help:()=>{},play:()=>renderGame(true)})[v]();scrollTo(0,0)}
+const wallet=()=>`<div class="wallet"><span class="chip" title="Noodles">${ICON.noodle}<b>${P.noodles}</b></span><span class="chip sp" title="Sparkles">${ICON.spark}<b>${P.sparkles}</b></span></div>`;
+const backBar=(title)=>`<div class="bar-top"><button class="iconbtn" data-go="home" aria-label="Home">${ICON.back}</button><h2>${title}</h2>${wallet()}</div>`;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+function sheet(html){$('sheetBox').innerHTML=html;$('sheet').classList.add('on');$('sheetBox').focus()}
+function closeSheet(){$('sheet').classList.remove('on');revertTry()}
+
+// ----- Levels -----
+function settingsLabel(s){return `${s.groups} groups · ${s.lives?s.lives+' '+(s.lives===1?'life':'lives'):'unlimited lives'} · ${s.decoys?OPTIONS.decoys.find(o=>o[0]===s.decoys)[1].toLowerCase()+' red herrings':'no red herrings'}`}
+function makeLevel(kind,settings,extra={}){
+  const s={...settings};let text,label,seed=Math.floor(Math.random()*2**31),rewardKey,day;
+  if(kind==='fresh'||kind==='daily'){
+    if(kind==='daily'){day=today();seed=hashStr('noodletaire-daily-'+day)}
+    let deck=null;for(let d=s.decoys;d>=0&&!deck;d-=2)deck=buildDeck({groups:s.groups,tiers:s.tiers,decoys:d,seed,recent:kind==='daily'?[]:P.recent});
+    if(!deck){toast('Could not build a deck with those settings');return null}
+    text=deckToText(deck.groups);label=kind==='daily'?'Daily deal · '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}):`Fresh deck · ${TIER_PRESETS[s.tiers].label}`;
+    rewardKey=(kind==='daily'?'d'+day:'f'+seed);
+  }else{text=extra.text;label=extra.name;rewardKey=(kind==='classic'?'c':'u')+hashStr(text);
+    const {groups}=parseDeck(text);s.groups=groups.length;s.decoys=groups.some(g=>g.words.some(w=>w.also.length))?2:0}
+  return {kind,label,settings:s,text,seed,dealSeed:kind==='daily'?seed^0x5f3759df:seed+1,restarts:0,rewardKey,day};
+}
+function startFromSetup(){const s=P.setup,src=s.source||'fresh';let L;
+  if(src==='fresh')L=makeLevel('fresh',s);
+  else if(src.startsWith('classic:')){const d=CLASSIC_DECKS[+src.slice(8)];L=makeLevel('classic',s,d)}
+  else if(src.startsWith('mine:')){const d=P.myDecks.find(x=>x.id===src.slice(5));if(!d){toast('That deck is gone');return}L=makeLevel('custom',s,d)}
+  if(L)startLevel(L)}
+function quickStart(){const L=makeLevel('fresh',QUICK_SETTINGS);if(L){startLevel(L);if(!P.prefs.seenHelp){P.prefs.seenHelp=true;save();helpSheet()}}}
+function dailyStart(){const L=makeLevel('daily',DAILY_SETTINGS);if(L)startLevel(L)}
+
+// ----- Home -----
+function seg(key,opts,val){return `<div class="seg" role="group" data-key="${key}">${opts.map(([v,l])=>`<button aria-pressed="${v===val}" data-v="${v}">${l}</button>`).join('')}</div>`}
+function tog(key,label,val){return `<label class="tog2"><input type="checkbox" data-tog="${key}" ${val?'checked':''}><span>${label}</span></label>`}
+let moreOpen=false;
+function renderHome(){
+  const s=P.setup,src=s.source||'fresh',fresh=src==='fresh',m=multiplier(fresh?s:{...s,decoys:0});
+  const cont=P.level&&P.level.state&&!P.level.state.over;const dd=P.stats.dailyDone[today()];
+  const srcOpts=[['fresh','Fresh deck from the bank'],...CLASSIC_DECKS.map((d,i)=>['classic:'+i,'Classic: '+d.name]),...P.myDecks.map(d=>['mine:'+d.id,'My deck: '+d.name])];
+  $('v-home').innerHTML=`
+  <div class="hero"><div><h1 class="logo">Noodletaire<svg viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5 Q12 0 22 5 T42 5 T62 5 T82 5 T102 5 T122 5 T142 5 T162 5 T182 5 T198 5" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/></svg></h1>
+    <p class="tag">Solitaire where the suits are secret word groups.</p></div>${wallet()}</div>
+  ${cont?`<button class="card-btn cont" data-act="continue"><b>Continue</b><span>${esc(P.level.label)} · ${P.level.state.solved.length}/${P.level.state.groups.length} groups</span></button>`:''}
+  <div class="duo">
+    <button class="card-btn big" data-act="quick"><b>Quick start</b><span>8 groups · 4 lives · no red herrings</span></button>
+    <button class="card-btn daily" data-act="daily"><b>Daily deal ${dd!==undefined?'<i class="done">'+('★'.repeat(dd)||'done')+'</i>':''}</b><span>Same deck for everyone today · 2 red herrings</span></button>
+  </div>
+  <section class="panel setup"><h3>Set up a level <span class="mult">×${m} points</span></h3>
+    <label class="field"><span>Deck</span><select id="srcSel">${srcOpts.map(([v,l])=>`<option value="${esc(v)}" ${v===src?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
+    ${fresh?`<div class="row"><span>Groups</span>${seg('groups',OPTIONS.groups,s.groups)}</div>
+    <div class="row"><span>Categories</span>${seg('tiers',OPTIONS.tiers,s.tiers)}</div>
+    <div class="row"><span>Red herrings</span>${seg('decoys',OPTIONS.decoys,s.decoys)}</div>`:`<p class="note">Custom and classic decks pay ×${DIAL.customDeckPayout} and reward once per deck.</p>`}
+    <div class="row"><span>Lives</span>${seg('lives',OPTIONS.lives,s.lives)}</div>
+    <details class="more" id="moreRules" ${moreOpen?'open':''}><summary>More rules</summary>
+      <div class="row"><span>Group slots</span>${seg('slots',OPTIONS.slots,s.slots)}</div>
+      <div class="row"><span>Stock</span>${seg('draw',OPTIONS.draw,s.draw)}${seg('passes',OPTIONS.passes,s.passes)}</div>
+      <div class="togs">${tog('wordBank','Word bank',s.wordBank)}${tog('freeHerrings','Free red herrings',s.freeHerrings)}${tog('hints','Hints',s.hints)}</div>
+    </details>
+    <button class="btn solid wide" data-act="start">Start level</button>
+  </section>
+  <nav class="navgrid">
+    <button data-go="shop">${shapeSVG('star')}<b>Shop</b></button><button data-go="locker">${shapeSVG('heart')}<b>Customize</b></button>
+    <button data-go="workshop">${shapeSVG('rect')}<b>Deck workshop</b></button><button data-go="stats">${shapeSVG('sun')}<b>Stats</b></button>
+    <button data-go="help">${shapeSVG('dot')}<b>How to play</b></button><button data-go="settings">${shapeSVG('ring')}<b>Settings</b></button>
+  </nav>`;
+  $('srcSel').onchange=e=>{P.setup.source=e.target.value;save();renderHome()};
+  $('moreRules').ontoggle=e=>{moreOpen=e.target.open};
+}
+
+// ----- Shop & customize -----
+function previewHTML(theme,slot){const t=THEME[theme];
+  if(slot==='board')return `<div class="pv pv-board" style="background:${t.board.bg} ${t.board.img==='none'?'':t.board.img};color:${t.board.ink}"><i style="background:${t.board.acc}"></i><b>Aa</b></div>`;
+  if(slot==='back')return `<div class="pv"><div class="mini down" style="background:${t.back.bg} ${t.back.img==='none'?'':t.back.img};border-color:${t.back.line}"></div></div>`;
+  if(slot==='face')return `<div class="pv"><div class="mini" style="background:${t.face.card};color:${t.face.cink};border-color:${t.face.cline};border-radius:${t.face.radius};font-family:'${t.face.font}';font-weight:${t.face.weight};font-stretch:${t.face.stretch};box-shadow:${t.face.shadow}"><span class="wd">NOODLE</span></div></div>`;
+  if(slot==='celebration'){const sh={pop:'dot',sparkle:'star',leaves:'leaf',bubbles:'ring',confetti:'rect',noodles:'noodle',fireworks:'sun',pixels:'square'}[t.celebration.style];
+    return `<div class="pv pv-cel">${t.celebration.colors.slice(0,3).map((c,i)=>`<span style="color:${c};--i:${i}">${shapeSVG(sh)}</span>`).join('')}</div>`}
+  return `<div class="pv pv-life" style="color:${t.board.acc}">${[1,1,0].map(on=>lifeIcon(t.life,on)).join('')}</div>`}
+function tileHTML(theme,slot,mode){const id=itemId(theme,slot),lv=P.owned[id]||0,eq=P.equipped[slot]===theme,price=itemPrice(theme,slot);
+  const sl=SLOTS.find(x=>x[0]===slot)[1];
+  return `<button class="tile ${eq?'eq':''} ${lv?'own':''}" data-item="${id}">${previewHTML(theme,slot)}<b>${mode==='slot'?esc(THEME[theme].name):sl}</b>
+    <span>${eq?'Equipped':lv?`Owned${lv>1?' · Lv '+lv:''}`:`${ICON.noodle}${price}`}</span></button>`}
+function renderShop(){
+  $('v-shop').innerHTML=backBar('Shop')+`<p class="lede">Spend noodles on new looks. Mix and match pieces in Customize, and upgrade them there with sparkles.</p>`+
+  THEMES.filter(t=>t.id!=='basic').map(t=>{const all=SLOTS.every(([s])=>P.owned[itemId(t.id,s)]),bp=themeBundlePrice(t.id,P.owned);
+    return `<section class="theme" style="--tbg:${t.board.bg};--tink:${t.board.ink}"><div class="theme-h"><div><h3>${esc(t.name)}</h3><p>${esc(t.blurb)}</p></div>
+    ${all?'<span class="owned">All owned</span>':`<button class="btn" data-bundle="${t.id}">Buy theme ${ICON.noodle}${bp}</button>`}</div>
+    <div class="tiles">${SLOTS.map(([s])=>tileHTML(t.id,s,'theme')).join('')}</div></section>`}).join('');
+  fitWords();
+}
+let tryEq=null;
+function revertTry(){if(tryEq){tryEq=null;applyCosmetics(P.equipped,eqLevels())}}
+function itemSheet(id){const [theme,slot]=id.split('.'),t=THEME[theme],lv=P.owned[id]||0,eq=P.equipped[slot]===theme,price=itemPrice(theme,slot),sl=SLOTS.find(x=>x[0]===slot)[1];
+  const upCost=[0,0,DIAL.upgradeCost2,DIAL.upgradeCost3];
+  sheet(`<h2>${esc(t.name)} · ${sl}</h2><div class="big-pv">${previewHTML(theme,slot)}</div>
+   ${lv?`<div class="levels">${[1,2,3].map(n=>`<div class="lvl ${n<=lv?'on':''}"><b>Lv ${n}</b><span>${UPGRADE_TEXT[slot][n-1]}</span></div>`).join('')}</div>`:`<p class="muted">${esc(t.blurb)} Upgrades later add: ${UPGRADE_TEXT[slot][1].toLowerCase()}, then ${UPGRADE_TEXT[slot][2].toLowerCase()}.</p>`}
+   <div class="bar">
+    <button class="btn" data-try="${id}">${slot==='celebration'?'Play it':'Try it on'}</button>
+    ${!lv?`<button class="btn solid" data-buy="${id}" ${P.noodles<price?'disabled':''}>Buy ${ICON.noodle}${price}</button>`:''}
+    ${lv&&!eq?`<button class="btn solid" data-equip="${id}">Equip</button>`:''}
+    ${lv&&lv<3?`<button class="btn" data-up="${id}" ${P.sparkles<upCost[lv+1]?'disabled':''}>Upgrade to Lv ${lv+1} ${ICON.spark}${upCost[lv+1]}</button>`:''}
+    <button class="btn" data-close>Close</button></div>
+   ${!lv&&P.noodles<price?`<p class="muted">You need ${price-P.noodles} more noodles.</p>`:''}`);fitWords()}
+function buy(id){const [theme,slot]=id.split('.'),price=itemPrice(theme,slot);if(P.owned[id]||P.noodles<price)return;
+  P.noodles-=price;P.owned[id]=1;P.equipped[slot]=theme;save();tryEq=null;applyCosmetics(P.equipped,eqLevels());toast('Bought and equipped!');
+  celebrate($('sheetBox').getBoundingClientRect(),THEME[theme].board.acc,P.equipped.celebration,1,{n:30,quiet:true});closeSheet();refresh()}
+function buyBundle(theme){const price=themeBundlePrice(theme,P.owned);if(P.noodles<price){toast(`You need ${price-P.noodles} more noodles`);return}
+  P.noodles-=price;SLOTS.forEach(([s])=>{if(!P.owned[itemId(theme,s)])P.owned[itemId(theme,s)]=1;P.equipped[s]=theme});save();applyCosmetics(P.equipped,eqLevels());toast(`${THEME[theme].name} unlocked!`);
+  finale(theme,1);refresh()}
+function upgrade(id){const lv=P.owned[id],cost=[0,0,DIAL.upgradeCost2,DIAL.upgradeCost3][lv+1];if(!lv||lv>=3||P.sparkles<cost)return;
+  P.sparkles-=cost;P.owned[id]=lv+1;save();applyCosmetics(P.equipped,eqLevels());toast(`Upgraded to level ${lv+1}`);itemSheet(id);refresh()}
+function refresh(){const v=location.hash.slice(1)||'home';if(v==='shop')renderShop();else if(v==='locker')renderLocker()}
+let lockerMode='slot';
+function renderLocker(){
+  const owned=Object.keys(P.owned).filter(k=>P.owned[k]);
+  let body='';
+  if(lockerMode==='slot')body=SLOTS.map(([s,l])=>`<section class="theme"><div class="theme-h"><h3>${l}</h3></div><div class="tiles">${THEMES.filter(t=>P.owned[itemId(t.id,s)]).map(t=>tileHTML(t.id,s,'slot')).join('')}</div></section>`).join('');
+  else body=THEMES.filter(t=>SLOTS.some(([s])=>P.owned[itemId(t.id,s)])).map(t=>`<section class="theme"><div class="theme-h"><h3>${esc(t.name)}</h3>
+    <button class="btn" data-wear="${t.id}">Wear all</button></div><div class="tiles">${SLOTS.filter(([s])=>P.owned[itemId(t.id,s)]).map(([s])=>tileHTML(t.id,s,'theme')).join('')}</div></section>`).join('');
+  $('v-locker').innerHTML=backBar('Customize')+`<p class="lede">${owned.length} of ${THEMES.length*SLOTS.length} pieces unlocked. Tap a piece to equip or upgrade it.</p>
+   <div class="seg wide" role="group">${[['slot','By slot'],['theme','By theme']].map(([v,l])=>`<button aria-pressed="${lockerMode===v}" data-lmode="${v}">${l}</button>`).join('')}</div>${body}
+   <p class="muted center"><button class="link" data-go="shop">Find more in the shop</button></p>`;
+  fitWords();
+}
+
+// ----- Workshop -----
+const blankDeck=()=>({id:Math.random().toString(36).slice(2,9),name:'My deck',author:'',text:['yellow','green','blue','purple'].map((t,i)=>`${t} | Group ${i+1} | , , , `).join('\n')});
+function renderWorkshop(){
+  $('v-workshop').innerHTML=backBar('Deck workshop')+`<p class="lede">Make your own decks, check that they split one way only, and send them to friends as a link.</p>
+  <div class="bar"><button class="btn solid" data-ws="new">New deck</button><button class="btn" data-ws="import">Open a shared deck</button></div>
+  ${P.myDecks.length?P.myDecks.map(d=>{const {groups,errors}=parseDeck(d.text);return `<div class="deckrow"><div><b>${esc(d.name)}</b><span>${groups.length} groups${d.author?' · by '+esc(d.author):''}${errors.length?' · needs fixing':''}</span></div>
+    <div class="bar"><button class="btn solid" data-ws="play" data-id="${d.id}">Play</button><button class="btn" data-ws="share" data-id="${d.id}">Share</button><button class="btn" data-ws="edit" data-id="${d.id}">Edit</button></div></div>`}).join(''):'<p class="muted center">No decks yet. Tap New deck to make one.</p>'}`;
+}
+let editing=null;
+function editDeck(d){editing=JSON.parse(JSON.stringify(d));const {groups}=parseDeck(editing.text);
+  const rows=(groups.length?groups:parseDeck(blankDeck().text).groups);
+  sheet(`<h2>Edit deck</h2>
+   <label class="field"><span>Name</span><input id="edName" maxlength="40" value="${esc(editing.name)}"></label>
+   <label class="field"><span>Made by</span><input id="edAuthor" maxlength="30" value="${esc(editing.author||'')}" placeholder="Your name (optional)"></label>
+   <div id="edRows">${rows.map(groupRow).join('')}</div>
+   <div class="bar"><button class="btn" data-ed="add">Add group</button><button class="btn" data-ed="text">Edit as text</button></div>
+   <textarea id="edText" hidden spellcheck="false" aria-label="Deck as text"></textarea>
+   <p class="muted small">Text format: <code>tier | Group name | WORD, WORD, WORD, WORD</code>. Mark a planned red herring with <code>&gt;</code>, as in <code>MERCURY&gt;Planets</code>.</p>
+   <div id="edReport" class="report"></div>
+   <div class="bar"><button class="btn" data-ed="check">Check deck</button><button class="btn solid" data-ed="save">Save</button><button class="btn" data-ed="delete">Delete</button><button class="btn" data-close>Cancel</button></div>`)}
+function groupRow(g){return `<div class="grow"><div class="grow-h"><select aria-label="Colour">${['yellow','green','blue','purple'].map(t=>`<option ${g.tier===t?'selected':''}>${t}</option>`).join('')}</select>
+  <input class="gname" aria-label="Group name" maxlength="40" value="${esc(g.name)}"><button class="iconbtn sm" data-ed="rm" aria-label="Remove group">×</button></div>
+  <div class="gwords">${[0,1,2,3].map(i=>{const w=g.words[i];return `<input aria-label="Word ${i+1}" maxlength="24" value="${w?esc(w.word+(w.also.length?'>'+w.also.join('>'):'')):''}">`}).join('')}</div></div>`}
+function readEditor(){const ta=$('edText');if(!ta.hidden)return ta.value;
+  return [...document.querySelectorAll('#edRows .grow')].map(r=>{const t=r.querySelector('select').value,n=r.querySelector('.gname').value.replace(/[|,>]/g,' ').trim()||'Group',
+    ws=[...r.querySelectorAll('.gwords input')].map(i=>i.value.replace(/[|,]/g,'').trim().toUpperCase());return `${t} | ${n} | ${ws.join(', ')}`}).join('\n')}
+function checkDeckText(text){const {groups,errors}=parseDeck(text);if(errors.length)return {ok:false,html:`<b class="bad">Fix these first</b><ul>${errors.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`};
+  if(groups.length<3)return {ok:false,html:'<b class="bad">A deck needs at least 3 groups.</b>'};
+  const r=analyse(groups);
+  if(r.count===1)return {ok:true,html:`<b class="ok">Splits exactly one way.</b> ${groups.length} groups, ${groups.length*4} cards, ${r.decoys} planned red herrings.${r.trace.length?`<ul>${r.trace.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}`};
+  if(!r.count)return {ok:false,html:'<b class="bad">No valid split:</b> a group can never be filled.'};
+  const [a,b]=r.sols;return {ok:false,html:`<b class="bad">${r.capped?'At least '+r.count:r.count} ways to split.</b><ul>${r.words.map((w,i)=>a[i]!==b[i]?`<li>${esc(w.word)}: ${esc(groups[a[i]].name)} or ${esc(groups[b[i]].name)}</li>`:'').join('')}</ul>`}}
+async function shareDeck(d){const code=await packCode({n:d.name,a:d.author||'',t:d.text});const base=location.origin+location.pathname;const link=base+'?d='+code;
+  sheet(`<h2>Share “${esc(d.name)}”</h2><p class="muted">Anyone with this link can play your deck, or save it to their own workshop.</p>
+   <label class="field"><span>Link</span><input readonly id="shLink" value="${esc(link)}"></label><label class="field"><span>Code</span><input readonly id="shCode" value="${esc(code)}"></label>
+   <div class="bar"><button class="btn solid" data-copy="shLink">Copy link</button><button class="btn" data-copy="shCode">Copy code</button>${navigator.share?'<button class="btn" data-sharenative>Share…</button>':''}<button class="btn" data-close>Done</button></div>`);
+  $('sheetBox').dataset.link=link}
+function importSheet(){sheet(`<h2>Open a shared deck</h2><label class="field"><span>Link or code</span><textarea id="impText" rows="3" placeholder="Paste a Noodletaire link or code"></textarea></label>
+  <div class="bar"><button class="btn solid" data-imp>Open</button><button class="btn" data-close>Cancel</button></div><p id="impErr" class="bad"></p>`)}
+async function openShared(code){try{const o=await unpackCode(code);const {groups,errors}=parseDeck(o.t||'');if(errors.length||groups.length<3)throw 0;
+  const d={id:Math.random().toString(36).slice(2,9),name:String(o.n||'Shared deck').slice(0,40),author:String(o.a||'').slice(0,30),text:o.t};
+  sheet(`<h2>${esc(d.name)}</h2><p class="muted">${groups.length} groups${d.author?' · made by '+esc(d.author):''}. Shared with you.</p>
+   <div class="bar"><button class="btn solid" data-shared="play">Play now</button><button class="btn" data-shared="save">Save to my decks</button><button class="btn" data-close>Not now</button></div>`);
+  $('sheetBox')._deck=d;return true}catch(e){return false}}
+
+// ----- Stats, settings, help -----
+function renderStats(){const st=P.stats,tot=BANK.cats.length,found=new Set(P.discovered);
+  const tiles=[['Played',st.played],['Won',st.won],['Win rate',st.played?Math.round(100*st.won/st.played)+'%':'–'],['Stars',st.stars],['Best grade',st.bestGrade||'–'],['Noodles earned',st.noodlesEarned],['Daily streak',st.dailyStreak]];
+  $('v-stats').innerHTML=backBar('Stats')+`<div class="stats">${tiles.map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+  <section class="panel"><h3>Category collection <span class="mult">${[...found].filter(n=>BANK.cats.some(c=>c.name===n)).length} / ${tot}</span></h3>
+   <div class="meter"><i style="width:${100*[...found].filter(n=>BANK.cats.some(c=>c.name===n)).length/tot}%"></i></div>
+   ${[1,2,3,4].map(t=>{const cs=BANK.cats.filter(c=>c.tier===t),got=cs.filter(c=>found.has(c.name));return `<div class="coll"><b class="pill ${['','y','g','b','p'][t]}">${['','Easy','Medium','Tricky','Wordplay'][t]} ${got.length}/${cs.length}</b>${got.map(c=>`<span>${esc(c.name)}</span>`).join('')}${got.length<cs.length?`<span class="unk">${cs.length-got.length} still to find</span>`:''}</div>`}).join('')}
+  </section>`}
+function renderSettings(){
+  $('v-settings').innerHTML=backBar('Settings')+`
+  <section class="panel"><h3>Motion</h3>${seg('motion',[['auto','Match device'],['on','On'],['off','Off']],P.prefs.motion)}</section>
+  <section class="panel"><h3>App</h3><div class="bar"><button class="btn" id="install-btn" hidden>Install app</button><a class="btn" id="feedback-link" target="_blank" rel="noopener">Send feedback on GitHub</a></div>
+   <p id="install-help" class="muted" hidden>On iPhone or iPad: tap Share, then Add to Home Screen.</p><p class="muted small">Version ${APP_VERSION}. Your progress is saved on this device only.</p></section>
+  <section class="panel"><h3>Progress</h3><div class="bar"><button class="btn" data-set="export">Copy backup code</button><button class="btn" data-set="import">Restore from code</button><button class="btn danger" data-set="reset">Reset everything</button></div><div id="setMsg"></div></section>
+  <details class="panel dials"><summary><h3>Tuning dials</h3><span class="muted small">For playtesting. Changes save on this device.</span></summary>
+   <div class="bar"><button class="btn" data-set="grant">+1000 noodles, +20 sparkles</button><button class="btn" data-set="ownall">Unlock every piece</button><button class="btn" data-set="dialreset">Reset dials</button></div>
+   ${DIAL_GROUPS.map(([gname,keys])=>`<h4>${gname}</h4><div class="dialgrid">${keys.map(k=>`<label><span>${esc(DIAL_INFO[k]||k.replace(/([A-Z])/g,' $1').toLowerCase())}</span><input type="number" step="any" data-dial="${k}" value="${DIAL[k]}" aria-label="${k}"><i>${k}${DIAL[k]!==DIAL_DEFAULTS[k]?' · default '+DIAL_DEFAULTS[k]:''}</i></label>`).join('')}</div>`).join('')}
+  </details>`;
+  setupFeedback();setupInstall();}
+function helpSheet(){sheet(`<h2>How to play</h2>${$('helpBody').innerHTML}<div class="bar"><button class="btn solid" data-close>Let's play</button></div>`)}
+
+// ----- Result -----
+function showResult(r){const s=S,L=P.level;
+  const lines=[[`Groups solved ${s.solved.length}/${s.groups.length}`,Math.round(100*s.solved.length/s.groups.length)],
+    s.mistakes&&[`Mistakes ×${s.mistakes}`,-DIAL.penaltyMistake*s.mistakes],s.hints&&[`Hints ×${s.hints}`,-DIAL.penaltyHint*s.hints],
+    L.restarts&&[`Restarts ×${L.restarts}`,-DIAL.penaltyRestart*L.restarts],s.undos&&DIAL.penaltyUndo&&[`Undos ×${s.undos}`,-DIAL.penaltyUndo*s.undos],
+    s.herrings&&DIAL.penaltyHerring&&[`Red herrings ×${s.herrings}`,-DIAL.penaltyHerring*s.herrings]].filter(Boolean);
+  const title=r.win?pick(['Table cleared!','Oodles of noodles!','Bowl licked clean!']):r.why==='stuck'?'No moves left':r.why==='giveup'?'Level over':'Out of lives';
+  sheet(`<div class="result"><h2>${title}</h2><div class="stars">${[1,2,3].map(i=>`<span class="st ${i<=r.stars?'on':''}" style="--d:${i*.25}s">${shapeSVG('star')}</span>`).join('')}</div>
+   <div class="grade">${r.grade}<small>rating ${r.perf}</small></div>
+   <table class="brk">${lines.map(([l,v])=>`<tr><td>${l}</td><td>${v>=0?'':'−'}${Math.abs(v)}</td></tr>`).join('')}<tr class="tot"><td>Rating</td><td>${r.perf}</td></tr><tr><td>Difficulty</td><td>×${r.mult}</td></tr></table>
+   ${r.already?'<p class="muted">You were already paid for this deal, so this one was practice.</p>':`<div class="reward"><span>${ICON.noodle}+${r.noodles}</span><span class="sp">${ICON.spark}+${r.sparkles}</span></div>${r.daily?`<p class="muted">Includes ${DIAL.dailyBonusSparkles} bonus sparkles for the daily deal. Streak: ${P.stats.dailyStreak}.</p>`:''}`}
+   ${r.newFound?`<p class="muted">${r.newFound} new ${r.newFound===1?'category':'categories'} for your collection.</p>`:''}
+   ${!r.win?`<div class="solved">${s.groups.map((g,i)=>s.solved.includes(i)?'':grpHTML(g)).join('')}</div>`:''}
+   <div class="bar center">${L.kind==='fresh'?'<button class="btn solid" data-res="next">Next level</button>':''}${L.kind==='daily'?'<button class="btn solid" data-res="sharedaily">Share result</button>':''}
+    <button class="btn" data-res="replay">Replay this deal</button><button class="btn" data-res="home">Home</button></div></div>`);
+  if(!calm())document.querySelectorAll('.st.on').forEach((e,i)=>setTimeout(()=>{const rc=e.getBoundingClientRect();particle(rc.left+rc.width/2,rc.top+rc.height/2,{shape:'star',color:'#ffd23f',size:14,dx:0,dy:-20,rot:90,dur:600,fall:0})},300+i*250));
+}
+
+// ----- Events -----
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,a,[data-p]');if(!t)return;const d=t.dataset;
+  if(d.go){if(location.hash==='#play'&&d.go==='home'&&S&&!S.over)saveLevel();closeSheet();go(d.go);return}
+  if('close' in d){closeSheet();return}
+  if(d.act==='quick')return quickStart();if(d.act==='daily')return dailyStart();if(d.act==='start')return startFromSetup();if(d.act==='continue')return resumeLevel();
+  if(t.closest('.seg')&&d.v!==undefined){const key=t.closest('.seg').dataset.key;if(d.lmode)return;
+    if(key==='motion'){P.prefs.motion=d.v;window.NT_MOTION=d.v;save();renderSettings();return}
+    const v=isNaN(+d.v)?d.v:+d.v;P.setup[key]=v;save();renderHome();return}
+  if(d.lmode){lockerMode=d.lmode;renderLocker();return}
+  if(d.item){itemSheet(d.item);return}
+  if(d.buy)return buy(d.buy);if(d.bundle)return buyBundle(d.bundle);if(d.up)return upgrade(d.up);
+  if(d.equip){const [th,sl]=d.equip.split('.');P.equipped[sl]=th;save();tryEq=null;applyCosmetics(P.equipped,eqLevels());closeSheet();refresh();toast('Equipped');return}
+  if(d.wear){SLOTS.forEach(([s])=>{if(P.owned[itemId(d.wear,s)])P.equipped[s]=d.wear});save();applyCosmetics(P.equipped,eqLevels());renderLocker();toast('Looking sharp');return}
+  if(d.try){const [th,sl]=d.try.split('.');if(sl==='celebration'){celebrate($('sheetBox').getBoundingClientRect(),THEME[th].celebration.colors[0],th,P.owned[d.try]||1,{n:44})}
+    else{tryEq={...P.equipped,[sl]:th};applyCosmetics(tryEq,{...eqLevels(),[sl]:P.owned[d.try]||1});toast('Trying it on. Close to put it back.')}return}
+  // workshop
+  if(d.ws==='new')return editDeck(blankDeck());if(d.ws==='import')return importSheet();
+  if(d.ws){const dk=P.myDecks.find(x=>x.id===d.id);if(!dk)return;if(d.ws==='edit')return editDeck(dk);if(d.ws==='share')return shareDeck(dk);
+    if(d.ws==='play'){const c=checkDeckText(dk.text);if(!c.ok){toast('Fix the deck first: open Edit and tap Check');return}P.setup.source='mine:'+dk.id;save();startFromSetup();return}}
+  if(d.ed){const rows=$('edRows');
+    if(d.ed==='add'){if(rows.children.length>=13){toast('13 groups is the most');return}rows.insertAdjacentHTML('beforeend',groupRow({tier:'yellow',name:'Group '+(rows.children.length+1),words:[]}));return}
+    if(d.ed==='rm'){t.closest('.grow').remove();return}
+    if(d.ed==='text'){const ta=$('edText');if(ta.hidden){ta.value=readEditor();ta.hidden=false;rows.hidden=true;t.textContent='Edit as form'}else{const {groups}=parseDeck(ta.value);rows.innerHTML=groups.map(groupRow).join('');ta.hidden=true;rows.hidden=false;t.textContent='Edit as text'}return}
+    if(d.ed==='check'){const c=checkDeckText(readEditor());$('edReport').innerHTML=c.html;$('edReport').classList.add('on');return}
+    if(d.ed==='save'){editing.name=$('edName').value.trim()||'My deck';editing.author=$('edAuthor').value.trim();editing.text=readEditor();
+      const i=P.myDecks.findIndex(x=>x.id===editing.id);if(i>=0)P.myDecks[i]=editing;else P.myDecks.unshift(editing);save();closeSheet();renderWorkshop();
+      toast(checkDeckText(editing.text).ok?'Saved':'Saved. It needs fixing before you can play it.');return}
+    if(d.ed==='delete'){if(t.dataset.sure){P.myDecks=P.myDecks.filter(x=>x.id!==editing.id);if(P.setup.source==='mine:'+editing.id)P.setup.source='fresh';save();closeSheet();renderWorkshop();return}t.dataset.sure=1;t.textContent='Tap again to delete';return}}
+  if(d.copy){const el=$(d.copy);try{await navigator.clipboard.writeText(el.value);toast('Copied')}catch(err){el.select();toast('Select and copy it')}return}
+  if('sharenative' in d){try{await navigator.share({title:'Noodletaire deck',url:$('sheetBox').dataset.link})}catch(err){}return}
+  if('imp' in d){const ok=await openShared($('impText').value);if(!ok)$('impErr').textContent='That doesn’t look like a Noodletaire link or code.';return}
+  if(d.shared){const dk=$('sheetBox')._deck;if(!P.myDecks.some(x=>x.text===dk.text))P.myDecks.unshift(dk);save();
+    if(d.shared==='play'){closeSheet();P.setup.source='mine:'+(P.myDecks.find(x=>x.text===dk.text).id);startFromSetup()}else{closeSheet();go('workshop');toast('Saved to your decks')}return}
+  // result
+  if(d.res){closeSheet();const L=P.level;
+    if(d.res==='next'){const n=makeLevel('fresh',L.settings);if(n)startLevel(n)}
+    else if(d.res==='replay'){const n={...L,restarts:0,done:false,state:null};startLevel(n)}
+    else if(d.res==='sharedaily'){const txt=`Noodletaire daily ${L.day}\n${'★'.repeat(P.stats.dailyDone[L.day]||0)}${'☆'.repeat(3-(P.stats.dailyDone[L.day]||0))} · ${S.solved.length}/${S.groups.length} groups · ${S.mistakes} mistakes\n${location.origin+location.pathname}`;
+      try{if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);toast('Result copied')}}catch(err){}go('home')}
+    else go('home');return}
+  // settings
+  if(d.set){const m=$('setMsg');
+    if(d.set==='export'){const code=await packCode({...P,level:null});try{await navigator.clipboard.writeText(code);m.innerHTML='<p class="ok">Backup code copied. Keep it somewhere safe.</p>'}catch(err){m.innerHTML=`<textarea readonly rows="3">${esc(code)}</textarea>`}return}
+    if(d.set==='import'){m.innerHTML='<textarea id="restoreText" rows="3" placeholder="Paste a backup code"></textarea><button class="btn solid" data-set="doimport">Restore</button>';return}
+    if(d.set==='doimport'){try{const o=await unpackCode($('restoreText').value);if(o.v!==1)throw 0;P={...freshProfile(),...o};save();loadDials(P.dials);applyCosmetics(P.equipped,eqLevels());toast('Progress restored');go('home')}catch(err){m.innerHTML='<p class="bad">That code didn’t work.</p>'}return}
+    if(d.set==='reset'){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Tap again: this erases everything';return}const dials=P.dials;P=freshProfile();P.dials=dials;save();applyCosmetics(P.equipped,eqLevels());S=null;toast('Fresh start');go('home');return}
+    if(d.set==='grant'){P.noodles+=1000;P.sparkles+=20;save();renderSettings();toast('Granted');return}
+    if(d.set==='ownall'){THEMES.forEach(th=>SLOTS.forEach(([s])=>{P.owned[itemId(th.id,s)]=P.owned[itemId(th.id,s)]||1}));save();toast('Everything unlocked');return}
+    if(d.set==='dialreset'){P.dials={};loadDials({});save();renderSettings();toast('Dials reset');return}}
+  // game table
+  if(!S||S.over||!t.closest('#v-play'))return;
+  if(t.id==='bUndo')return undo();if(t.id==='bHint')return hint();
+  if(t.id==='bRestart'){if(!t.dataset.sure){t.dataset.sure=1;t.textContent=`Restart? −${DIAL.penaltyRestart}`;setTimeout(()=>{t.dataset.sure='';t.textContent='Restart'},3000);return}t.dataset.sure='';startLevel(P.level,{restart:true});return}
+  if(t.id==='bGiveUp'){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='End level?';setTimeout(()=>{t.dataset.sure='';t.textContent='Give up'},3000);return}S.over=true;renderGame();finishLevel(false,'giveup');return}
+  const p=t.closest('[data-p]');if(!p)return;const [ty,n]=p.dataset.p.split('-'),i=+n;const cardEl=e.target.closest('.card');
+  if(ty==='stock')return draw();
+  if(ty==='waste'){if(!S.waste.length)return;S.sel=S.sel&&S.sel.src==='waste'?null:{src:'waste'};return renderGame()}
+  if(ty==='fnd'){if(S.sel)tryMove({t:'fnd',i});return}
+  if(ty==='tab'){const idx=cardEl&&cardEl.dataset.i!==undefined?+cardEl.dataset.i:null;
+    if(S.sel&&!(S.sel.src==='tab'&&S.sel.col===i))return tryMove({t:'tab',i});
+    if(S.sel&&S.sel.col===i&&(idx===null||idx===S.sel.idx)){S.sel=null;return renderGame()}
+    if(idx!==null){S.sel={src:'tab',col:i,idx};renderGame()}}
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.tog){P.setup[t.dataset.tog]=t.checked;save();renderHome();return}
+  if(t.dataset.dial){const v=parseFloat(t.value);if(isNaN(v))return;P.dials[t.dataset.dial]=v;if(v===DIAL_DEFAULTS[t.dataset.dial])delete P.dials[t.dataset.dial];loadDials(P.dials);save();toast('Saved')}});
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(location.hash==='#play'&&S&&!S.over){if(e.key==='z'&&(e.metaKey||e.ctrlKey))undo();if(e.key===' '&&e.target===document.body){e.preventDefault();draw()}}});
+addEventListener('hashchange',()=>show(location.hash.slice(1)||'home'));
+addEventListener('resize',()=>{if(location.hash==='#play')renderGame()});
+
+function setupFeedback(){const a=$('feedback-link');let repo=FEEDBACK_REPO;const h=location.hostname;
+  if(!repo&&h.endsWith('.github.io')){const u=h.split('.')[0];repo=`${u}/${u}.github.io`}
+  if(!repo){a.hidden=true;return}
+  a.onclick=()=>{const body=`**What happened, or what's your idea?**\n\n\n**What did you expect?**\n\n\n---\nApp version: ${APP_VERSION}\nScreen: ${location.hash}\nDevice: ${navigator.userAgent}`;
+    a.href=`https://github.com/${repo}/issues/new?title=${encodeURIComponent('Noodletaire feedback: ')}&labels=${encodeURIComponent('noodletaire')}&body=${encodeURIComponent(body)}`}}
+let installEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;const b=$('install-btn');if(b)b.hidden=false});
+function setupInstall(){const btn=$('install-btn'),help=$('install-help');
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(standalone||!document.querySelector('link[rel=manifest]'))return;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(installEv||ios)btn.hidden=false;
+  btn.onclick=async()=>{if(installEv){installEv.prompt();try{await installEv.userChoice}catch(e){}installEv=null;btn.hidden=true}else help.hidden=!help.hidden}}
+
+// ----- Boot -----
+(async function boot(){
+  loadProfile();window.NT_MOTION=P.prefs.motion;applyCosmetics(P.equipped,eqLevels());
+  const q=new URLSearchParams(location.search).get('d');
+  show(location.hash.slice(1)||'home');
+  if(q){history.replaceState(null,'',location.pathname+'#home');if(!(await openShared(q)))toast('That shared deck link is broken')}
+})();
+
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+</body>
+</html>
