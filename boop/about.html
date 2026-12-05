@@ -287,12 +287,16 @@ function board(o){const N=6,S=100,pad=o.pad??22,W=N*S+pad*2;let g=`<svg viewBox=
   for(let r=0;r<N;r++)for(let c=0;c<N;c++)g+=`<rect x="${pad+c*S+3}" y="${pad+r*S+3}" width="${S-6}" height="${S-6}" rx="12" fill="${(r+c)%2?Q:P}"/><rect x="${pad+c*S+10}" y="${pad+r*S+10}" width="${S-20}" height="${S-20}" rx="9" fill="none" stroke="rgba(232,240,255,.35)" stroke-width="2.5" stroke-dasharray="7 6"/>`;
   for(const n of o.gold||[]){const [c,r]=sq(n);g+=`<rect x="${pad+c*S+8}" y="${pad+r*S+8}" width="${S-16}" height="${S-16}" rx="12" fill="rgba(245,200,66,.18)" stroke="${GOLD}" stroke-width="7"/>`;}
   for(const [n,me,k] of o.pieces||[]){const [c,r]=sq(n);g+=cat(pad+c*S+S/2,pad+r*S+S/2+4,S,me?ME:TH,me?MEE:THE,k);}
-  for(const [a,b] of o.arrows||[]){const [c1,r1]=sq(a),[c2,r2]=sq(b);g+=`<line x1="${pad+c1*S+S/2}" y1="${pad+r1*S+S/2}" x2="${pad+c2*S+S/2}" y2="${pad+r2*S+S/2}" stroke="${GOLD}" stroke-width="9" stroke-linecap="round" marker-end="url(#ah)"/>`;}
+  for(const n of o.ring||[]){const [c,r]=sq(n);g+=`<rect x="${pad+c*S+5}" y="${pad+r*S+5}" width="${S-10}" height="${S-10}" rx="13" fill="none" stroke="${GOLD}" stroke-width="5"/>`;}
+  for(const [a,b] of o.arrows||[]){const [c1,r1]=sq(a),[c2,r2]=sq(b);const sh=o.short||0,dx=c2-c1,dy=r2-r1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+    g+=`<line x1="${pad+c1*S+S/2+ux*sh*.4}" y1="${pad+r1*S+S/2+uy*sh*.4}" x2="${pad+c2*S+S/2-ux*sh}" y2="${pad+r2*S+S/2-uy*sh}" stroke="${GOLD}" stroke-width="9" stroke-linecap="round" marker-end="url(#ah)"/>`;}
+  for(const [n,text,dy] of o.tags||[]){const [c,r]=sq(n),x=pad+c*S+S/2,y=pad+r*S+S/2+(dy||0),w=text.length*15+30;
+    g+=`<rect x="${x-w/2}" y="${y-19}" width="${w}" height="38" rx="19" fill="${GOLD}"/><text x="${x}" y="${y+8}" text-anchor="middle" font-family="Fredoka,system-ui" font-weight="600" font-size="25" fill="#1C1206">${text}</text>`;}
   return g+`<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="${GOLD}"/></marker></defs></svg>`;}
 
 const steps=[
-  {t:'Learn the rules',d:'Play your first game with Gray. It sets up each rule for you to try, draws what every move does, and checks off your missions as you go.',fig:board({pad:10,pieces:[['c3',1],['d3',0,1],['c4',1,1]],arrows:[['d3','e3']]})},
-  {t:'Lessons',d:'59 short puzzles in 11 chapters. You make a threat, watch Gray answer, and find the pattern before it has a name.',fig:board({pad:10,pieces:[['b4',1],['c4',1],['a6',0]],gold:['a4','d4']})},
+  {t:'Learn the rules',d:'Play your first game with Gray. It sets up each rule for you to try, draws what every move does, and checks off your missions as you go.',fig:board({pad:10,pieces:[['c3',1,1],['e3',0,1],['c5',0,1]],ring:['c3'],arrows:[['d3','e3'],['c4','c5']],short:46,tags:[['c3','boop!',58]]})},
+  {t:'Lessons',d:'61 short puzzles in 11 chapters, each built around one idea. Make a threat, see how Gray answers, and learn the patterns that win games.',fig:board({pad:10,pieces:[['b4',1],['c4',1],['a6',0]],gold:['a4','d4']})},
   {t:'Tactics',d:'Every way to win in two moves, as a map: four shapes by three reasons Gray can’t stop them, each with an animated example.',fig:tacticsMini()},
   {t:'Puzzles',d:'Today’s puzzle, sets for each pattern, puzzles from real games, and My mistakes from yours. Hints go one step at a time.',fig:weekMini()},
   {t:'Play and review',d:'Play Gray at your level, then let the review show the moments that decided the game.',fig:board({pad:10,pieces:[['b5',1],['c4',1],['d3',0],['e3',0],['d5',1,1]],gold:['a6']})}];
