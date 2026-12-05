@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.12 — 2026-12-05
+
+- **Reviews show the rules overlay:** stepping through a past game draws dashed arrows for what each move boops, and no game mode stays highlighted while you review.
+- **Take-backs animate:** with the overlay on, a cat taken back from the bed flies home like a graduation.
+- **Lesson buttons:** Next comes first, with Back beside it.
+- **Clearer words:** shorter Strategy notes (one or two numbers each), tightened lesson explanations, Tactics cards that name the right squares, and "below the bed" in How to play.
+- **Smaller fixes:** the puzzle picker says how many patterns are unlocked, the "Forced" footer only shows on Lessons and Puzzles, a play-triangle turn icon, and no empty gap above the board in reviews.
+
 ## 2.11 — 2026-12-04
 
 - **How to play, smoother:** the board no longer jumps as missions complete; what you just did shows in Gray's box, and the game points at the Cat (or Kitten) button when a mission needs it.
