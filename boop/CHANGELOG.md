@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.11 — 2026-12-04
+
+- **How to play, smoother:** the board no longer jumps as missions complete; what you just did shows in Gray's box, and the game points at the Cat (or Kitten) button when a mission needs it.
+- **Rules overlay on for new players:** it starts on until you turn it off in Settings. Existing players keep their setting.
+- **Two new lessons:** "The kitten ladder" (Tempo): keep booping a disarmed Gray's blocker with kittens until they graduate. "Block with Gray's own kitten" (Breaking patterns): push Gray's kitten into its own line to break a threat.
+- **Strategy notes, rechecked:** every note now uses equal-level games by skill band, and the opening note is new: start off the edge (59% from an inner square, 51% from the edge, Expert vs Expert).
+- **Better automatic review:** the app times one short search to pick Standard or Quick, instead of guessing from the core count, so fast phones get the fuller review.
+- **Win-in-3 puzzle hints** now describe the line Gray actually plays.
+- **"What is boop.tool?"** in Settings opens the about page.
+
 ## 2.10 — 2026-12-04
 
 - **Learn by playing:** How to play is now a real game with Gray. Gray sets up each rule for you to try, gives you missions to check off (boop two at once, knock a piece off the bed, make three in a row, win with three cats), marks the squares if you get stuck, and picks up where you left off. Any rule the game didn't show comes after it, one move each. The old one-move steps stay as a rules reference.

@@ -431,10 +431,16 @@ ul.legend .lg{margin:0}
 .auto-wrap input{width:18px;height:18px;accent-color:var(--me)}
 .tut-step{margin:0;color:var(--muted);font:600 13px var(--display)}
 .tg-top{margin:0 0 8px}
-.tg-mission{margin:0;font:700 17px var(--display)}.tg-n{display:block;font:600 12px var(--display);color:var(--me);letter-spacing:.02em}
-.tg-did{margin:6px 0 0;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--good,#3FA56B) 18%,var(--panel));font-size:15px}
-.tg-did::before{content:"✓ ";font-weight:700;color:var(--good,#3FA56B)}
-.tg-say{margin:6px 0 0;font-size:15px;color:var(--ink);min-height:1.4em}.tg-say::before{content:"Gray: ";font:600 14px var(--display);color:var(--muted)}
+.tg-mission{margin:0;font:700 17px/1.25 var(--display);min-height:calc(12px*1.3 + 2*17px*1.25)}.tg-n{display:block;font:600 12px var(--display);color:var(--me);letter-spacing:.02em}
+.teach-wrap{position:relative}
+/* points at the piece button the mission needs */
+.tray .tg-point{position:relative;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold);animation:tgpulse 1.2s ease-in-out infinite}
+.tray .tg-point::after{content:"Tap " attr(data-name);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);background:var(--gold);color:#1C1206;font:600 13px var(--display);padding:3px 10px;border-radius:999px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+@keyframes tgpulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--gold) 35%,transparent)}}
+.no-anim .tray .tg-point{animation:none}
+.tg-say{margin:6px 0 0;font-size:15px;line-height:1.4;color:var(--ink);box-sizing:border-box;height:calc(4*1.4em + 14px);overflow:hidden;padding:7px 10px;border-radius:12px;transition:background-color .25s}
+/* a mission just done: the same box, green, with a check, until Gray moves */
+.tg-say.done{background:color-mix(in srgb,var(--good,#3FA56B) 20%,var(--panel))}.tg-say.done::before{content:"✓ ";font:700 15px var(--display);color:var(--good,#3FA56B)}.tg-say::before{content:"Gray: ";font:600 14px var(--display);color:var(--muted)}
 .tg-list{list-style:none;padding:0;margin:4px 0 12px;display:grid;gap:4px;font-size:14px;color:var(--muted)}
 .tg-list li{display:flex;align-items:center;gap:8px}.tg-list li.just .tg-ck{animation:rbump .4s ease-out}.tg-list li.now{color:var(--ink);font-weight:700}.tg-list li.done{color:var(--ink)}
 .tg-ck{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--rule,rgba(128,128,128,.5));display:grid;place-items:center;font-size:12px;line-height:1}
@@ -557,7 +563,7 @@ ol.pv{margin:4px 0 8px;padding-left:22px}ol.pv li{margin:2px 0}
 .set-note{margin:0 0 8px;font-size:14px;color:var(--muted)}.set-btns{display:flex;flex-wrap:wrap;gap:8px}.set-msg{margin:6px 0 0;font-size:14px;min-height:1em}
 .set-danger{margin-top:12px;padding-top:10px;border-top:1px dashed var(--rule);display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .btn.danger{background:#B3261E;color:#fff;border-color:#B3261E}.set-confirm{margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#B3261E 10%,var(--panel))}.set-confirm p{margin:0 0 8px;font-size:14px}
-.set-foot{display:flex;justify-content:flex-end;margin-top:14px}
+.set-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.set-about{text-decoration:none;margin-right:auto}
 .cell.pending{box-shadow:inset 0 0 0 3px var(--me);background:color-mix(in srgb,var(--me) 22%,transparent)}
 .no-anim .pc{transition:none}.no-anim .tray-btn.shake{animation:none}.no-anim .eb-fill{transition:none}
 .install-btn{align-self:center;margin-left:8px;border:2px solid var(--me);background:transparent;color:var(--ink);border-radius:999px;padding:4px 12px;font:600 13px var(--display);cursor:pointer}
@@ -801,6 +807,25 @@ function allForcedG(s,n,goal){
     if(Date.now()>DEADLINE)throw TIMEOUT;
     const rs=genMoves(m.s);let ok=true;
     for(const r of rs){if(r.win||!forcedG(r.s,n-1,goal)){ok=false;break;}}
+    if(ok)res.push(m);}
+  return res;
+}
+// 2.11: forced wins where every move of yours threatens to win next move (Gray may answer anything). Much faster than
+// forcedG for long forcing lines, such as the kitten ladder (win in 5); used by lessons marked vcf.
+function threatsWin(s1,goal){const p=clone(s1);p.turn=1-s1.turn;return genMoves(p).some(m=>succ(m,goal));}
+function forcedT(s,n,goal){
+  if(!(n>=1))return null;if(Date.now()>DEADLINE)throw TIMEOUT;
+  const ms=genMoves(s);for(const m of ms)if(succ(m,goal))return m;
+  if(n<=1)return null;
+  for(const m of ms){if(!threatsWin(m.s,goal))continue;let ok=true;
+    for(const r of genMoves(m.s)){if(r.win||!forcedT(r.s,n-1,goal)){ok=false;break;}}
+    if(ok)return m;}
+  return null;
+}
+function allForcedT(s,n,goal){const res=[];
+  for(const m of genMoves(s)){if(succ(m,goal)){res.push(m);continue;}if(n<=1||!threatsWin(m.s,goal))continue;
+    if(Date.now()>DEADLINE)throw TIMEOUT;let ok=true;
+    for(const r of genMoves(m.s)){if(r.win||!forcedT(r.s,n-1,goal)){ok=false;break;}}
     if(ok)res.push(m);}
   return res;
 }
@@ -1055,7 +1080,18 @@ const Analyst=(()=>{let w=null,ok=true,running=null,seq=0;const queue=[];let onI
 // 'quick' 50,000 positions a search, 'standard' 400,000 (Expert's budget). 'deeper': the three-search Expert review
 // (the best and the played move each searched again at Expert's budget), slower but with the most precise flags.
 const DEEP_RANK={quick:1,standard:2,deeper:3};
-function weakDevice(){return !SIMD_OK||(navigator.hardwareConcurrency||2)<4||(navigator.deviceMemory!=null&&navigator.deviceMemory<4);}
+// Automatic review picks Standard when this device would finish a 40-move Standard review in about 20 s or less (most of it runs during the game anyway).
+// It times one short Gray search once (cached); a Standard review took about 20 times one 400,000-node search on both
+// test phones (Android: 0.76 s and 15.1 s; iPhone: 0.42 s and 8.6 s). Core counts can't be trusted: Safari reports 3.
+const SPEED_KEY='boop-speed-v1';
+function speedCache(){try{const v=JSON.parse(localStorage.getItem(SPEED_KEY));if(v&&v.t400>0)return v;}catch(e){}return null;}
+function speedSave(t400){try{localStorage.setItem(SPEED_KEY,JSON.stringify({t400:Math.round(t400),at:Date.now()}));}catch(e){}}
+function estStandard(){const m=speedCache();return m?20*m.t400/1000:null;}
+function weakDevice(){if(!SIMD_OK)return true;const e=estStandard();if(e!=null)return e>20;
+  return (navigator.hardwareConcurrency||2)<3||(navigator.deviceMemory!=null&&navigator.deviceMemory<4);}
+function measureSpeed(){if(!SIMD_OK||speedCache())return;
+  const g=decodeGame(SPEED_GAME),pl=g&&g.plies;if(!pl||!pl[20])return;
+  speedWorker({s:pl[20].s,cfg:{d:8,nodes:100000,noise:0,blunder:0,topK:1,deep:1,ext:0,time:30000}}).then(r=>{if(r&&r.ms>0)speedSave(r.ms*4);});}
 function reviewMode(){return SETTINGS.review==='quick'||SETTINGS.review==='standard'?SETTINGS.review:weakDevice()?'quick':'standard';}
 const DeepRev=(()=>{let ws=[],gen=0;
   const workersN=()=>Math.max(1,Math.min(3,(navigator.hardwareConcurrency||2)-1));
@@ -1176,9 +1212,9 @@ function openSpeedTest(){let d=document.getElementById('speed-dlg');if(d)d.remov
     const ua=navigator.userAgent,brow=/CriOS|Chrome/.test(ua)?'Chrome':/FxiOS|Firefox/.test(ua)?'Firefox':/Safari/.test(ua)?'Safari':'other',os=/iPhone|iPad|iPod/.test(ua)?'iOS':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Win/.test(ua)?'Windows':/Linux/.test(ua)?'Linux':'other';
     put(`boop.tool ${APP_VERSION} speed test · ${new Date().toLocaleDateString('en-CA')}`);
     put(`Device: ${os}, ${brow} · SIMD ${SIMD_OK?'yes':'no'} · ${navigator.hardwareConcurrency||'?'} cores · ${navigator.deviceMemory?navigator.deviceMemory+' GB':'memory not reported'}`);
-    put(`Review: Automatic picks ${weakDevice()?'Quick':'Standard'} · ${DeepRev.workersN()} worker${DeepRev.workersN()>1?'s':''}`);
+    {const e=estStandard();put(`Review: Automatic picks ${weakDevice()?'Quick':'Standard'}${e!=null?` (Standard estimated ${e.toFixed(1)} s)`:''} · ${DeepRev.workersN()} worker${DeepRev.workersN()>1?'s':''}`);}
     const mid=plies[20].s,f=x=>x==null?'failed':x;
-    put('Gray, one Expert search…');const gr=await speedWorker({s:mid,cfg:{d:8,nodes:400000,noise:0,blunder:0,topK:1,deep:1,ext:0,time:120000}});
+    put('Gray, one Expert search…');const gr=await speedWorker({s:mid,cfg:{d:8,nodes:400000,noise:0,blunder:0,topK:1,deep:1,ext:0,time:120000}});if(gr&&SIMD_OK)speedSave(gr.ms);
     lines.pop();put(`Gray Expert search: ${gr?(gr.ms/1000).toFixed(2)+' s':'failed'}`);
     for(const mode of ['quick','standard']){put(`${mode==='quick'?'Quick':'Standard'} review of a 40-move game…`);const t=await speedReview(plies,mode);
       lines.pop();put(`${mode==='quick'?'Quick':'Standard'} review, 40 moves: ${f(t==null?null:t.toFixed(1)+' s')}`);}
@@ -1197,6 +1233,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const SET_KEY='boop-settings-v1';
 const SETTINGS=(()=>{const d={confirm:false,anim:true,coach:true,ponder:true};try{return Object.assign(d,JSON.parse(localStorage.getItem(SET_KEY))||{});}catch(e){return d;}})();
 function saveSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify(SETTINGS));}catch(e){}}
+// the rules overlay starts on for new players (no games, tutorial not finished); existing players keep it off until they turn it on
+if(SETTINGS.rules===undefined){try{const fresh=!localStorage.getItem('boop-skill-v1')&&!localStorage.getItem('boop-tut-done');SETTINGS.rules=fresh;saveSettings();}catch(e){}}
 const SYS_REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let REDUCED=SYS_REDUCED||!SETTINGS.anim;
 let T=REDUCED?0:1;
@@ -1490,7 +1528,7 @@ class Puzzle{
     else{const left=this.def.n-(this.stage-1);
       if(left<=1)c=genMoves(this.view.s).filter(x=>succ(x,goal));
       else if(this.stage===1&&this.def.firstKeys)c=genMoves(this.view.s).filter(x=>this.def.firstKeys.includes(mkey(x)));
-      else if(this.stage===1)c=this.ensureWins();else c=allForcedG(this.view.s,left,goal);}
+      else if(this.stage===1)c=this.ensureWins();else c=(this.def.vcf?allForcedT:allForcedG)(this.view.s,left,goal);}
     if(!c||!c.length){this.say('No hint here','info');return;}
     const m=(this.def.mode!=='defend'&&this.def.shape&&c.find(w=>shapeIn(w.s.b,this.def.shape,goal==='line')))||c.find(w=>!w.opt)||c[0];
     this.hintLevel++;this.hinted=true;const hb=this.root.querySelector('[data-a=hint]');
@@ -1504,7 +1542,7 @@ class Puzzle{
     else this.solve();}
   applyMarks(){(this.def.marks||[]).forEach(([i,c])=>this.view.mark(i,c));}
   report(ok){if(this.reported||!this.def.onResult)return;this.reported=true;this.def.onResult(ok);}
-  ensureWins(){if(!this.wins)this.wins=allForcedG(this.start,this.def.n,this.def.goal);return this.wins;}
+  ensureWins(){if(!this.wins)this.wins=(this.def.vcf?allForcedT:allForcedG)(this.start,this.def.n,this.def.goal);return this.wins;}
   sync(){this.tray.update();this.oppEl.innerHTML=oppHTML(this.view.s);}
   say(t,ic){sayHTML(this.statusEl,t,ic);}
   maybeAuto(){if(!this.onAuto||this.usedSolve||!autoNext())return;clearTimeout(this.autoT);
@@ -1535,9 +1573,9 @@ class Puzzle{
     if(this.stage===1&&this.def.firstKeys)forcing=this.def.firstKeys.includes(mkey(m))||null;
     else if(this.stage===1&&left===2)forcing=new Set(this.ensureWins().map(mkey)).has(mkey(m))||null;
     if(forcing!==true){if(left>2)this.say('Checking…','wait');await sleep(20).then(x=>{if(_g!==this.gen)throw STALE;return x;});
-      for(const r of genMoves(m.s)){if(r.win||!forcedG(r.s,left-1,goal)){ref=r;if(r.win)break;}}forcing=!ref;}
+      for(const r of genMoves(m.s)){if(r.win||!(this.def.vcf?forcedT:forcedG)(r.s,left-1,goal)){ref=r;if(r.win)break;}}forcing=!ref;}
     if(forcing){
-      const rs=genMoves(m.s);let best=holdOutReply(m.s,left,goal)||stubbornReply(m.s,goal).r;
+      const rs=genMoves(m.s);let best=holdOutReply(m.s,left,goal,this.def.vcf?forcedT:forcedG)||stubbornReply(m.s,goal).r;
       const sc=this.stage===1&&this.def.script&&this.def.script[mkey(m)];
       if(sc)best=rs.find(r=>r.cell===sqi(sc.cell)&&r.cat===sc.cat)||best;
       this.say('Forced','ok');await sleep(500*T).then(x=>{if(_g!==this.gen)throw STALE;return x;});
@@ -1702,7 +1740,7 @@ class Puzzle{
       if(left===1)c=genMoves(this.view.s).filter(x=>succ(x,goal));
       else if(left===this.def.n&&this.def.firstKeys)c=genMoves(this.view.s).filter(x=>this.def.firstKeys.includes(mkey(x)));
       else if(left===this.def.n)c=this.ensureWins();
-      else c=allForcedG(this.view.s,left,goal);
+      else c=(this.def.vcf?allForcedT:allForcedG)(this.view.s,left,goal);
       if(!c.length){this.say('No forced line','info');this.busy=false;return;}
       const m0=(this.def.shape&&c.find(w=>shapeIn(w.s.b,this.def.shape,goal==='line')))||c.find(w=>!w.opt)||c[0];
       const before=clone(this.view.s);if(left===this.def.n)this.firstBefore=before;
@@ -1711,7 +1749,7 @@ class Puzzle{
       if(left===this.def.n)this.firstMove=m;
       if(succ(m,goal)){this.solved(before,m);this.busy=false;return;}
       await sleep(500*T).then(x=>{if(_g!==this.gen)throw STALE;return x;});
-      let best=holdOutReply(m.s,left,goal)||stubbornReply(m.s,goal).r;
+      let best=holdOutReply(m.s,left,goal,this.def.vcf?forcedT:forcedG)||stubbornReply(m.s,goal).r;
       const sc=left===this.def.n&&this.def.script&&this.def.script[mkey(m)];if(sc)best=genMoves(m.s).find(r=>r.cell===sqi(sc.cell)&&r.cat===sc.cat)||best;
       const r=await playMove(this.view,best.cell,best.cat,best.opt).then(x=>{if(_g!==this.gen)throw STALE;return x;});this.sync();this.stage++;
       this.say(`Gray: ${nm(r.cell)}`,'wait');await sleep(700*T).then(x=>{if(_g!==this.gen)throw STALE;return x;});
@@ -1859,6 +1897,9 @@ const LESSONS=[
  {ch:'Breaking patterns',discover:1,card:'both-counter',mode:'defend',goal:'win',title:'Counterattack',you:["D6", "A5", "B2"],them:["C6", "F5", "B4", "D4", "F3"],pool:[[0,5],[1,2]],
   intro:'Gray has a forced win in 2, and nothing blocks all of it. Survive.',
   after:'e6 knocks Gray’s f5 cat off the bed and threatens f6. Gray has to answer, and that answer can’t also start its two fronts: you’ve bought a move to defend with. That’s a Counterattack. Counter-threats save in about one defense in five.'},
+ {ch:'Breaking patterns',discover:1,mode:'defend',goal:'win',title:'Block with Gray’s own kitten',you:[],them:['A1','B1','d1','B3'],pool:[[8,0],[2,2]],threat:['c1'],
+  intro:'Gray wins with a cat on c1, and blocking c1 isn’t enough. Survive.',
+  after:'e1 pushes Gray’s own kitten into c1. Now Gray’s cats sit in a line with its kitten, and that line graduates on Gray’s turn: those pieces go back to Gray’s hand instead of winning. You hand Gray cats, but the pair is gone. Blocking c1 yourself fails: a cat on b4 pushes b3 down to b2 and leaves four threats.'},
  {ch:'Tempo',mode:'intro',title:'Make Gray spend moves',
   intro:'Every threat costs Gray a move, and sometimes a cat. What can you do with that?'},
  {ch:'Tempo',discover:1,title:'Run Gray out of cats',n:3,goal:'win',you:['E4','E2'],them:['e5','f4'],pool:[[3,3],[5,1]],firstKeys:['35|1|'],
@@ -1867,6 +1908,9 @@ const LESSONS=[
  {ch:'Tempo',discover:1,title:'Run Gray out of two cats',n:4,goal:'win',you:['B5','D4','B2','f6'],them:['D3'],pool:[[2,2],[5,2]],firstKeys:['0|1|'],
   intro:'Gray holds two cats. Win in 4.',
   after:'a6 boops b5 into c4, next to d4: only a cat can push that pair apart, so Gray spends one. b5 makes the next threat, and Gray’s last cat goes to d6. Now e4 makes two threats, and kittens can’t push cats. Each threat that only a cat can stop costs Gray one, as long as you don’t boop Gray’s cats off the bed.'},
+ {ch:'Tempo',discover:1,title:'The kitten ladder',n:5,goal:'win',vcf:1,you:['E3','D2'],them:['F4','d3','c1'],pool:[[5,1],[5,0]],firstKeys:['26|0|'],
+  intro:'Gray has no cats, and one kitten blocks your cats. Win in 5: every move must threaten.',
+  after:'c2 boops Gray’s kitten off c1, so Gray has to block c1 again, and its kitten pushes yours up the c-file. Do it again, and again: the third kitten makes c2–c3–c4, which graduates. Four cats in hand make a double threat. A disarmed Gray can only block with kittens, and every kitten you boop it with stays on the bed.'},
  {ch:'Tempo',discover:1,title:'Defend with a threat',mode:'defend',goal:'win',you:['D5','e5','B3','b2'],them:['D4','F4','C3','E2','d1'],pool:[[2,2],[1,2]],
   intro:'Gray wins with c5, and blocking just moves the threat to b4. Survive.',
   after:'d3 knocks e2 to f1 and threatens e2. When blocking fails, attack.'},
@@ -1914,17 +1958,17 @@ const LESSONS=[
  {ch:'Strategy',mode:'intro',title:'Beyond the next move',
   intro:'Tactics win positions; strategy decides who gets them. These are strong tendencies from engine games, not laws.'},
  {ch:'Strategy',mode:'intro',title:'Moving first counts',
-  intro:'Between strong players, moving first is a real edge: Expert-level Grays won 62% of their games when they moved first. Where the first kitten goes matters less than it seems; what matters is getting your pieces in contact.'},
+  intro:'Moving first counts, and more as play gets stronger: between equal top-level Grays the first player won 62%, at middle levels 55%, and between beginners it’s close to even. Start off the edge: in Expert-vs-Expert games, a first kitten on an inner square let the first player score 59%, and on an edge square 51%. Alpha Max opens in the center.'},
  {ch:'Strategy',mode:'intro',title:'Graduating first isn’t winning',
-  intro:'Between evenly matched Grays, the side that graduated first won only 60% of games, and between Expert-level Grays it was a coin flip. A cat counts for what it does next: cash in edge kittens, and graduate center kittens when the cats will be useful soon.'},
- {ch:'Strategy',mode:'intro',title:'Stay on the bed, stay in touch',
-  intro:'Cats work on the bed: a center cat is worth about two in hand. Keep pieces in contact. A quiet move that touches your pieces is rarely wrong.'},
+  intro:'Between evenly matched beginners, graduating first led to a win 70% of the time; at middle levels 59%; between top-level Grays 49%, a coin flip. The first graduation usually comes around each side’s 7th or 8th move. A cat counts for what it does next: cash in edge kittens, and graduate center kittens when the cats will be useful soon.'},
+ {ch:'Strategy',mode:'intro',title:'Cats work on the bed',
+  intro:'A cat on a center square is worth nearly two in hand: about 1.8 times as much in engine games. Squares matter more for kittens: a center kitten is worth about twice an edge kitten, while a center cat is worth about 1.5 times an edge cat.'},
  {ch:'Strategy',mode:'intro',title:'A pair needs a cat behind it',
-  intro:'A pair needs a cat in hand to finish it: an extra cat pair won 79% of the time with one, 46% without. Keep a cat in hand while you build.'},
+  intro:'An extra open pair of cats is only worth something with a cat in hand to finish it. With one, the side ahead in pairs won 61% between beginners and about half the time between top-level Grays; without one, 50% and 41%. Keep a cat in hand while you build.'},
  {ch:'Strategy',mode:'intro',title:'Cats when Gray has none',
-  intro:'While Gray has no cat in hand, every open pair of cats wins. Spend Gray’s cats, and don’t boop them off the bed.'},
- {ch:'Strategy',mode:'intro',title:'The eight-cat win is real',
-  intro:'Up to a quarter of engine games ended with all 8 cats on the bed. Against a cat-heavy Gray, keep booping cats off and keep graduating.'},
+  intro:'While Gray has no cat in hand, an open pair of cats is a strong threat, not a sure win: its side won 67–77% of engine games from there, and 74–85% with the move and a cat in hand. Spend Gray’s cats, and don’t boop them off the bed.'},
+ {ch:'Strategy',mode:'intro',title:'When every piece is a cat',
+  intro:'In 20–30% of engine games one side had all 8 of its pieces as cats at some point, but only about 3% ended by the all-8-cats rule: usually a line of three came first. Against a cat-heavy Gray, keep booping cats off and keep graduating.'},
 ];
 
 // ===== Drill generator =====
@@ -2241,7 +2285,7 @@ function ygHabits(R){const on=(r,c)=>r>=0&&r<6&&c>=0&&c<6;
     if(s.pool[me][0]>0&&s.pool[me][1]>0){h.both++;if(p.m.cat)h.cat++;}}}
   const pc=(a,b)=>b?Math.round(100*a/b):0,cards=[];const Y=H.you,G=H.gray;
   if(Y.pairs>=10&&G.pairs>=5&&pc(Y.backed,Y.pairs)+12<=pc(G.backed,G.pairs))
-    cards.push(`<b>Keep a cat behind your pairs</b> <span class="hb-num">you ${pc(Y.backed,Y.pairs)}% · Gray ${pc(G.backed,G.pairs)}%</span><small>An extra pair wins 79% with a cat in hand, 46% without.</small>`);
+    cards.push(`<b>Keep a cat behind your pairs</b> <span class="hb-num">you ${pc(Y.backed,Y.pairs)}% · Gray ${pc(G.backed,G.pairs)}%</span><small>An extra pair scores 51–61% with a cat in hand to finish it, 41–50% without.</small>`);
   if(Y.both>=12&&G.both>=8&&pc(Y.cat,Y.both)>=pc(G.cat,G.both)+15)
     cards.push(`<b>Cats spent early</b> <span class="hb-num">you ${pc(Y.cat,Y.both)}% · Gray ${pc(G.cat,G.both)}%</span><small>A cat in hand finishes a pair.</small>`);
   if(Y.moves>=40&&pc(Y.edge,Y.moves)>=pc(G.edge,G.moves)+10)
@@ -3124,8 +3168,8 @@ function forcingMove(s,goal){const ms=genMoves(s);const w=ms.find(m=>succ(m,goal
 // Gray's reply in a lost position, chosen to show why the pattern works: a try that pushes the solver's pieces (an attempt
 // to break the shape) comes before a plain block; among those, the one that leaves the fewest finishing squares
 // 2.9: in longer lines, Gray holds out as long as it can: a reply that loses sooner than the lesson's count isn't Gray's best
-function holdOutReply(s,left,goal){if(left<=2)return null;const ok=[];
-  for(const r of genMoves(s)){if(r.win)return r;if(genMoves(r.s).some(w=>succ(w,goal)))continue;if(left-2>=2&&forcedG(r.s,left-2,goal))continue;ok.push(r);}
+function holdOutReply(s,left,goal,FG){if(left<=2)return null;FG=FG||forcedG;const ok=[];
+  for(const r of genMoves(s)){if(r.win)return r;if(genMoves(r.s).some(w=>succ(w,goal)))continue;if(left-2>=2&&FG(r.s,left-2,goal))continue;ok.push(r);}
   if(!ok.length)return null;const st=stubbornReply(s,goal).r;const hit=ok.find(r=>st&&r.cell===st.cell&&r.cat===st.cat);if(hit)return hit;
   // 2.9: otherwise the reply that leaves you the fewest winning moves, then the one Gray's evaluation likes best (not the first square on the board)
   const keep=DEADLINE;DEADLINE=Date.now()+2000;let best=null,bc=Infinity,timed=false;
@@ -3421,7 +3465,7 @@ const W3_BRIDGES=[{"id": "w3-boop-blocker", "key": "boop-blocker", "name": "Boop
 const DEF_BOTH=[{"id": "both-push", "name": "Push both", "rule": "Gray’s two threats share a cat. Push that cat and both lines break.", "why": "One push moves the cat both threats need. That’s why, as the attacker, you want it patched, walled, or Gray out of cats.", "ex": {"before": ".......C.....XX.X..........C........", "move": 20, "after": "......XCX.......X...C.............C.", "wins": [12, 15, 17]}, "n": 150}, {"id": "both-cross", "name": "Block the crossing", "rule": "Find the square both threats need: one threat’s finishing square sits on the other threat’s line.", "why": "One piece there stops both. As the attacker, check that your two threats don’t cross.", "ex": {"before": "..X....CX.......C.C.X........C......", "move": 14, "after": "..X....CX.....k.C.C.X........C......", "wins": [14, 26]}, "n": 145}, {"id": "both-plug", "name": "Plug the other hole", "rule": "Block or break one threat, and let the same move boop a piece onto the other threat’s finishing square.", "why": "Here the block on b3 pushes your cat from c3 onto d3, Gray’s other finishing square. The booped piece, yours or Gray’s, fills the second hole. As the attacker, look at what Gray’s block would push before you call it two threats.", "ex": {"before": "....C...X...X.....k.C..XC.X.C..XCX..", "move": 19, "after": "....C...X..........C.C.X..X.C..XCX..", "wins": [19, 21]}, "n": 53}, {"id": "both-counter", "name": "Counterattack", "rule": "Make a threat of your own. Gray has to answer it before it can carry on.", "why": "Your threat buys a move: Gray’s answer can’t also continue its attack, so use the extra move to defend or threaten again. About one save in five is a counter-threat, and against a Full bed it’s often the only one. Now and then Gray’s forced answer spoils its own attack, or even loses.", "ex": {"before": "..XC..C....X.X.X.......X.C..........", "move": 4, "after": "..XCC.C......X.X.......X.C..........", "wins": []}, "n": 51}];
 const W3_FIRST=[{"id": "w3-one", "name": "One threat", "share": 0.35, "rule": "Make one threat. Gray has to block it, and the block can’t stop the two threats you make next.", "why": "A single threat leaves Gray one answer: a block on that square. Here c3 boops d2 away and threatens d2 itself. Gray has no cats, so its only answer is a kitten there, and a4 then makes an Open pair · Disarmed on the other side of the bed.", "ex": {"before": "......XX.X...C.........CX..X........", "move": 20, "mid": "......XX.X...C......C..CX..x......X.", "reply": 27, "follow": 12, "hand": {"gray": 0}}}, {"id": "w3-several", "name": "Two threats, one answer", "share": 0.45, "rule": "Make two threats Gray can still answer with one move. That move is forced, so build your next two threats around it.", "why": "This is the defense section in reverse: Gray finds the one move that stops all your threats, but it’s the only move. Here e2 threatens c6, c3 and d3. Gray’s only answer is a cat on b4, which pushes a5 off the bed and your other cats to d6 and d4, and e1 then makes an Open pair · Patch.", "ex": {"before": "......C.C............C..............", "move": 28, "mid": "...C.........X.C............C.......", "reply": 13, "follow": 34}}, {"id": "w3-quiet", "name": "Quiet move", "share": 0.2, "rule": "Threaten nothing yet, but build a shape where every reply Gray has leaves you a win in 2.", "why": "Gray gets a free move, and no move is good enough. Here d4 boops Gray’s cat to f6 and your d3 cat to d2, leaving cats on d6, d4, d2 and b3. There’s no threat yet, but all 46 of Gray’s replies let you make two threats, most often an Open pair · Patch. Quiet wins are the hardest to see.", "ex": {"before": "...C......X........C.C..............", "move": 15, "after": "...C.X.........C...C.......C........"}}];
 const W3_THREAT={pair:'a pair threat',gap:'a gap threat',boop:'a boop threat',several:'two threats Gray can answer with one move',quiet:'a quiet move'};
-function win3Of(s,m1){const me=s.turn,gr=1-me,mc=me===0?2:-2;const t=clone(m1.s);t.turn=me;const ws=genMoves(t).filter(w=>w.win);const W=new Set(ws.map(w=>w.cell));
+function win3Of(s,m1,pref){const me=s.turn,gr=1-me,mc=me===0?2:-2;const t=clone(m1.s);t.turn=me;const ws=genMoves(t).filter(w=>w.win);const W=new Set(ws.map(w=>w.cell));
   // the first threat: what you'd finish if Gray ignored it (a pair end, a gap, or a cat booped into line)
   let threat='quiet';if(W.size>=2)threat='several';else for(const w of ws){const L=CL.W3.find(Q=>Q.every(i=>w.s.b[i]===mc));if(!L){threat='pair';break;}const had=L.filter(i=>i!==w.cell&&t.b[i]===mc);
     const k=had.length<2||!L.includes(w.cell)?'boop':L[1]===w.cell?'gap':'pair';if(k==='pair'){threat='pair';break;}if(threat==='quiet'||k==='gap')threat=k;}
@@ -3431,7 +3475,9 @@ function win3Of(s,m1){const me=s.turn,gr=1-me,mc=me===0?2:-2;const t=clone(m1.s)
     const ps=patternsOf(r.s,f).filter(k=>k!=='zugzwang');const main=ps[0]||null;const tt=threatsOf(r.s,f);
     const fm=place(r.s,f.cell,!!f.cat).moves;
     const b=fm.some(([x])=>x===r.cell)?'boop-blocker':tt&&tt.walls.includes(r.cell)?'blocker-wall':m1.s.pool[gr][1]>0&&r.s.pool[gr][1]===0&&tt&&tt.reasons.includes('disarmed')?'disarm':'elsewhere';
-    tally[b]=(tally[b]||0)+1;if(main)pats[main]=(pats[main]||0)+1;}
+    tally[b]=(tally[b]||0)+1;if(main)pats[main]=(pats[main]||0)+1;
+    // 2.11: when the caller knows Gray's answer (a puzzle's hints), describe that line, not the most common one
+    if(pref&&r.cell===pref.cell&&!!r.cat===!!pref.cat&&mkey(r)===mkey(pref))return {threat,bridge:'w3-'+b,pattern:main};}
   if(!n)return null;const PRI=['boop-blocker','blocker-wall','disarm','elsewhere'];
   const bridge=Object.entries(tally).sort((a,b)=>b[1]-a[1]||PRI.indexOf(a[0])-PRI.indexOf(b[0]))[0][0];const pt=Object.entries(pats).sort((a,b)=>b[1]-a[1])[0];
   return {threat,bridge:'w3-'+bridge,pattern:pt?pt[0]:null};}
@@ -4272,7 +4318,7 @@ function hintLadder(P){const def=P.def,s=P.start,defend=def.mode==='defend';cons
   if(defend){const pass=clone(s);pass.turn=1;A0=mirror(pass);DEADLINE=Date.now()+1500;try{m=forcedG(A0,2,'win')||genMoves(A0).find(x=>x.win)||null;}catch(e){if(e!==TIMEOUT)throw e;}DEADLINE=Infinity;who='Gray’s ';}
   else{const c=def.firstKeys?genMoves(s).filter(x=>def.firstKeys.includes(mkey(x))):P.ensureWins();m=(c||[]).find(x=>!x.opt)||(c||[])[0]||null;}
   if(!m)return steps;
-  if(!defend&&(def.n||2)===3){let w=null;DEADLINE=Date.now()+4000;try{w=win3Of(s,m);}catch(e){if(e!==TIMEOUT)throw e;}DEADLINE=Infinity;
+  if(!defend&&(def.n||2)===3){let w=null;DEADLINE=Date.now()+4000;try{const gr=holdOutReply(m.s,3,'win')||stubbornReply(m.s,'win').r;w=win3Of(s,m,gr);}catch(e){if(e!==TIMEOUT)throw e;}DEADLINE=Infinity;
     if(w){const Bw=famById(w.bridge),Pw=w.pattern&&famById(w.pattern);
       if(!def.nameKnown)steps.push({text:`Win in 3: ${Bw.name}`,name:true});
       steps.push({text:w.threat==='quiet'?'First, a quiet move: no threat yet, but every Gray reply loses':w.threat==='several'?'First, two threats: Gray’s only answer is one move that stops both':`First, ${W3_THREAT[w.threat]} that Gray must answer`});
@@ -4547,11 +4593,12 @@ function teachSay(id,hits){const T=TEACH[TEACH_IDS.indexOf(id)];
 const TEACH_KEY='boop-teach-v1',TEACH_LIMIT=10,TEACH_MAX=40;
 class TeachGame{
   constructor(root){this.root=root;
-    root.innerHTML=`<div class="board-wrap"><div class="tg-top"><p class="tg-mission"></p><p class="tg-did" hidden></p><p class="tg-say" aria-live="polite"></p></div><p class="opp"></p><div class="bv"></div><div class="tray"></div></div>
+    root.innerHTML=`<div class="board-wrap"><div class="tg-top"><p class="tg-mission"></p><p class="tg-say" aria-live="polite"></p></div><p class="opp"></p><div class="bv"></div><div class="tray"></div></div>
       <div class="side"><div class="chooser"></div><ol class="tg-list" aria-label="Missions"></ol><div class="tg-end" hidden></div>
       <div class="actions"><button class="btn ghost small" data-g="restart">Start over</button></div></div>`;
     const q=x=>root.querySelector(x);this.q=q;
     this.view=new BoardView(q('.bv'));this.tray=makeTray(q('.tray'),()=>this.view.s);
+    q('.tray').addEventListener('click',()=>setTimeout(()=>this.pieceHint()));
     this.view.rules=true;this.view.quiet=true;this.view.preview=()=>this.busy||this.over||this.view.s.turn!==0?null:this.tray.sel==='cat';
     this.view.onCell=i=>this.click(i);this.view.onPhase=(ph,o)=>this.phase(ph,o);
     q('[data-g=restart]').onclick=()=>this.start();
@@ -4566,18 +4613,25 @@ class TeachGame{
     Object.assign(this,{done:new Set(d.done),deferred:new Set(d.deferred),target:d.target,onT:d.onT,missed:d.missed,plies:d.plies,full:d.full,eight:d.eight,two:!!d.two,over:false,plan:null,busy:false});
     const s=newState(0);s.b=Int8Array.from(d.s.b);s.pool=d.s.pool;s.turn=0;this.view.setState(s);this.tray.reset();
     this.say(d.say||'Welcome back. Your move.');this.turn();return true;}
-  say(t){this.sayText=t;this.q('.tg-say').textContent=t;}
+  say(t){this.sayText=t;const el=this.q('.tg-say');el.classList.remove('done');el.textContent=t;}
   async phase(ph,o){const S=this.step;if(!S)return;const late=['grad','mixed','two','win'];
     const ids=ph==='placed'?S.pred.filter(id=>!late.includes(id)):TEACH_IDS.filter(id=>late.includes(id)&&!this.done.has(id)&&teachDet(id,S.before,S.i,S.cat,S.t,S.R,S.ev,o||null));
     for(const id of ids){if(this.done.has(id))continue;this.done.add(id);this.deferred.delete(id);S.shown.push(id);
       this.sync();const li=this.q(`.tg-list li:nth-child(${TEACH_IDS.indexOf(id)+1})`);if(li)li.classList.add('just');
-      this.did(TEACH_DID[id]);await sleep(T?2100:0);}}
-  did(t){const el=this.q('.tg-did');el.hidden=!t;el.textContent=t||'';}
+      this.did(TEACH_DID[id]);await sleep(this.readMs(TEACH_DID[id]));}}
+  // what your move just did: shown in Gray's box, green, until Gray moves
+  did(t){if(!t)return;const el=this.q('.tg-say');el.classList.add('done');el.textContent=t;}
+  readMs(t){return T?Math.min(3400,Math.max(1800,t.length*38)):0;}
   sync(){this.tray.update();this.q('.opp').innerHTML=oppHTML(this.view.s);
     const n=TEACH_IDS.indexOf(this.target)+1,T=TEACH[n-1];
     this.q('.tg-mission').innerHTML=this.over?'':`<span class="tg-n">Mission ${n} of ${TEACH.length}</span> ${T.m}`;
     this.q('.tg-list').innerHTML=TEACH.map(x=>{const st=this.done.has(x.id)?'done':this.deferred.has(x.id)?'later':x.id===this.target&&!this.over?'now':'';
       return `<li class="${st}"><span class="tg-ck" aria-hidden="true">${st==='done'?'✓':''}</span>${x.m}${st==='later'?' <small>(after the game)</small>':''}</li>`;}).join('');}
+  // when every move that shows the mission needs the other piece, point at its button until it's picked
+  pieceHint(){const tr=this.q('.tray');tr.querySelectorAll('.tg-point').forEach(b=>b.classList.remove('tg-point'));
+    const h=this.req||this.hits||[];if(this.over||this.busy||this.view.s.turn!==0||!h.length)return;
+    const want=h.every(x=>x.cat)?'cat':h.every(x=>!x.cat)?'kit':null;if(!want||this.tray.sel===want)return;
+    const b=tr.querySelector(`[data-t=${want}]`);if(b){b.dataset.name=want==='cat'?'Cat':'Kitten';b.classList.add('tg-point');}}
   // the player's turn: mark the squares when Gray asks for a move, or after a couple of missed chances
   turn(){this.sync();this.view.clearMarks();this.req=null;if(this.over)return;
     const s=this.view.s;this.hits=teachHits(s,this.target);
@@ -4586,12 +4640,12 @@ class TeachGame{
         this.say(`Let me help. Place a ${p.cat?'cat':'kitten'} on the marked square, and I’ll show you why.`);}}
     else if(this.hits.length&&this.missed>=2){for(const h of this.hits)this.view.mark(h.cell,'m-guess');
       if(this.missed>=4){this.req=this.hits.map(h=>({cell:h.cell,cat:h.cat}));this.say(`Try one of the marked squares${this.hits.every(h=>h.cat)?' with a cat':this.hits.every(h=>!h.cat)?' with a kitten':''}.`);}}
-    this.save();}
+    this.pieceHint();this.save();}
   async click(i){const s=this.view.s;if(this.busy||this.over||s.turn!==0||s.winner>=0||s.b[i])return;const cat=this.tray.sel==='cat';
     if(this.req){const ok=this.req.find(r=>r.cell===i);if(!ok){this.view.toast('Try a marked square');return;}
       if(ok.cat!==cat&&!this.req.some(r=>r.cell===i&&r.cat===cat)){this.view.toast(ok.cat?'Tap Cat first':'Use a kitten');return;}}
     if(this.tray.blocked())return;
-    this.busy=true;this.view.clearMarks();const before=clone(s),ev=moveEvents(before,i,cat),{t}=place(before,i,cat),R=resolutions(t);
+    this.busy=true;this.view.clearMarks();this.pieceHint();const before=clone(s),ev=moveEvents(before,i,cat),{t}=place(before,i,cat),R=resolutions(t);
     // one move that completes several missions is explained one step at a time, as it happens on the bed
     const pred=TEACH_IDS.filter(id=>!this.done.has(id)&&teachDet(id,before,i,cat,t,R,ev));
     this.step=pred.length>=2?{before,i,cat,t,R,ev,pred,shown:[]}:null;
@@ -4600,22 +4654,25 @@ class TeachGame{
     for(const id of TEACH_IDS)if(!this.done.has(id)&&teachDet(id,before,i,cat,t,R,ev,m.opt)){this.done.add(id);this.deferred.delete(id);fresh.push(id);}
     if(m.opt&&m.opt.kind==='one')this.full=true;if(m.win&&!R.winLine)this.eight=true;if(!R.win&&R.opts.filter(o=>o.kind==='line').length>=2)this.two=true;
     if(had&&!this.done.has(this.target))this.missed++;this.plies++;this.plan=null;
-    let line=step&&step.shown.length?fresh.filter(id=>!step.shown.includes(id)).map(id=>TEACH_DID[id]).join(' ')||TEACH_DID[step.shown[step.shown.length-1]]:fresh.length?fresh.map(id=>TEACH_DID[id]).join(' '):'';
-    if(m.opt&&m.opt.kind==='one')line+=' All 8 of your pieces were on the bed, so one came back. A kitten comes home as a cat.';
+    // each explanation gets its own turn in the box, long enough to read
+    const msgs=fresh.filter(id=>!(step&&step.shown.includes(id))).map(id=>TEACH_DID[id]);
+    if(m.opt&&m.opt.kind==='one')msgs.push('All 8 of your pieces were on the bed, so one came back. A kitten comes home as a cat.');
     if(this.done.has(this.target)||++this.onT>TEACH_LIMIT){if(!this.done.has(this.target))this.deferred.add(this.target);this.onT=0;this.missed=0;this.target=this.open()[0]||'win';}
-    this.did(line.trim());this.sync();
+    this.sync();
     if(m.win){this.end(true);return;}
+    for(const t of msgs){this.did(t);await sleep(this.readMs(t));}
     if(this.plies>=TEACH_MAX*2){this.end(false);return;}
-    await sleep(line?1100*T+300:500*T+150);
-    await this.gray(line);}
+    if(!msgs.length)await sleep(step&&step.shown.length?300*T:500*T+150);
+    await this.gray();}
   async gray(prev){const s=this.view.s,g=teachGray(s,this.target,this.open());if(!g){this.busy=false;this.turn();return;}
     const r=await playMove(this.view,g.cell,g.cat,g.opt);if(r.aborted){this.busy=false;return;}this.plies++;
     let line='';
-    if(g.opt&&g.opt.kind==='one'){this.full=true;line='All 8 of my pieces were on the bed, so I took one back. A kitten comes home as a cat. ';}
+    if(g.opt&&g.opt.kind==='one'){this.full=true;line='All 8 of mine were on the bed, so one came back to my hand as a cat. ';}
     else if(g.opt&&g.opt.kind==='line')line='My three in a row graduated, so I get cats too. ';
     const mine=WINDOWS.some(w=>w.every(c=>r.s.b[c]>0)&&!w.every(c=>s.b[c]>0));
-    if(mine&&!this.seenWait){this.seenWait=true;line+='I pushed your pieces into a line. It graduates after your next move, if it’s still there. ';}
-    line+=g.k?teachSay(this.target,teachHits(r.s,this.target)):'Your move.';
+    if(mine&&!this.seenWait&&!line){this.seenWait=true;line+='I pushed your pieces into a line. It graduates after your next move, if it’s still there. ';}
+    // keep it to what fits above the board: news first, then the setup if there's room
+    const setup=g.k?teachSay(this.target,teachHits(r.s,this.target)):'Your move.';line+=line&&line.length+setup.length>190?'Your move.':setup;
     this.say(line);this.busy=false;this.turn();}
   end(won){this.over=true;this.busy=false;this.view.clearMarks();try{localStorage.setItem('boop-tut-done','1');}catch(e){}
     const rest=[...TEACH_IDS.filter(id=>!this.done.has(id)&&id!=='place')];if(!this.two)rest.push('two');if(!this.full)rest.push('full');if(!this.eight)rest.push('eight');
@@ -4634,7 +4691,7 @@ class TeachGame{
     box.scrollIntoView({block:'nearest',behavior:REDUCED?'auto':'smooth'});}
 }
 // ===== Version & feedback =====
-const APP_VERSION='2.10';
+const APP_VERSION='2.11';
 // Leave empty to auto-detect from a github.io address (USERNAME/USERNAME.github.io); set to 'owner/repo' to override
 const FEEDBACK_REPO='';
 (function(){
@@ -4686,7 +4743,7 @@ const lessonNav=document.getElementById('lesson-nav');
 document.getElementById('lesson-menu-btn').onclick=()=>setLessonMenu(lessonNav.hidden);
 const LS_KEY='boop-lessons-v1';let LDONE=(()=>{try{return JSON.parse(localStorage.getItem(LS_KEY))||[];}catch(e){return [];}})();
 // 2.9: lessons were renamed for discovery (a title no longer gives the answer away); solved lessons keep their ticks
-{const R={"The opening is flexible": "Moving first counts", "Race to the first graduation": "Graduating first isn’t winning", "Diagonal": "Two patches", "A point": "A V", "An angle": "A wedge", "An angle, no cats": "A wedge, no cats", "Ends hold, gaps split": "Make a line", "Backed gaps work": "The same gap again", "Slide into an open pair": "Two ends", "The push-in threat": "Into the gap", "Boop, don’t block": "Stop the graduation", "Trade graduations": "An open kitten pair", "The graduation trap": "Gray will graduate", "Reading your boop": "Threats at an angle", "Attack: Doorway · Patch": "A corner", "Attack: V · Patch": "A V", "Attack: Wedge · Patch": "A wedge", "Attack: Doorway · Disarmed": "A corner, no cats", "Attack: Wedge · Disarmed": "A wedge, no cats", "Attack: The Y": "More than two", "Finish the Y": "One cat off", "Attack: Poisoned graduation": "A block that backfires", "Blocks that graduate": "Find the bad block", "Attack: Full bed": "All eight", "Why patterns": "Messier boards", "Two pairs: one move, two jobs": "One move, two jobs", "Walls do the work": "Gray’s pieces nearby", "Gray’s pieces are walls": "Surrounded", "Two threats, one pair": "Not that one", "A patch on a diagonal": "Two patches", "Patterns with kittens": "Kittens only", "The kitten Y": "Kitten shapes", "Spot it a move early": "Now Gray attacks", "Stop Open pair · Patch": "One move early", "Stop Doorway · Patch": "One move early, again", "Stop the Y": "Too many squares", "Stop Two fronts": "Far apart", "Answer both: block the crossing": "Two threats: c4 and c2", "Answer both: plug the other hole": "Two threats: b3 and d3", "Answer both: push the shared cat": "Three finishing squares", "Block, then poison": "Two blocks", "The quiet move": "Nothing threatened", "Fill the gap with a kitten": "A line now", "Attack: Kitten, not cat": "Clear the way", "Reload": "Your last cat", "Zugzwang": "Nothing to say", "Attack: Open pair · Disarmed": "No cat to push with", "Attack: Open pair · Patch": "Add a patch", "Attack: Two fronts": "More threats than answers"};const before=LDONE.join('|');LDONE=[...new Set(LDONE.map(t=>R[t]||t))];if(LDONE.join('|')!==before){try{localStorage.setItem(LS_KEY,JSON.stringify(LDONE));}catch(e){}}}
+{const R={"Stay on the bed, stay in touch": "Cats work on the bed", "The eight-cat win is real": "When every piece is a cat", "The opening is flexible": "Moving first counts", "Race to the first graduation": "Graduating first isn’t winning", "Diagonal": "Two patches", "A point": "A V", "An angle": "A wedge", "An angle, no cats": "A wedge, no cats", "Ends hold, gaps split": "Make a line", "Backed gaps work": "The same gap again", "Slide into an open pair": "Two ends", "The push-in threat": "Into the gap", "Boop, don’t block": "Stop the graduation", "Trade graduations": "An open kitten pair", "The graduation trap": "Gray will graduate", "Reading your boop": "Threats at an angle", "Attack: Doorway · Patch": "A corner", "Attack: V · Patch": "A V", "Attack: Wedge · Patch": "A wedge", "Attack: Doorway · Disarmed": "A corner, no cats", "Attack: Wedge · Disarmed": "A wedge, no cats", "Attack: The Y": "More than two", "Finish the Y": "One cat off", "Attack: Poisoned graduation": "A block that backfires", "Blocks that graduate": "Find the bad block", "Attack: Full bed": "All eight", "Why patterns": "Messier boards", "Two pairs: one move, two jobs": "One move, two jobs", "Walls do the work": "Gray’s pieces nearby", "Gray’s pieces are walls": "Surrounded", "Two threats, one pair": "Not that one", "A patch on a diagonal": "Two patches", "Patterns with kittens": "Kittens only", "The kitten Y": "Kitten shapes", "Spot it a move early": "Now Gray attacks", "Stop Open pair · Patch": "One move early", "Stop Doorway · Patch": "One move early, again", "Stop the Y": "Too many squares", "Stop Two fronts": "Far apart", "Answer both: block the crossing": "Two threats: c4 and c2", "Answer both: plug the other hole": "Two threats: b3 and d3", "Answer both: push the shared cat": "Three finishing squares", "Block, then poison": "Two blocks", "The quiet move": "Nothing threatened", "Fill the gap with a kitten": "A line now", "Attack: Kitten, not cat": "Clear the way", "Reload": "Your last cat", "Zugzwang": "Nothing to say", "Attack: Open pair · Disarmed": "No cat to push with", "Attack: Open pair · Patch": "Add a patch", "Attack: Two fronts": "More threats than answers"};const before=LDONE.join('|');LDONE=[...new Set(LDONE.map(t=>R[t]||t))];if(LDONE.join('|')!==before){try{localStorage.setItem(LS_KEY,JSON.stringify(LDONE));}catch(e){}}}
 {const RENAMED={'Attack: Open pair when Gray is out of cats':'Attack: Open, disarmed pair','Attack: Patched pair':'Attack: Open, patched pair','Attack: Semi-open patched pair':'Attack: Semi-open, patched pair',
   'Attack: Walled patched pair':'Attack: Open, walled pair','Stop the Patched pair':'Stop the open, patched pair','Stop the Semi-open patched pair':'Stop the semi-open, patched pair','Attack: Open, full bed pair':'Attack: Full bed','Attack: Open, disarmed pair':'Attack: Open pair · Disarmed','Stop the open, patched pair':'Stop Open pair · Patch','Stop the semi-open, patched pair':'Stop Doorway · Patch','Stop the Two pairs':'Stop Two fronts','Attack: Forced block':'Attack: Poisoned graduation','Attack: Two pairs':'Attack: Two fronts','Attack: Semi-open, half patched pair':'Attack: Doorway · Patch','Attack: Semi-open, full bed pair':'Attack: Full bed','Build the square':'Walls do the work','The Zigzag':'Three ideas at once','The Corner patch':'A patch on a diagonal','Same shapes, early game':'Patterns with kittens','Why shapes':'Why patterns','Shapes in real positions':'Patterns in real positions'};   // 2.6: families became patterns
   const n=LDONE.map(t=>RENAMED[t]||t).filter((t,i,a)=>a.indexOf(t)===i);if(n.join('|')!==LDONE.join('|')){LDONE=n;try{localStorage.setItem(LS_KEY,JSON.stringify(LDONE));}catch(e){}}}
@@ -4886,7 +4943,7 @@ function openSettings(){let d=document.getElementById('settings-dlg');if(d)d.rem
       <details class="set-parts"><summary>Reset part of your data</summary><div class="set-btns set-reset-list">${RESETS.map(r=>`<button class="btn small ghost" data-reset="${r.id}">${r.label}</button>`).join('')}</div></details>
       <div class="set-danger"><button class="btn small danger" data-act="reset">Reset everything</button></div>
     </section>
-    <div class="set-foot"><button class="btn" data-act="close">Done</button></div>`;
+    <div class="set-foot"><a class="btn ghost set-about" href="./about" target="_blank" rel="noopener">What is boop.tool?</a><button class="btn" data-act="close">Done</button></div>`;
   document.body.appendChild(d);const msg=d.querySelector('.set-msg'),say=t=>{msg.textContent=t;};
   d.querySelector('[data-act=speed]').onclick=()=>{d.close();d.remove();openSpeedTest();};
   d.querySelectorAll('[data-rvmode]').forEach(c=>c.onchange=()=>{if(c.checked){SETTINGS.review=c.dataset.rvmode;saveSettings();}});
@@ -4928,5 +4985,7 @@ function confirmIn(d,text,yes,onYes){let c=d.querySelector('.set-confirm');if(c)
   c.innerHTML=`<p>${text}</p><div class="set-btns"><button class="btn small danger">${yes}</button><button class="btn small ghost">Cancel</button></div>`;
   d.querySelector('.set-foot').before(c);const [y,n]=c.querySelectorAll('button');y.onclick=onYes;n.onclick=()=>c.remove();n.focus();}
 document.getElementById('settings-btn').onclick=openSettings;
+// time one short Gray search once, a few seconds after opening, to choose the automatic review (see weakDevice)
+setTimeout(measureSpeed,4000);
 
 </script><script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script></body></html>
