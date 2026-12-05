@@ -162,7 +162,8 @@ footer{font-size:14px;color:var(--muted)}
       <ul class="list">
         <li><b>Ranked play</b> keeps Gray close to your strength, so most games are winnable but never easy.</li>
         <li><b>Practice</b> lets you pick any level, with coach marks that point out threats and ask twice before a move that hands Gray a win.</li>
-        <li><b>Pass-and-play</b> and an analysis board for games with a friend.</li>
+        <li><b>Your rank card</b> says what decides games at your level, from looking both ways at Iron to timing graduations at Master, and opens the lesson that practices it.</li>
+        <li><b>Play a friend</b> on one device, or apart by sending each move as a link, plus an analysis board.</li>
       </ul>
     </div>
     <div>
@@ -296,7 +297,7 @@ function board(o){const N=6,S=100,pad=o.pad??22,W=N*S+pad*2;let g=`<svg viewBox=
 
 const steps=[
   {t:'Learn the rules',d:'Play your first game with Gray. It sets up each rule for you to try, draws what every move does, and checks off your missions as you go.',fig:board({pad:10,pieces:[['c3',1,1],['e3',0,1],['c5',0,1]],ring:['c3'],arrows:[['d3','e3'],['c4','c5']],short:46,tags:[['c3','boop!',58]]})},
-  {t:'Lessons',d:'61 short puzzles in 11 chapters, each built around one idea. Make a threat, see how Gray answers, and learn the patterns that win games.',fig:board({pad:10,pieces:[['b4',1],['c4',1],['a6',0]],gold:['a4','d4']})},
+  {t:'Lessons',d:'68 short puzzles in 11 chapters, each built around one idea. Make a threat, see how Gray answers, and learn the patterns that win games.',fig:board({pad:10,pieces:[['b4',1],['c4',1],['a6',0]],gold:['a4','d4']})},
   {t:'Tactics',d:'Every way to win in two moves, as a map: four shapes by three reasons Gray can’t stop them, each with an animated example.',fig:tacticsMini()},
   {t:'Puzzles',d:'Today’s puzzle, sets for each pattern, puzzles from real games, and My mistakes from yours. Hints go one step at a time.',fig:weekMini()},
   {t:'Play and review',d:'Play Gray at your level, then let the review show the moments that decided the game.',fig:board({pad:10,pieces:[['b5',1],['c4',1],['d3',0],['e3',0],['d5',1,1]],gold:['a6']})}];

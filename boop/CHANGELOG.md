@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.13 — 2026-12-05
+
+- **Play a friend by link:** in Friend, tap Play by link. Each move goes out through your phone's share sheet as a link that carries the whole game and your name. Your friend's move plays out on your board when their link arrives, and the Play tab lists your link games.
+- **11 new lessons, and a reordered course:** look both ways, don't hand Gray a graduation, stay in touch, off the bed goes home, eight on the bed, keep a cat in reserve, spot Gray's setup, reload by take-back, lines don't wait, and more. Wins in 3 now comes before Tempo, with a few cuts and merges: 68 lessons in all.
+- **What wins at your rank:** the rank card says what decides games at your level and opens the lesson that practices it. The Your games report compares your missed wins, gifts and cats in hand with players at your rank and the next.
+- **My mistakes holds more:** up to 100 each of wins in 2, wins in 3 and defenses, plus a new Best move kind for early-game moves that were clearly best.
+- **Reviews:** a longer forced loss or win found by the deeper review is now a key moment.
+- **Ready for the move to a new address:** your data can follow you there when it happens.
+
 ## 2.12 — 2026-12-05
 
 - **Reviews show the rules overlay:** stepping through a past game draws dashed arrows for what each move boops, and no game mode stays highlighted while you review.
