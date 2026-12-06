@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4 — 2026-12-06
+
+- **New theme: Cat nap,** borrowed from boop.tool. A stitched navy quilt with napping cats and paw prints, cards with a little paw print, card backs with boop's orange cat (collar and gold bell), and kitten lives. Its celebration boops orange and gray cats and kittens off the table with a spray of paw prints, and cheers "boop!" and "mrrp!" at upgrade level 2. 500 noodles per piece base, 1,785 for the whole theme.
+- Themes can now put a small picture on card faces, and choose their own cheer words.
+
 ## 1.3 — 2026-12-05
 
 - **New theme: Paint bomb.** Neon graffiti: a near-black board splattered with hot magenta, electric cyan, violet and acid-yellow paint, drips and glowing doodles. Dark cards with glowing cyan marker lettering and hot-pink edges, spray-painted card backs, a paint-splat celebration and splat lives. 750 noodles per piece base, 2,680 for the whole theme.
