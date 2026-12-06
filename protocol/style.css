@@ -259,6 +259,27 @@ body {
     padding: 2px 16px;
 }
 
+#reset-button {
+    display: block;
+    margin: 0;
+    padding: 2px 16px;
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    font-size: 18px;
+    font-weight: 100;
+    letter-spacing: inherit;
+    cursor: pointer;
+}
+
+#reset-button:hover,
+#reset-button:focus-visible {
+    background-color: var(--secondary);
+    color: black;
+    outline: none;
+}
+
 .breach-timer-bottom-box {
     width: 100%;
     height: 6px;
