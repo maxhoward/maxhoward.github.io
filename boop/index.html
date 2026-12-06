@@ -469,7 +469,7 @@ ul.legend .lg{margin:0}
 .rfx .ar line{stroke:var(--gold);stroke-width:9;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:rdraw .35s ease-out forwards}
 .rfx .ar path{fill:var(--gold);opacity:0;animation:rfade .2s .3s forwards}
 .rfx .ar.pre line{stroke-dasharray:.06 .05;stroke-dashoffset:0;animation:none;opacity:.8}.rfx .ar.pre path{opacity:.8;animation:none}
-.rfx .orig{fill:none;stroke:var(--gold);stroke-width:4;stroke-dasharray:9 7;opacity:0;animation:rfade .2s .15s forwards}.no-anim .rfx .orig{animation:none;opacity:1}
+.rfx .orig{fill:none;stroke:var(--gold);stroke-width:4;stroke-dasharray:9 7;opacity:0;animation:rfade .09s forwards}.no-anim .rfx .orig{animation:none;opacity:1}
 .rfx .stop line{stroke:var(--danger);stroke-width:9;stroke-linecap:round}
 .rfx .stop{animation:rfadeout .2s ease-in .55s forwards}@keyframes rfadeout{to{opacity:0}}
 .rfx .gline{stroke:var(--gold);stroke-width:16;stroke-linecap:round;opacity:.85;stroke-dasharray:1;stroke-dashoffset:1;animation:rdraw .4s ease-out forwards}
@@ -728,7 +728,7 @@ function makeBoopWasm(bytes){
   let alphaOn=false;const alphaNet=()=>{const raw=Uint8Array.from(atob(ALPHA_PV_B64),c=>c.charCodeAt(0)),u=new Uint16Array(raw.buffer);let o=0;const net={dims:{h1:256,h2:256}};
     const f16=x=>{const s=(x&0x8000)?-1:1,e=(x>>10)&31,m=x&1023;return e===0?s*m*2**-24:s*(1+m/1024)*2**(e-15);};
     for(const k of ['1','1b','2','2b','p','pb','v','vb']){const n=ALPHA_LENS[k],a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=f16(u[o+i]);o+=n;net[k]=a;}return net;};
-  chooseCfg=function(s,cfg){if(cfg.max&&!self.BOOP_SIMD)cfg=Object.assign({},cfg,{sims:20000,reuse:0});
+  const chooseJS=chooseCfg;chooseCfg=function(s,cfg){if(cfg.human)return chooseJS(s,cfg);if(cfg.max&&!self.BOOP_SIMD)cfg=Object.assign({},cfg,{sims:20000,reuse:0});
     if(cfg.alpha&&W.hasAlpha){if(!alphaOn){W.alphaLoad(alphaNet());W.alphaFast(true);alphaOn=true;}
       const r=W.alphaSearch(s,{sims:cfg.sims,c:3.5,fpu:0,leaf:'blend',lambda:0.25,reuse:!!cfg.reuse});return genMoves(s)[r.index];}
     if(cfg.deep){const r=W.chooseDeep(s,cfg,self.HISTORY||[]),m=genMoves(s)[r.index];m.raw=r.raw;return m;}
@@ -924,8 +924,13 @@ const LADDER=[
 // 2.14: weak Gray's random picks skip moves no person would make: a lone piece on the edge, touching nothing (Tommy's report)
 function lonelyMove(s,m){if(m.win)return false;const r=(m.cell/6)|0,c=m.cell%6;if(r>0&&r<5&&c>0&&c<5)return false;let any=false;
   for(let i=0;i<36;i++)if(s.b[i]){any=true;const dr=Math.abs(((i/6)|0)-r),dc=Math.abs(i%6-c);if(dr<=1&&dc<=1)return false;}return any;}
+// 2.15: moves a person would consider: touching a piece, or within two squares of the last move (or anywhere on an empty bed)
+function plausibleMove(s,m,last){if(m.win)return true;if(lonelyMove(s,m))return false;const r=(m.cell/6)|0,c=m.cell%6;let any=false;
+  for(let i=0;i<36;i++)if(s.b[i]){any=true;if(Math.abs(((i/6)|0)-r)<=1&&Math.abs(i%6-c)<=1)return true;}
+  if(!any)return true;return last!=null&&Math.abs(((last/6)|0)-r)<=2&&Math.abs(last%6-c)<=2;}
 function chooseCfg(s,cfg){
   const ms=genMoves(s);
+  if(cfg.human)return chooseHuman(s,cfg,ms);
   for(const m of ms)if(m.win)return m;
   DEADLINE=Date.now()+(cfg.time||4000);NODES=0;NODE_CAP=cfg.nodes;
   for(const m of ms)m.k=-evaluate(m.s)+(m.opt&&m.opt.kind==='line'?200:0);
@@ -942,6 +947,18 @@ function chooseCfg(s,cfg){
   if(cfg.blunder&&Math.random()<cfg.blunder){const ok=ms.slice(0,cfg.topK).filter(m=>(cfg.unsafe||m.raw===undefined||m.raw>-WIN/2)&&!lonelyMove(s,m));if(ok.length)return ok[Math.floor(Math.random()*ok.length)];}
   return (cfg.noise&&ms.find(m=>!lonelyMove(s,m)))||ms[0];
 }
+function chooseHuman(s,cfg,ms){const wins=ms.filter(m=>m.win);if(wins.length&&!(cfg.miss1&&Math.random()<cfg.miss1))return wins[0];
+  const H=self.HISTORY||[],prev=H.length?H[H.length-1]:null;let last=null;if(prev)for(let i=0;i<36;i++)if(!prev.b[i]&&s.b[i]){last=i;break;}
+  let C=ms.filter(m=>!m.win&&plausibleMove(s,m,last));if(!C.length)C=ms.filter(m=>!m.win);if(!C.length)return ms[0];
+  DEADLINE=Date.now()+(cfg.time||4000);NODE_CAP=cfg.nodes;
+  for(const m of C){m.k1=-evaluate(m.s);m.raw=m.k1;}
+  try{if(cfg.d>=2)for(const m of C)m.raw=-negamaxN(m.s,cfg.d-1,-Infinity,Infinity,1);}catch(e){if(e!==TIMEOUT)throw e;}
+  DEADLINE=Infinity;NODE_CAP=Infinity;
+  const safe=cfg.unsafe?C:C.filter(m=>m.raw>-WIN/2);const P=safe.length?safe:C;
+  if(cfg.flaw&&Math.random()<cfg.flaw){let b=P[0];for(const m of P)if(m.k1>b.k1)b=m;return b;}   // looks best one ply deep
+  const T=cfg.temp||0,top=Math.max(...P.map(m=>m.raw));if(!T||top>WIN/2)return P.find(m=>m.raw===top);
+  const w=P.map(m=>Math.exp(Math.max(-50,(Math.max(-WIN/2,m.raw)-top)/T)));let r=Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<P.length;i++){r-=w[i];if(r<=0)return P[i];}return P[0];}
 // continuous strength x in [0, LADDER.length-1]: mix neighboring levels per move
 function quickValue(s){ // side to move's value, searched 2 moves ahead (capped at 250 ms)
   const ms=genMoves(s);if(ms.some(m=>m.win))return WIN;
@@ -966,14 +983,27 @@ function* deepenG(ms,maxD,report){const ctr={n:0};
 // Below Beginner, for the Iron tier: two looser settings (x = -2 and -1). Calibrated on the PC (calibrate.js --weak, 1,500
 // games): about 290 and 200 rating points weaker than Beginner.
 const WEAK=[{d:1,nodes:1e9,noise:300,blunder:0.60,topK:10,unsafe:true},{d:1,nodes:1e9,noise:260,blunder:0.55,topK:8,unsafe:true}];   // 2.14: top 10 and 8 (were 20 and 16)
-function cfgFor(x){if(x<0){const A=[WEAK[0],WEAK[1],LADDER[0]],lo=Math.max(0,Math.floor(x+2)),hi=Math.min(2,lo+1);return Math.random()<(x+2-lo)?A[hi]:A[lo];}
+// 2.15: a more human Gray (plan-human-gray.md). The lab calibrates these; HUMAN.on=false gives 2.14's Gray for the matches.
+// Off in this build until the calibration is in.
+// dx: strength shift by phase in ladder steps (kittens only / middle / 10+ cats owned): a bit stronger early, weaker late.
+// For the search levels up to 7: temp = mistakes chosen by score (softmax, points) from moves a person would consider,
+// not uniform picks; miss1 = chance to overlook a win in 1; flaw = chance to play the move that looks best one ply deep
+// (a good-looking move with a flaw the opponent can punish; Tommy's idea for the middle levels).
+const HUMAN={on:false,dx:[0.5,0,-0.6],
+  lv:{'-2':{temp:140,miss1:0.15},'-1':{temp:120,miss1:0.10},0:{temp:100,miss1:0.06},1:{temp:70,miss1:0.03},2:{temp:55,miss1:0.02},3:{temp:40},4:{temp:20},
+      5:{temp:35,flaw:0.10},6:{temp:20,flaw:0.08},7:{temp:0,flaw:0.06}}};
+function phaseOf(s){let c=s.pool[0][1]+s.pool[1][1];for(let i=0;i<36;i++)if(s.b[i]===2||s.b[i]===-2)c++;return c===0?0:c<10?1:2;}
+function cfgFor(x,s){if(s&&HUMAN.on&&x<8){x=Math.max(-2,Math.min(8,x+HUMAN.dx[phaseOf(s)]*Math.min(1,8-x)));}   // the deep and Alpha levels keep their settings
+  const c=cfgFor0(x);if(!HUMAN.on||c.deep||c.alpha)return c;
+  const k=c===WEAK[0]?'-2':c===WEAK[1]?'-1':String(LADDER.indexOf(c)),h=HUMAN.lv[k];return h?Object.assign({},c,{human:1},h):c;}
+function cfgFor0(x){if(x<0){const A=[WEAK[0],WEAK[1],LADDER[0]],lo=Math.max(0,Math.floor(x+2)),hi=Math.min(2,lo+1);return Math.random()<(x+2-lo)?A[hi]:A[lo];}
   const lo=Math.max(0,Math.min(LADDER.length-1,Math.floor(x))),hi=Math.min(LADDER.length-1,lo+1);
   return Math.random()<(x-lo)?LADDER[hi]:LADDER[lo];}
 
 // 2.9: WebAssembly SIMD (a tiny test module); Alpha Max is offered only with the SIMD engine, which it needs for speed
 const SIMD_OK=(()=>{try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]));}catch(e){return false;}})();
 const PRACTICE_X=[-2,-1,0,0.5,1,2,3,4,5,6,7.5,8,10,11].concat(SIMD_OK?[12]:[]);   // Practice levels: the two Iron settings, the ladder, and half steps (0.5, 7.5) in its two widest gaps
-function levelCfg(level){const x=+String(level).slice(1);return Object.assign({},cfgFor(x),{time:4000});}   // a half step mixes its two neighbors move by move
+function levelCfg(level,s){const x=+String(level).slice(1);return Object.assign({},cfgFor(x,s),{time:4000});}   // a half step mixes its two neighbors move by move
 function chooseAIMove(s,level){
   const i=level&&level[0]==='L'?+level.slice(1):level==='easy'?3:level==='medium'?5:9;
   return chooseCfg(s,Object.assign({},LADDER[Math.max(0,Math.min(LADDER.length-1,i))],{time:4000}));
@@ -1353,13 +1383,17 @@ class BoardView{
       else{const el=this.els.get(id);this.els.delete(id);offEls.push(el);
         const dr=((f/6)|0)-((cell/6)|0),dc=f%6-cell%6;this.pos(el,f,dr,dc);el.classList.add('gone');setTimeout(()=>el.remove(),450*T+20);}}
     const stuckEls=rules?evs.filter(e=>e.k==='stuck'||e.k==='heavy').map(e=>[e,this.els.get(this.ids[e.n])]):[];
+    // 2.14: a dashed ring where each booped piece stood (Tommy's idea), drawn just before the pieces slide away
+    if(rules&&evs.length&&this.fxEl){const r=evs.filter(e=>e.k==='move'||e.k==='off').map(e=>{const [x,y]=this.fxCtr(e.n);return `<circle class="orig" cx="${x}" cy="${y}" r="30"/>`;}).join('');
+      if(r){this.fxEl.insertAdjacentHTML('beforeend',`<g class="last-g">${r}</g>`);
+        for(const [f,to] of moves){const el=to>=0?this.els.get(this.ids[f]):null;if(el){el.style.transitionDelay='110ms';setTimeout(()=>{el.style.transitionDelay='';},700);}}
+        for(const el of offEls){el.style.transitionDelay='110ms';}}}
     this.s=t;this.ids=newIds;this.clearMarks();this.mark(cell,'last');this.render(false);
     if(rules&&evs.length){let g='';const C=c=>this.fxCtr(c);
-      const ring=c=>{const [x,y]=C(c);return `<circle class="orig" cx="${x}" cy="${y}" r="30"/>`;};   // 2.14: a dashed ring where each booped piece stood (Tommy's idea)
-      for(const e of evs){if(e.k==='move'||e.k==='off')g+=ring(e.n);if(e.k==='move')g+=this.fxArrow(C(e.n),C(e.to),'ar');else if(e.k==='off')g+=this.fxArrow(C(e.n),[C(e.n)[0]+e.dc*75,C(e.n)[1]+e.dr*75],'ar');
+      for(const e of evs){if(e.k==='move')g+=this.fxArrow(C(e.n),C(e.to),'ar');else if(e.k==='off')g+=this.fxArrow(C(e.n),[C(e.n)[0]+e.dc*75,C(e.n)[1]+e.dr*75],'ar');
         else if(e.k==='stuck'){const [x,y]=C(e.n);g+=`<g class="stop"><line x1="${x+e.dc*44-e.dr*18}" y1="${y+e.dr*44+e.dc*18}" x2="${x+e.dc*44+e.dr*18}" y2="${y+e.dr*44-e.dc*18}"/></g>`;}}
       for(const [e,el] of stuckEls)if(el){el.style.setProperty('--nx',e.dc*(e.k==='heavy'?6:10)+'%');el.style.setProperty('--ny',e.dr*(e.k==='heavy'?6:10)+'%');el.classList.remove('wiggle');void el.offsetWidth;el.classList.add('wiggle');}
-      this.fxEl.innerHTML=`<g class="last-g">${g}</g>`;
+      this.fxEl.insertAdjacentHTML('beforeend',`<g class="last-g">${g}</g>`);   // after the origin rings
       if(evs.some(e=>e.k==='move'||e.k==='off'))this.fxTag(cell,'boop!');
       for(const e of evs){if(e.k==='stuck')this.fxTag(e.n,'no room',40,'red');else if(e.k==='heavy')this.fxTag(e.n,'too heavy',40,'red');else if(e.k==='off')this.fxTag(e.n,'off the bed',40);}
       await sleep(700*T);}
@@ -2629,7 +2663,7 @@ class Play{
     og.innerHTML=PRACTICE_X.map(x=>`<option value="L${x}">Gray at ${this.levelLabel(x)}</option>`).join('');
     pl.innerHTML=PRACTICE_X.map(x=>`<option value="L${x}">${this.levelLabel(x)}${'L'+x===mine?' (your level)':''}</option>`).join('');
     if(keep&&pl.querySelector(`option[value="${keep}"]`))pl.value=keep;this.levelSel.value=cur;}   // rebuilding the options must not change the game's level
-  grayCfg(){return this.game.rated?Object.assign({},cfgFor(this.game.x),{time:4000}):levelCfg(this.levelSel.value);}
+  grayCfg(){const s=this.view&&this.view.s;return this.game.rated?Object.assign({},cfgFor(this.game.x,s),{time:4000}):levelCfg(this.levelSel.value,s);}
   // ===== Analysis board: set up any position, see Gray's judgement, play either side =====
   get analyzing(){return this.levelSel.value==='analyze';}
   abInit(){this.ab={editing:false,tool:'k0'};const box=this.root.querySelector('.ab');this.abBox=box;
@@ -3740,6 +3774,8 @@ function stFrame(board,o){o=o||{};const pos=i=>`left:${(i%6)*100/6}%;top:${Math.
   for(let i=0;i<36;i++){const cls=(o.marks||[]).includes(i)?' st-'+(o.mk||'threat'):'';const w=(o.wins||[]).includes(i)?(o.wk==='danger'?' st-dwin':' st-win'):(o.hl||[]).includes(i)?' st-snap':i===o.last?' st-last':'';s+=`<i class="st-c${(i+Math.floor(i/6))%2?' alt':''}${cls}${w}" style="${pos(i)}"></i>`;}
   [...board].forEach((ch,i)=>{if(ch==='.')return;s+=`<b class="st-p ${ST_PIECE[ch]}${i===o.key||(o.rings||[]).includes(i)?' key':''}${i===o.hide?' ghost':''}${(o.hl||[]).includes(i)?' snap':''}" data-i="${i}" style="${pos(i)}"></b>`;});
   for(const [ch,i,dx,dy] of o.offs||[])s+=`<b class="st-p ${ST_PIECE[ch]} offb" style="left:${((i%6)+dx*0.5)*100/6}%;top:${(Math.floor(i/6)+dy*0.5)*100/6}%"></b>`;
+  if(!o.arrows&&o.origins&&o.origins.length){const cen=i=>[(i%6)*10+5,Math.floor(i/6)*10+5];   // 2.14: origin rings even where a frame draws no arrows
+    s+=`<svg class="st-arrow" viewBox="0 0 60 60" aria-hidden="true">${o.origins.map(i=>{const [x,y]=cen(i);return `<circle cx="${x}" cy="${y}" r="3.3" fill="none" stroke="#F5C842" stroke-width=".6" stroke-dasharray="1.3 1" opacity=".9"/>`;}).join('')}</svg>`;}
   if(o.arrows){const cen=i=>[(i%6)*10+5,Math.floor(i/6)*10+5],[fx,fy]=cen(o.arrows[0]);let a='';
     for(const [p,q] of o.arrows[1]){const [x1,y1]=cen(p);let x2,y2;if(q<0){x2=x1+Math.sign(x1-fx)*5;y2=y1+Math.sign(y1-fy)*5;}else [x2,y2]=cen(q);
       a+=`<circle cx="${x1}" cy="${y1}" r="3.3" fill="none" stroke="#F5C842" stroke-width=".6" stroke-dasharray="1.3 1" opacity=".9"/>`;
@@ -3747,7 +3783,7 @@ function stFrame(board,o){o=o||{};const pos=i=>`left:${(i%6)*100/6}%;top:${Math.
     s+=`<svg class="st-arrow" viewBox="0 0 60 60" aria-hidden="true">${a}</svg>`;}
   return `<span class="st-b"><span class="st-in">${s}</span></span>`;}
 const stOffs=f=>f.p.filter(([a,q])=>q<0).map(([a])=>[f.b[a],a,Math.sign(a%6-f.r[0]%6),Math.sign(Math.floor(a/6)-Math.floor(f.r[0]/6))]);
-function stFinal(d,f){return stFrame(f.a,{last:f.r&&f.r[0],offs:stOffs(f),key:f.hide!=null?-1:d.key,wins:f.w,wk:f.wk,hl:f.hl,marks:f.mk,mk:'threat',arrows:f.p.length&&!f.hl?[f.r[0],f.p]:null});}
+function stFinal(d,f){return stFrame(f.a,{last:f.r&&f.r[0],origins:f.hl?f.p.map(([p])=>p):null,offs:stOffs(f),key:f.hide!=null?-1:d.key,wins:f.w,wk:f.wk,hl:f.hl,marks:f.mk,mk:'threat',arrows:f.p.length&&!f.hl?[f.r[0],f.p]:null});}
 function storyHTML(id){const d=CARD_STORY[id];if(!d)return '';const dm=d.m||[],lab0=d.mk==='danger'?(dm.length>1?'Gray’s threats':dm.length?'Gray’s threat':'Gray to move'):(dm.length>1?'Your threats':'Your threat');
   const n=d.f.length+(d.s?1:0);return `<div class="story" data-story="${id}"><div class="st-strip" style="grid-template-columns:repeat(${n},minmax(0,1fr))">
     ${d.s?`<button type="button" class="st-fig on" data-sf="0" aria-label="${lab0}">${stFrame(d.s,{key:d.key,marks:d.m,mk:d.mk})}<span class="st-lab">${lab0}</span></button>`:''}
@@ -3871,8 +3907,11 @@ function levelStatsAt(elo){const x=Math.max(0,Math.min(10,eloToX(elo))),i=Math.m
   const mix=(a,b)=>{if(typeof a==='number'&&typeof b==='number')return a+(b-a)*f;if(a&&typeof a==='object'){const o={};for(const k in a)o[k]=mix(a[k],b?b[k]:null);return o;}return f<0.5?a:b;};return mix(A,B);}
 let famScope='ranked';try{famScope=localStorage.getItem('boop-fam-scope')||'ranked';}catch(e){}
 // 2.14: the same board look as the animated cards (stFrame). gold: your move; wins: squares that then win (gray:true = Gray's threats); rings: pieces to ring
+// 2.14: the boops of an example's move ([move, [[from,to],...]], to -1 = off the bed), so its after board can draw arrows and origin rings
+function exPush(before,move,after){if(before==null||move==null)return null;try{const M={'.':0,k:1,C:2,x:-1,X:-2},s=newState(0);s.b=Int8Array.from([...before].map(c=>M[c]));
+  const cat=!after||after[move]!=='k';return [move,place(s,move,cat).moves.map(([f,t])=>[f,t])];}catch(e){return null;}}
 function famBoard(str,gold,wins,size,o){o=o||{};const S=size||132;
-  const f=o.gray?{marks:wins||[],mk:'danger'}:{last:gold,wins:wins||[]};f.rings=o.rings;
+  const f=o.gray?{marks:wins||[],mk:'danger'}:{last:gold,wins:wins||[]};f.rings=o.rings;if(o.push&&o.push[1].length)f.arrows=o.push;
   return `<span class="fb" style="width:${S}px">${stFrame(str,f)}</span>`;}
 // your record with each family, from ranked games analyzed since 2.5
 function famStats(scope){const G=loadGames().filter(x=>(scope==='all'?!x.friend:x.rated)&&(x.found||[]).concat(x.held||[],x.events||[]).some(e=>e.fams));
@@ -3926,8 +3965,8 @@ function renderFamilies(){const box=document.getElementById('fam-lib');if(!box)r
     if(H.you!=null)out.push(`<span class="hand-chip" title="Your cats in hand decide this">${pc('#F28C28')}You: ${cats(H.you)} in hand</span>`);
     if(H.youMax!=null)out.push(`<span class="hand-chip" title="Your cats in hand decide this">${pc('#F28C28')}You: only ${cats(H.youMax)} in hand</span>`);
     return `<span class="hand-row">${out.join('')}</span>`;};
-  const pair=(ex,sz)=>`<span class="pairb">${famBoard(ex.before,ex.move,null,sz)}${famBoard(ex.after,null,ex.wins,sz)}</span>${handChips(ex)}`;
-  const famPair2=ex=>`<span class="pairb">${famBoard(ex.before,null,ex.wins&&ex.wins.length?ex.wins:null,104,{gray:true})}${famBoard(ex.after,ex.move,null,104)}</span>`;
+  const pair=(ex,sz)=>`<span class="pairb">${famBoard(ex.before,ex.move,null,sz)}${famBoard(ex.after,ex.move,ex.wins,sz,{push:exPush(ex.before,ex.move,ex.after)})}</span>${handChips(ex)}`;
+  const famPair2=ex=>`<span class="pairb">${famBoard(ex.before,null,ex.wins&&ex.wins.length?ex.wins:null,104,{gray:true})}${famBoard(ex.after,ex.move,null,104,{push:exPush(ex.before,ex.move,ex.after)})}</span>`;
   const acts=F=>`<div class="card-acts"><button class="btn small" data-fpz="fa-${F.id}">${icon('att')}<span>Attack</span></button><button class="btn small ghost" data-fpz="fd-${F.id}">${icon('def')}<span>Defend</span></button></div>`;
   const rareCard=(F,stat=true)=>`<article class="shape-card fam-card" data-fam="${F.id}"><h4>${F.name}</h4>${CARD_STORY[F.id]?storyHTML(F.id):pair(F.ex,104)}<p class="fam-rule">${F.rule}</p>${stat&&view==='mine'?(s0=>`<p class="fam-stat">${bar(s0.found,s0.found+s0.missed,'att','Found when you had it')}${bar(s0.stopped,s0.stopped+s0.allowed,'def','Stopped when Gray had it')}</p>`)(st.S[F.id]||{found:0,missed:0,stopped:0,allowed:0}):stat?`<p class="fam-stat"><span>${icon('win')} ${view==='level'&&LV.fam[F.id]!=null?fmt(LV.fam[F.id]):F.engine.decides>=0.005?Math.round(100*F.engine.decides)+'%':'under 1%'} <small>of games</small></span><span class="fam-note">Rare: no drills</span></p>`:''}<details class="fam-why"><summary>${icon('info')}<span>Why it works</span></summary><p>${F.why}</p></details></article>`;
   const card=F=>`<article class="shape-card fam-card" data-fam="${F.id}"><h4>${F.name}</h4>${CARD_STORY[F.id]?storyHTML(F.id):pair(F.ex,104)}<p class="fam-rule">${F.rule}</p>${stats(F)}
@@ -3960,7 +3999,7 @@ function renderFamilies(){const box=document.getElementById('fam-lib');if(!box)r
     <div class="tsub" data-sub="basics"${hid('basics')}><p class="grp-text tsub-lead">How a line of three survives the boops: the finishing moves, and the shapes that threaten them.</p>
     <p class="fam-legend"><span class="lg-gold"></span>your move <span class="lg-green"></span>then wins</p>
     <h4 class="sub-h">Finishing moves: wins in 1</h4><p class="grp-text">Every placement boops its neighbors, so a winning line forms only three ways. Every two-threat pattern ends with one of them. (The fourth way to win, a full bed, has its own card in Win in 2.)</p>
-    <div class="cards fam-cards">${FINISHES.map(F=>`<article class="shape-card fam-card" data-fam="${F.id}"><h4>${F.name}</h4><span class="pairb">${famBoard(F.ex.before,F.ex.move,null,104)}${famBoard(F.ex.after,null,null,104,{rings:F.ex.line})}</span>
+    <div class="cards fam-cards">${FINISHES.map(F=>`<article class="shape-card fam-card" data-fam="${F.id}"><h4>${F.name}</h4><span class="pairb">${famBoard(F.ex.before,F.ex.move,null,104)}${famBoard(F.ex.after,F.ex.move,null,104,{rings:F.ex.line,push:exPush(F.ex.before,F.ex.move,F.ex.after)})}</span>
       <p class="fam-rule">${F.rule}</p>${ext('fin',F.id,F.share)}<details class="fam-why"><summary>${icon('info')}<span>Why it works</span></summary><p>${F.why}</p></details><div class="card-acts"><button class="btn small" data-fpz="${F.id}">${icon('att')}<span>Practice</span></button></div></article>`).join('')}</div>
     <h4 class="sub-h">Building blocks</h4><div class="blk-grid">${BLOCKS.map(block).join('')}</div></div>
     <div class="tsub" data-sub="win2"${hid('win2')}>
@@ -3983,7 +4022,7 @@ function renderFamilies(){const box=document.getElementById('fam-lib');if(!box)r
     <div class="cards fam-cards">${DEF_BOTH.map(F=>`<article class="shape-card fam-card" data-fam="${F.id}"><h4>${F.name}</h4>${CARD_STORY[F.id]?storyHTML(F.id):famPair2(F.ex)}<p class="fam-rule">${F.rule}</p>${ext(F.id==='both-counter'?'cnt':'def',F.id,null)}<details class="fam-why"><summary>${icon('info')}<span>${F.id==='both-counter'?'Why it works':'For the attacker'}</span></summary><p>${F.why}</p></details><div class="card-acts"><button class="btn small ghost" data-fpz="${F.id}">${icon('def')}<span>Practice</span></button></div></article>`).join('')}</div></div>
     <div class="tsub" data-sub="win3"${hid('win3')}><p class="grp-text tsub-lead">A win in 3 is a forcing first move, then a win in 2. Pick a first move Gray has only one answer to, and you know where Gray’s piece lands before you plan the win in 2.</p>
     <p class="fam-legend"><span class="lg-gold"></span>your move <span class="lg-green"></span>then wins</p>
-      <h4 class="sub-h">Your first move</h4><div class="cards fam-cards">${W3_FIRST.map(F=>`<article class="shape-card fam-card" data-fam="${F.id}"><h4>${F.name}</h4>${CARD_STORY[F.id]?storyHTML(F.id):`<span class="pairb">${famBoard(F.ex.before,F.ex.move,null,104)}${F.ex.mid?famBoard(F.ex.mid,F.ex.follow,null,104):famBoard(F.ex.after,null,null,104)}</span>`}${handChips(F.ex)}
+      <h4 class="sub-h">Your first move</h4><div class="cards fam-cards">${W3_FIRST.map(F=>`<article class="shape-card fam-card" data-fam="${F.id}"><h4>${F.name}</h4>${CARD_STORY[F.id]?storyHTML(F.id):`<span class="pairb">${famBoard(F.ex.before,F.ex.move,null,104)}${F.ex.mid?famBoard(F.ex.mid,F.ex.follow,null,104):famBoard(F.ex.after,F.ex.move,null,104,{push:exPush(F.ex.before,F.ex.move,F.ex.after)})}</span>`}${handChips(F.ex)}
         <p class="fam-rule">${F.rule}</p>${CARD_STORY[F.id]?'':`<p class="grp-text">${F.ex.mid?`${nm(F.ex.move)}, Gray must answer ${nm(F.ex.reply)}, then ${nm(F.ex.follow)} wins in 2.`:`${nm(F.ex.move)}: no threat, and every Gray reply loses.`}</p>`}
         ${ext('w3',F.id,F.share)}<details class="fam-why"><summary>${icon('info')}<span>Why it works</span></summary><p>${F.why}</p></details><div class="card-acts"><button class="btn small" data-fpz="${F.id}">${icon('att')}<span>Practice</span></button></div></article>`).join('')}</div>
       <h4 class="sub-h">What Gray’s forced answer gives you</h4><div class="cards fam-cards">${W3_BRIDGES.map(F=>`<article class="shape-card fam-card" data-fam="${F.id}"><h4>${F.name}</h4>${CARD_STORY[F.id]?storyHTML(F.id):`<span class="pairb">${famBoard(F.ex.before,F.ex.move,null,104)}${famBoard(F.ex.mid,F.ex.follow,null,104)}</span>`}${handChips(F.ex)}
@@ -4147,7 +4186,7 @@ function famCheckUnlock(){if(FP.unlocked>=FAMILIES.length)return;const games=fam
   if(!ready||held)return;
   const F=FAMILIES[FP.unlocked];FP.unlocked++;FP.since[F.id]=Date.now();if(FP.over)delete FP.over[F.id];fpSave();famUnlockDialog(F);renderFamPicks();}
 function famUnlockDialog(F){let d=document.getElementById('fam-unlock');if(d)d.remove();d=document.createElement('dialog');d.id='fam-unlock';d.className='settings-dlg';
-  d.innerHTML=`<p class="unlock-kicker">New pattern</p><h3>${F.name}</h3><div class="fam-boards">${famBoard(F.ex.before,F.ex.move)}${famBoard(F.ex.after,null,F.ex.wins)}</div><p class="fam-rule">${F.rule}</p>
+  d.innerHTML=`<p class="unlock-kicker">New pattern</p><h3>${F.name}</h3><div class="fam-boards">${famBoard(F.ex.before,F.ex.move)}${famBoard(F.ex.after,F.ex.move,F.ex.wins,undefined,{push:exPush(F.ex.before,F.ex.move,F.ex.after)})}</div><p class="fam-rule">${F.rule}</p>
     <div class="set-foot"><button class="btn ghost" data-x="later">${icon('next')}<span>Later</span></button><button class="btn" data-x="go">${icon('att')}<span>Practice it</span></button></div>`;
   document.body.appendChild(d);d.querySelector('[data-x=later]').onclick=()=>{d.close();d.remove();};
   d.querySelector('[data-x=go]').onclick=()=>{d.close();d.remove();FP.focus=F.id;fpSave();if(drillKind.startsWith('fam'))newDrill();};
