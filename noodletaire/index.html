@@ -254,7 +254,7 @@ code{background:var(--panel);border:1px solid var(--line);padding:0 5px;border-r
 <div class="toast" id="toast" role="status"></div>
 <script src="bank.js"></script>
 <script>
-const APP_VERSION='1.1';
+const APP_VERSION='1.2';
 // Leave empty to auto-detect from a github.io address (USERNAME/USERNAME.github.io); set to 'owner/repo' to override
 const FEEDBACK_REPO='';
 {
@@ -529,7 +529,7 @@ const THEMES=[
 const THEME=Object.fromEntries(THEMES.map(t=>[t.id,t]));
 const LIFE_ICONS={dot:'dot',heart:'heart',leaf:'leaf',pearl:'dot',sun:'sun',bowl:'bowl',star:'star',pixelheart:'pixelheart'};
 const UPGRADE_TEXT={
-  board:['Plain board','Drifting motifs float across the board','The board slowly shifts colour too'],
+  board:['Plain board','Drifting motifs float across the board','The board slowly shifts color too'],
   back:['Plain backs','A shimmer sweeps the stock','Foil edge that catches the light'],
   face:['Plain faces','Confirmed stacks glow softly','Cards flip in with a bounce'],
   celebration:['Base effect','Bigger burst plus a cheer','Screen flash, double burst, finale rain'],
@@ -665,7 +665,7 @@ green | Card games | RUMMY, BRIDGE>Dental work, POKER, SNAP
 blue | Chemical elements | MERCURY>Planets, IRON>Golf clubs, NEON, TIN
 blue | Dental work | CROWN, FILLING, CAP>Shoe parts, IMPLANT
 blue | Shoe parts | HEEL, TONGUE, LACE, EYELET
-purple | Hidden numbers | OFTEN, CANINE, WEIGHT, STONE>Units of weight
+purple | Hidden numbers | OFTEN, CANINE, WEIGHT, MONEY
 purple | Sound like letters | EYE, PEA>Green vegetables, QUEUE, WHY`},
  {name:'Wordplay (red herrings)',text:`yellow | Boats | CANOE, YACHT, FERRY, DINGHY
 yellow | Fruits | PLUM, FIG, KIWI>Birds, DATE
@@ -990,7 +990,7 @@ function editDeck(d){editing=JSON.parse(JSON.stringify(d));const {groups}=parseD
    <p class="muted small">Text format: <code>tier | Group name | WORD, WORD, WORD, WORD</code>. Mark a planned red herring with <code>&gt;</code>, as in <code>MERCURY&gt;Planets</code>.</p>
    <div id="edReport" class="report"></div>
    <div class="bar"><button class="btn" data-ed="check">Check deck</button><button class="btn solid" data-ed="save">Save</button><button class="btn" data-ed="delete">Delete</button><button class="btn" data-close>Cancel</button></div>`)}
-function groupRow(g){return `<div class="grow"><div class="grow-h"><select aria-label="Colour">${['yellow','green','blue','purple'].map(t=>`<option ${g.tier===t?'selected':''}>${t}</option>`).join('')}</select>
+function groupRow(g){return `<div class="grow"><div class="grow-h"><select aria-label="Color">${['yellow','green','blue','purple'].map(t=>`<option ${g.tier===t?'selected':''}>${t}</option>`).join('')}</select>
   <input class="gname" aria-label="Group name" maxlength="40" value="${esc(g.name)}"><button class="iconbtn sm" data-ed="rm" aria-label="Remove group">×</button></div>
   <div class="gwords">${[0,1,2,3].map(i=>{const w=g.words[i];return `<input aria-label="Word ${i+1}" maxlength="24" value="${w?esc(w.word+(w.also.length?'>'+w.also.join('>'):'')):''}">`}).join('')}</div></div>`}
 function readEditor(){const ta=$('edText');if(!ta.hidden)return ta.value;
