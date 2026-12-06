@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.15 — 2026-12-06
+
+- **New Tactics tab, Setups:** the layouts a winning move uses, one move before the threats. About half of all wins in 2 start from them: one boop from a pair (seven ways), the Y entry, and the backstop corner. Each card says which pattern it sets up, with puzzles from real games.
+- **Reviews name your setups:** found and missed wins in 2 now record the setup behind them, so the Setups cards can show your own record.
+- **Smoother animations:** origin rings appear before pieces slide, each Tactics animation ends on its own final picture, the last move's arrows fade out, and highlights fade in more gently.
+- **Tactics tabs fit one row:** Basics, Win in 2, Setups, Defense and Win in 3, all the same size.
+
 ## 2.14 — 2026-12-06
 
 - **Tactics, reorganized:** four sections (Basics, Win in 2, Defense, Win in 3), and one switch above them for where every card's numbers come from: engine games, games at a level, or your own games.
