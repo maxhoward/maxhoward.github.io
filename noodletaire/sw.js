@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION when you upload a new index.html or bank.js to force a clean refresh.
-const VERSION='noodletaire-1.3';
+const VERSION='noodletaire-1.4';
 const CORE=['./','./index.html','./bank.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('noodletaire-')&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
