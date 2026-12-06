@@ -188,7 +188,7 @@ footer{font-size:14px;color:var(--muted)}
       <ul class="list">
         <li><b>Key moments</b>: the wins you missed, the threats you stopped, and the moves that let Gray in, each named by its pattern.</li>
         <li><b>Explain</b> says what any move wins, stops, threatens and boops. <b>Alpha</b> gives a second opinion.</li>
-        <li>Missed wins go to <b>My mistakes</b>, a puzzle deck built from your own games.</li>
+        <li>Missed wins, missed defenses and clear best moves go to <b>My mistakes</b>, a puzzle deck built from your own games.</li>
         <li><b>Your games</b> shows your rating over time and the patterns you miss more often than players at your level.</li>
       </ul>
     </div>
@@ -200,7 +200,7 @@ footer{font-size:14px;color:var(--muted)}
     <h2>Built to help you improve, not to keep you hooked</h2>
     <div class="facts">
       <div><h3>No streaks</h3><p>No timers, no notifications, no guilt. Today's puzzle is there when you want it.</p></div>
-      <div><h3>Always checked</h3><p>Every lesson, puzzle and example is verified by the solver: the win really is forced.</p></div>
+      <div><h3>Always checked</h3><p>Every win and defense in the lessons, puzzles and examples is checked by the solver: a forced win really is forced, and a defense really holds.</p></div>
       <div><h3>Yours alone</h3><p>Your games and progress stay in your browser. Back them up from Settings.</p></div>
       <div><h3>Free and offline</h3><p>Install it once and it works without a connection, on a phone or a computer.</p></div>
     </div>
@@ -298,7 +298,7 @@ function board(o){const N=6,S=100,pad=o.pad??22,W=N*S+pad*2;let g=`<svg viewBox=
 const steps=[
   {t:'Learn the rules',d:'Play your first game with Gray. It sets up each rule for you to try, draws what every move does, and checks off your missions as you go.',fig:board({pad:10,pieces:[['c3',1,1],['e3',0,1],['c5',0,1]],ring:['c3'],arrows:[['d3','e3'],['c4','c5']],short:46,tags:[['c3','boop!',58]]})},
   {t:'Lessons',d:'68 short puzzles in 11 chapters, each built around one idea. Make a threat, see how Gray answers, and learn the patterns that win games.',fig:board({pad:10,pieces:[['b4',1],['c4',1],['a6',0]],gold:['a4','d4']})},
-  {t:'Tactics',d:'Every way to win in two moves, as a map: four shapes by three reasons Gray can’t stop them, each with an animated example.',fig:tacticsMini()},
+  {t:'Tactics',d:'How games are won and saved: the three finishing moves, a map of every win in 2 (four shapes by three reasons Gray can’t stop them), the defenses, and wins in 3. Compare engine games, your level and your own games.',fig:tacticsMini()},
   {t:'Puzzles',d:'Today’s puzzle, sets for each pattern, puzzles from real games, and My mistakes from yours. Hints go one step at a time.',fig:weekMini()},
   {t:'Play and review',d:'Play Gray at your level, then let the review show the moments that decided the game.',fig:board({pad:10,pieces:[['b5',1],['c4',1],['d3',0],['e3',0],['d5',1,1]],gold:['a6']})}];
 function tacticsMini(){let g='<svg viewBox="0 0 300 160" aria-hidden="true">';const cols=['#F28C28','#F5C842','#7FB3FF'];
