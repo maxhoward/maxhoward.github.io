@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.14 — 2026-12-06
+
+- **Tactics, reorganized:** four sections (Basics, Win in 2, Defense, Win in 3), and one switch above them for where every card's numbers come from: engine games, games at a level, or your own games.
+- **Finishing moves:** three new cards for the ways a line of three survives the boops (End extension, Push-in, Backed gap), each with win-in-1 puzzles from real games.
+- **New pattern, Graduate and attack:** out of cats with a line ready, graduate it on the move that makes your threats. With attack and defend puzzles.
+- **Reviews name the winning tactic:** the last page says how the game was won, and key moments add the hand trick a win depended on (+ Reload, + Full bed, + Kitten, + Graduation).
+- **Defense and wins in 3 get stats:** how often each defense saves a game, and from now on, how often you find it.
+- **Easier to read moves:** a dashed ring marks the square a booped piece left, and colors mean one thing everywhere: gold is the move just played, green a square that wins, red Gray's threats.
+- **Gentler, more human low levels:** the lowest Grays no longer drop lone pieces on the edge, and their random moves come from fewer candidates.
+- **Opens where you left off:** returning players land on a ranked game; Lessons opens at your first unsolved lesson.
+- **One board style** across Tactics, and clearer wording in Tactics, the lessons and the About page.
+
 ## 2.13 — 2026-12-05
 
 - **Play a friend by link:** in Friend, tap Play by link. Each move goes out through your phone's share sheet as a link that carries the whole game and your name. Your friend's move plays out on your board when their link arrives, and the Play tab lists your link games.
