@@ -298,7 +298,7 @@ function board(o){const N=6,S=100,pad=o.pad??22,W=N*S+pad*2;let g=`<svg viewBox=
 const steps=[
   {t:'Learn the rules',d:'Play your first game with Gray. It sets up each rule for you to try, draws what every move does, and checks off your missions as you go.',fig:board({pad:10,pieces:[['c3',1,1],['e3',0,1],['c5',0,1]],ring:['c3'],arrows:[['d3','e3'],['c4','c5']],short:46,tags:[['c3','boop!',58]]})},
   {t:'Lessons',d:'68 short puzzles in 11 chapters, each built around one idea. Make a threat, see how Gray answers, and learn the patterns that win games.',fig:board({pad:10,pieces:[['b4',1],['c4',1],['a6',0]],gold:['a4','d4']})},
-  {t:'Tactics',d:'How games are won and saved: the three finishing moves, a map of every win in 2 (four shapes by three reasons Gray can’t stop them), the defenses, and wins in 3. Compare engine games, your level and your own games.',fig:tacticsMini()},
+  {t:'Tactics',d:'How games are won and saved: the three finishing moves, a map of every win in 2 (four shapes by three reasons Gray can’t stop them), the setups that lead to them, the defenses, and wins in 3. Compare engine games, your level and your own games.',fig:tacticsMini()},
   {t:'Puzzles',d:'Today’s puzzle, sets for each pattern, puzzles from real games, and My mistakes from yours. Hints go one step at a time.',fig:weekMini()},
   {t:'Play and review',d:'Play Gray at your level, then let the review show the moments that decided the game.',fig:board({pad:10,pieces:[['b5',1],['c4',1],['d3',0],['e3',0],['d5',1,1]],gold:['a6']})}];
 function tacticsMini(){let g='<svg viewBox="0 0 300 160" aria-hidden="true">';const cols=['#F28C28','#F5C842','#7FB3FF'];
