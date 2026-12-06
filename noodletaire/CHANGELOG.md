@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3 — 2026-12-05
+
+- **New theme: Paint bomb.** Neon graffiti: a near-black board splattered with hot magenta, electric cyan, violet and acid-yellow paint, drips and glowing doodles. Dark cards with glowing cyan marker lettering and hot-pink edges, spray-painted card backs, a paint-splat celebration and splat lives. 750 noodles per piece base, 2,680 for the whole theme.
+- Themes can now give card text a glow.
+- **Fix:** shop previews for the Matcha café and Midnight ramen boards and backs were blank, and life-icon previews showed in the equipped theme's color instead of their own.
+
 ## 1.2 — 2026-12-05
 
 - **The word bank is now American English.** British words are swapped for their American equivalents (FLANNEL → WASHCLOTH, CRISPS → CHIPS, TORCH → FLASHLIGHT, LORRY, SPANNER and DRAUGHTS removed where TRUCK, WRENCH and CHECKERS already exist, car BONNET/BOOT/WINDSCREEN → HOOD/TRUNK/WINDSHIELD, and more). British spellings are fixed (GRAY, TIRE, METER, LITER, ALUMINUM, LICORICE, OMELET, MOLD, ARMOR, LICENSE, COLOR, PLOW…). Words with no good American equivalent are dropped (LARDER, STALLS, SETT…).
