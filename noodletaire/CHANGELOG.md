@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2 — 2026-12-05
+
+- **The word bank is now American English.** British words are swapped for their American equivalents (FLANNEL → WASHCLOTH, CRISPS → CHIPS, TORCH → FLASHLIGHT, LORRY, SPANNER and DRAUGHTS removed where TRUCK, WRENCH and CHECKERS already exist, car BONNET/BOOT/WINDSCREEN → HOOD/TRUNK/WINDSHIELD, and more). British spellings are fixed (GRAY, TIRE, METER, LITER, ALUMINUM, LICORICE, OMELET, MOLD, ARMOR, LICENSE, COLOR, PLOW…). Words with no good American equivalent are dropped (LARDER, STALLS, SETT…).
+- Cricket terms are replaced with **Baseball terms**. The categories Colours, Sweets and In a theatre are renamed Colors, Candy and At the theater.
+- British-only compounds are removed from fill-in-the-blank categories (POSTBOX, TEACAKE, OATCAKE, BACKBENCH, GREENGROCER, HOTPOT…).
+
 ## 1.1 — 2026-12-05
 
 - **Fix: no more soft lock from split groups.** If two group slots (or a slot and a column) hold words from the same group, you can now move one slot's pile onto the other to join them. A slot's pile still can't be parked in an empty place.
