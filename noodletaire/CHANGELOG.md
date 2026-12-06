@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1 — 2026-12-05
+
+- **Fix: no more soft lock from split groups.** If two group slots (or a slot and a column) hold words from the same group, you can now move one slot's pile onto the other to join them. A slot's pile still can't be parked in an empty place.
+- **Drag and drop.** Drag cards, runs and slot piles to where they go, with a mouse or a finger. Tap-to-move still works, and the drop target is outlined while you drag.
+- Hints can now point at a pair where one card is in a group slot.
+
 ## 1.0 — 2026-12-05
 
 - **First release.** Klondike-style solitaire where the suits are hidden word groups, with a word bank, free red herrings and an undo.
