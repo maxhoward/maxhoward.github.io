@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.16 — 2026-12-06
+
+- **Gray plays more like a person at its rank:** sharper in the kitten phase, shakier late, at the same overall strength (2,000 games per tier against the old Gray, every rank within 25 rating points). Lower levels miss threats instead of making random moves; Diamond and Master sometimes miss a win.
+- **Skills chart:** You vs Gray shows six skills (Opening, Pressure, Attack, Endgame, Hand, Defense) as a shape, with your rank as a dashed outline and a practice link for your weakest skill.
+- **Draw by repetition:** the same position a third time ends the game as a draw.
+- **The end-of-game tactic names what was played:** when a position held several wins, the review now names the one the winner actually used.
+- **Fairer comparisons:** Strength by phase allows for Gray's new style, and Tactics "By level" numbers and rank benchmarks come from the new Gray's games.
+- **Settings close more easily:** a Done button at the top, and a tap outside the panel closes it.
+
 ## 2.15 — 2026-12-06
 
 - **New Tactics tab, Setups:** the layouts a winning move uses, one move before the threats. About half of all wins in 2 start from them: one boop from a pair (seven ways), the Y entry, and the backstop corner. Each card says which pattern it sets up, with puzzles from real games.
