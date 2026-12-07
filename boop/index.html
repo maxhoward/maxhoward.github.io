@@ -2478,7 +2478,9 @@ function skillRatings(R,ph){const A=R.filter(x=>x.ax&&x.grayElo);const out={open
   if(S('me.dv')>=6&&S('gray.dv')>=6)out.def=cl(el+300*(lg(S('me.ds'),S('me.dv'))-lg(S('gray.ds'),S('gray.dv')))+3000*(S('gray.g')/Math.max(1,S('gray.n'))-S('me.g')/Math.max(1,S('me.n'))));
   const cd=A.flatMap(x=>x.ax.cd||[]);if(cd.length>=6)out.hand=cl(el+70*cd.reduce((a,b)=>a+b,0)/cd.length);
   return out;}
-function skillChart(R,ph){const rt=skillRatings(R,ph),have=SKILLS.filter(k=>rt[k.id]!=null);if(have.length<3)return '';
+function skillChart(R,ph){const rt=skillRatings(R,ph),have=SKILLS.filter(k=>rt[k.id]!=null);
+  if(have.length<3){const n=R.filter(x=>x.ax&&x.grayElo).length;   // games from before 2.16 don't record the skill data
+    return `<div class="yg-card"><h4>Skills</h4><p class="yg-note">${n<4?`A chart of six skills appears after 4 games reviewed in this version (${n} so far).`:'A chart of six skills appears after a few more reviewed games.'}</p></div>`;}
   let me=null;try{const sk=loadSkill();if(sk&&sk.games>=5)me=sk.rating;}catch(e){}if(me==null)me=Math.round(have.reduce((a,k)=>a+rt[k.id],0)/have.length);
   const W=320,C=W/2,Rm=112,rad=e=>Rm*Math.max(0.07,Math.min(1,(e-300)/2100)),ang=i=>-Math.PI/2+i*2*Math.PI/SKILLS.length,P=(i,r)=>[C+r*Math.cos(ang(i)),C+r*Math.sin(ang(i))];
   const ring=e=>`<polygon points="${SKILLS.map((k,i)=>P(i,rad(e)).map(v=>v.toFixed(1)).join(',')).join(' ')}" class="sk-ring"/>`;
