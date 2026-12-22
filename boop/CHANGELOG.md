@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.17 — 2026-12-21
+
+- **A calmer page after ranked games:** the result and your rank lead, with New game and Review right there; the review opens on the final position, headed by a green "You won" (or red "Gray won") and the winning tactic; while you review, the rank card shrinks to one row with New game; each move shows two buttons with the rest under More; review progress is a thin bar; the ranked explainer shows only before your first ranked game.
+- **Review names the defense you missed:** when Gray's threats were already on the board, the move page says which defense would have held (Push both, Block the crossing, Plug the other hole, Counterattack), linked to its Tactics card.
+- **Graduation in 2 in review:** the review flags a forced graduation you missed, or one you let Gray set up, named by shape like the Win in 2 cards (open pair, corner, V, wedge, Y, two fronts).
+- **Tidier pages:** Lessons put Back and Next beside the lesson number, with Next lesson appearing once solved; Puzzles fits its controls in two rows and its buttons in one; Rules folds the mission list; Practice drops the empty Coach box and the switches that live in Settings; Tactics building-block cards lead with their name; Recent games folds into a strip of your last ten results; one main button per screen; Settings has one Done at the top and an Auto-continue switch.
+- **Works inside file previews:** opening boop.html in an app's file preview no longer throws an error when switching tabs.
+
 ## 2.16 — 2026-12-06
 
 - **Gray plays more like a person at its rank:** sharper in the kitten phase, shakier late, at the same overall strength (2,000 games per tier against the old Gray, every rank within 25 rating points). Lower levels miss threats instead of making random moves; Diamond and Master sometimes miss a win.
