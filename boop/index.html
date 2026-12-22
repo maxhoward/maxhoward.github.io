@@ -132,6 +132,8 @@ header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:spac
 .lesson-pill[aria-current=true] .num{background:var(--me);color:#fff}
 .lesson-head{max-width:68ch;margin:6px 0 16px}
 .lesson-head .kind{margin:0;color:var(--me-edge);font:600 14px var(--display)}
+.lesson-kick{display:flex;align-items:center;justify-content:space-between;gap:8px}.lesson-arrows{display:flex;gap:6px}
+.ic-btn{min-width:40px;min-height:36px;padding:4px 8px;justify-content:center}.ic-btn .ic{margin:0}.ic-btn:disabled{opacity:.35}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lesson-head .kind{color:var(--me)}}
 :root[data-theme="dark"] .lesson-head .kind{color:var(--me)}
 .lesson-head h2{font:700 30px/1.1 var(--display);margin:2px 0 8px}
@@ -167,6 +169,23 @@ details.rules li{margin:4px 0}
 .skill-line{margin:8px 0 0;font-size:15px}.rank-focus{color:var(--muted)}.rank-focus b{color:var(--ink)}
 .skill-rec{color:var(--muted)}
 .skill-result{margin:10px 0 0;padding-top:10px;border-top:1px dashed var(--rule);font-weight:700}
+.skillcard.post{display:flex;flex-direction:column}
+.skillcard.post .skill-result{order:-1;margin:0 44px 12px 0;padding:0;border:0;font:600 19px/1.35 var(--display)}
+.skillcard.post :is(.rank-last,.skill-rec,.rank-focus){display:none}
+.skillcard.post>.actions{margin:12px 0 0}
+.skillcard.compact.post{flex-direction:row;align-items:center;gap:8px;padding:8px 10px 8px 12px}
+.skillcard.compact.post>.actions{order:8;margin:0;flex:none}.skillcard.compact.post>.actions .btn{margin:0;padding:8px 14px;font-size:15px}
+.skillcard.compact.post .rank-fold{display:none}.skillcard.compact.post .rank-badge{width:36px;height:36px}
+.skillcard.compact.post .rank-name{font-size:18px;white-space:nowrap}
+.skillcard.compact.post .rank-stars{margin:0 0 0 auto;gap:2px;flex-wrap:nowrap}.skillcard.compact.post .rank-stars svg{width:16px;height:16px}
+.post-game .side>.status{display:none}
+.post-game .board-wrap>.tray{display:none}
+:is(.post-review,.post-game) .yg .yg-recent{display:none}
+.rv-pbar{height:4px;border-radius:2px;background:var(--rule);overflow:hidden;margin:6px 0 2px}.rv-pbar i{display:block;height:100%;background:var(--accent,#F28C28);transition:width .4s}
+.an-more{display:inline-block;position:relative}.an-more>summary{list-style:none;cursor:pointer}.an-more>summary::-webkit-details-marker{display:none}
+.an-more[open]>summary{background:var(--rule)}.an-more[open]>summary svg{transform:rotate(180deg)}
+.an-more-list{position:absolute;z-index:20;top:calc(100% + 6px);right:0;max-width:calc(100vw - 32px);box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:170px;padding:8px;background:var(--panel);border:1px solid var(--rule);border-radius:12px;box-shadow:0 8px 24px rgba(20,28,60,.18)}
+.an-more-list .btn{justify-content:flex-start;width:100%;box-sizing:border-box;margin:0}
 .rank-top{display:flex;align-items:center;gap:14px}
 .ab{margin:10px 0;display:flex;flex-direction:column;gap:8px}.ab-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .ab button[aria-pressed]{border:2px solid var(--rule);background:var(--panel);border-radius:999px;padding:4px 10px;min-height:36px;font:600 13px var(--display);color:var(--ink);cursor:pointer}
@@ -182,9 +201,16 @@ details.rules li{margin:4px 0}
 .cp-grid{display:grid;grid-template-columns:68px repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 12px}.cp-h{font:700 12px var(--display);color:var(--muted);text-align:center;align-self:end}.cp-r{font:700 13px var(--display);align-self:center}
 .cp-cell{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;border:1.5px solid var(--rule);border-radius:12px;background:var(--panel);color:var(--ink);font:600 12px var(--display);cursor:pointer;text-align:center;min-height:44px}
 .cp-cell.rare{border-style:dashed;opacity:.6}.cp-cell small{font:500 10px var(--body,inherit);color:var(--muted,inherit);display:inline-flex;align-items:center;gap:3px}.cp-cell small svg{width:10px;height:10px;flex:none}
-.stat-src{margin:4px 0 12px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent)}.stat-lbl{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 4px;text-transform:uppercase;letter-spacing:.04em}.stat-src .fam-toggle{margin:0}.geo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:8px}.geo{margin:0}.geo figcaption{font-size:12px;line-height:1.35;color:var(--muted);margin-top:4px}.geo figcaption b{color:var(--ink)}
+.stat-src{margin:4px 0 12px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent)}.stat-lbl{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 4px;text-transform:uppercase;letter-spacing:.04em}.stat-src .fam-toggle{margin:0}
+/* 2.17: the stats source is one joined control on one row */
+.stat-src .fam-toggle{display:inline-flex;flex-wrap:nowrap;gap:0;border:1.5px solid var(--rule);border-radius:999px;overflow:hidden;background:var(--panel);max-width:100%}
+.stat-src .fam-toggle button{border:0;border-radius:0;padding:5px 12px;min-height:34px;font-size:13px;white-space:nowrap;background:none}
+.stat-src .fam-toggle button+button{border-left:1.5px solid var(--rule)}
+.stat-src .fam-toggle button[aria-pressed=true]{background:color-mix(in srgb,var(--me) 20%,var(--panel))}.geo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:8px}.geo{margin:0}.geo figcaption{font-size:12px;line-height:1.35;color:var(--muted);margin-top:4px}.geo figcaption b{color:var(--ink)}
 .tsub-bar{margin:4px 0 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px}.tsub-bar::-webkit-scrollbar{display:none}.tsub-bar button{flex:1 1 0;min-width:max-content;padding-left:8px;padding-right:8px;font-size:13.5px;white-space:nowrap}@media(max-width:400px){.tsub-bar{gap:3px}.tsub-bar button{padding-left:6px;padding-right:6px;font-size:12.5px}}   /* 2.15: one even row, no stretched last tab */.tsub-lead{margin:0 0 8px}
-.tt-lead{background:var(--ink);color:var(--bg,#fff);border-radius:14px;padding:12px 14px;margin:6px 0}.tt-lead b{font-family:var(--display)}.tt-lead p{margin:6px 0 0;font-size:14px;line-height:1.45;opacity:.92}.bs-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule)}.bs-row:last-of-type{border-bottom:0}.bs-name{font-weight:700;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.bs-you,.bs-base{font-size:13px;white-space:nowrap;color:var(--muted)}.bs-you b{color:var(--ink)}@media(max-width:420px){.bs-row{grid-template-columns:minmax(0,1fr) auto auto}.bs-row .btn{grid-column:1/-1;justify-self:start}}.an-why{margin:4px 0 8px;padding-left:20px}.an-why li{margin:3px 0}.story{margin:4px 0 2px}.blk.blk-story{grid-template-columns:1fr}.st-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tt-lead{background:var(--ink);color:var(--bg,#fff);border-radius:14px;padding:12px 14px;margin:6px 0}.tt-lead b{font-family:var(--display)}.tt-lead p{margin:6px 0 0;font-size:14px;line-height:1.45;opacity:.92}.bs-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule)}.bs-row:last-of-type{border-bottom:0}.bs-name{font-weight:700;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.bs-you,.bs-base{font-size:13px;white-space:nowrap;color:var(--muted)}.bs-you b{color:var(--ink)}@media(max-width:420px){.bs-row{grid-template-columns:minmax(0,1fr) auto auto}.bs-row .btn{grid-column:1/-1;justify-self:start}}.an-why{margin:4px 0 8px;padding-left:20px}.an-why li{margin:3px 0}.story{margin:4px 0 2px}.blk.blk-story{grid-template-columns:1fr}
+.blk .blk-name{font:700 17px var(--display)}
+.blk-story .story{display:contents}.blk-story .st-strip{order:1}.blk-story .st-cap{order:2}.blk-story>div:not(.story){order:3}.blk-story .st-play{order:4;align-self:flex-start}.blk-story .st-cap{min-height:2.9em}   /* 2.17: the name leads each building-block card, like every other card */.st-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .st-fig{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px;border-radius:10px;padding:3px;outline:2px solid transparent}
 .st-fig.on{outline-color:var(--me)}.st-fig:focus-visible{outline:3px solid var(--gold)}
 .st-lab{font-size:12px;line-height:1.25;color:var(--muted);text-align:center}.st-fig.on .st-lab{color:var(--ink);font-weight:700}
@@ -240,6 +266,7 @@ details.rules li{margin:4px 0}
 .side-pick button[aria-pressed=true]{background:color-mix(in srgb,var(--me) 20%,var(--panel));color:var(--ink)}.side-pick .ic{margin:0}
 .fav-btn{border:0;background:none;color:var(--gold);padding:4px;min-width:36px;min-height:36px;cursor:pointer;margin-left:auto}.fav-btn[aria-pressed=false]{color:var(--muted)}
 .set-parts{margin:10px 0}.set-parts>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}.set-reset-list{flex-wrap:wrap}
+.set-parts>summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 0 4px 12px;transition:transform .2s}.set-parts[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
 .lesson-head.beside h2{font-size:24px;margin:2px 0 4px}.lesson-head.beside .intro{margin:0 0 10px}
 .an-line-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.an-line-head .an-sub{margin:0}
 .nudge{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-weight:600}
@@ -275,7 +302,11 @@ details.rules li{margin:4px 0}
 .cl-you{text-align:right}.cl-base{grid-column:1/-1;color:var(--muted);font-size:14px}.cl-row .btn{grid-column:1/-1;justify-self:start}
 .cl-row.behind .cl-you b{color:var(--danger)}
 .yg-deck{margin:6px 0 0;color:var(--muted);font-size:14px}
-.yg-hist-t{margin:12px 0 6px;font:700 16px var(--display)}.yg-hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.yg-hist-t{margin:0;font:700 16px var(--display)}
+.yg-recent{margin-top:12px}.yg-recent>summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 0;list-style:none}.yg-recent>summary::-webkit-details-marker{display:none}
+.yg-recent>summary::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}.yg-recent[open]>summary::after{transform:rotate(225deg)}
+.yg-strip{display:flex;gap:3px}.yg-strip i{width:10px;height:10px;border-radius:3px;background:color-mix(in srgb,var(--muted) 35%,var(--panel))}.yg-strip i.w{background:#2E9E5B}.yg-strip i.l{background:#C2412E}
+.yg-recent .yg-hist{margin-top:6px}.yg-hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .yg-game{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:none;border:1px solid var(--rule);border-radius:12px;padding:8px 10px;color:var(--ink);cursor:pointer;font:inherit}
 .yg-game:disabled{cursor:default;opacity:.7}.yg-res{min-width:44px;text-align:center;font:700 14px var(--display);border-radius:8px;padding:3px 0;background:color-mix(in srgb,var(--muted) 14%,var(--panel))}
 .yg-res.w{background:color-mix(in srgb,#2E9E5B 18%,var(--panel))}.yg-res.l{background:color-mix(in srgb,#C2412E 14%,var(--panel))}
@@ -413,6 +444,15 @@ details.rules li{margin:4px 0}
 /* phones: the tab bar already names the page, so the Puzzles heading steps aside and the board moves up */
 @media (max-width:600px){h1{font-size:36px}.tab-head{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
   #drills .mode-desc{font-size:15px;color:var(--muted);margin:6px 0 8px}
+/* 2.17: Puzzles header in two rows: type and side, then this puzzle's label with the pattern settings beside it */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#drill-head .dh-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#drill-head .dh-row .mode-pick{flex:1 1 150px;min-width:0}#drill-head .dh-row .side-pick{margin:0;flex:none}
+@media (max-width:520px){#drill-head .side-pick [data-side=a] span,#drill-head .side-pick [data-side=d] span,#drill-head .side-pick [data-side=m] span{display:none}#drill-head .side-pick button{padding:5px 10px}}
+#drill-head{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px}#drill-head>*{flex:1 1 100%}
+#drill-head>#drill-desc{flex:1 1 auto;margin:8px 0}
+#drill-head>.settings-box:not([open]){flex:0 0 auto;background:none;border:0;padding:0;margin:8px 0}
+#drill-head>.settings-box:not([open])>summary{font:600 13px var(--display);color:var(--muted)}
   /* the task sits above the board, so it's on screen with it; the buttons follow the board */
   #drill-app{gap:10px}#drill-app .side{display:contents}#drill-app .status{order:-1;margin:0}}
 .settings-box{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:8px 14px;margin:0 0 10px}
@@ -426,6 +466,7 @@ details.rules li{margin:4px 0}
 @media (min-width:820px){.shape-chooser{flex-wrap:wrap;overflow:visible}}
 @media (max-width:819px){.shape-chooser{mask-image:linear-gradient(90deg,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}}
 ul.legend{list-style:none;padding:0;margin:6px 0;display:flex;flex-wrap:wrap;gap:6px 14px}
+.legend-d{margin:8px 0;font-size:13px;color:var(--muted)}.legend-d>summary{cursor:pointer;width:max-content}
 ul.legend li{display:flex;align-items:center;gap:6px;white-space:nowrap}
 ul.legend .lg{margin:0}
 .tray-btn.empty{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,var(--panel))}
@@ -460,6 +501,7 @@ ul.legend .lg{margin:0}
 .tg-say{margin:6px 0 0;font-size:15px;line-height:1.4;color:var(--ink);box-sizing:border-box;height:calc(4*1.4em + 14px);overflow:hidden;padding:7px 10px;border-radius:12px;transition:background-color .25s}
 /* a mission just done: the same box, green, with a check, until Gray moves */
 .tg-say.done{background:color-mix(in srgb,var(--good,#3FA56B) 20%,var(--panel))}.tg-say.done::before{content:"✓ ";font:700 15px var(--display);color:var(--good,#3FA56B)}.tg-say::before{content:"Gray: ";font:600 14px var(--display);color:var(--muted)}
+.tg-all{margin:6px 0 10px}.tg-sum{cursor:pointer;font:600 14px var(--display);color:var(--muted);padding:6px 0}
 .tg-list{list-style:none;padding:0;margin:4px 0 12px;display:grid;gap:4px;font-size:14px;color:var(--muted)}
 .tg-list li{display:flex;align-items:center;gap:8px}.tg-list li.just .tg-ck{animation:rbump .4s ease-out}.tg-list li.now{color:var(--ink);font-weight:700}.tg-list li.done{color:var(--ink)}
 .tg-ck{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--rule,rgba(128,128,128,.5));display:grid;place-items:center;font-size:12px;line-height:1}
@@ -537,7 +579,13 @@ ul.legend .lg{margin:0}
 .rv-graph .garea{fill:var(--me);opacity:.25}.rv-graph .gline{fill:none;stroke:var(--me);stroke-width:2;vector-effect:non-scaling-stroke}
 .rv-graph .gd{stroke:var(--panel);stroke-width:1.5;vector-effect:non-scaling-stroke}.rv-graph .gd.att{fill:var(--gold)}.rv-graph .gd.def{fill:var(--danger)}.rv-graph .gd.swg{fill:var(--ink)}
 .rv-graph .gcur{stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}
-.an-acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.an-acts .btn{margin:0}
+.an-acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.an-result{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px;font:600 20px/1.25 var(--display)}
+.an-res-pill{font:700 17px var(--display);padding:4px 14px;border-radius:999px;background:color-mix(in srgb,var(--muted) 18%,var(--panel));color:var(--ink)}
+.an-result.win .an-res-pill{background:#2E9E5B;color:#fff}.an-result.loss .an-res-pill{background:#C2412E;color:#fff}
+.an-res-n{font:500 15px var(--body,inherit);color:var(--muted)}
+/* 2.17: lesson and puzzle buttons fit one row on a phone: Reset shows its icon only */
+@media (max-width:520px){.app .actions [data-a=reset] span{display:none}.app .actions{gap:6px}.app .actions .btn{margin:0;padding:8px 12px;font-size:15px}.app .actions [data-a=reset]{padding:8px 11px}}.an-acts .btn{margin:0}
 ol.pv{margin:4px 0 8px;padding-left:22px}ol.pv li{margin:2px 0}
 .an-dock{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:6px 12px;margin-top:12px}
 .cmp{margin:6px 0 8px}
@@ -592,6 +640,8 @@ ol.pv{margin:4px 0 8px;padding-left:22px}ol.pv li{margin:2px 0}
 .install-btn{align-self:center;margin-left:8px;border:2px solid var(--me);background:transparent;color:var(--ink);border-radius:999px;padding:4px 12px;font:600 13px var(--display);cursor:pointer}
 .install-help{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:8px 12px;margin:-8px 0 14px;font-size:14px}
 .foot{color:var(--muted);font-size:13px;margin-top:30px;max-width:70ch}
+.foot:not([hidden])~.foot{margin-top:6px}   /* 2.17: one quiet footer block, not three spaced paragraphs */
+.foot.meta,.foot.fan{font-size:12px}
 @media (min-width:900px){#drill-head .mode-pick{max-width:none}#drill-head .settings-box{margin-bottom:8px}#drill-head{margin-bottom:6px}
   .fam-boards .fb{width:120px!important}}
 @media (min-width:1400px){main{max-width:1200px}}
@@ -629,7 +679,7 @@ ol.pv{margin:4px 0 8px;padding-left:22px}ol.pv li{margin:2px 0}
   <section class="panel" id="patterns" hidden>
     <div class="lesson-bar"><p class="lesson-count" id="lesson-count"></p><button class="btn small ghost" id="lesson-menu-btn" aria-expanded="false" aria-controls="lesson-nav">All lessons</button></div>
     <nav class="lesson-menu" id="lesson-nav" aria-label="Lessons" hidden></nav>
-    <div class="lesson-head"><p class="kind" id="lesson-kind"></p><h2 id="lesson-title"></h2><p class="intro" id="lesson-intro"></p></div>
+    <div class="lesson-head"><div class="lesson-kick"><p class="kind" id="lesson-kind"></p><span class="lesson-arrows"><button type="button" class="btn small ghost ic-btn" id="lesson-prev2" aria-label="Previous lesson" title="Previous lesson"></button><button type="button" class="btn small ghost ic-btn" id="lesson-next2" aria-label="Next lesson" title="Next lesson"></button></span></div><h2 id="lesson-title"></h2><p class="intro" id="lesson-intro"></p></div>
     <div class="app" id="lesson-app"></div>
     <p class="lesson-foot"><button class="btn ghost" id="lesson-prev">Previous</button><button class="btn" id="lesson-next">Next lesson</button><button class="btn ghost" id="lesson-shape" hidden></button></p>
   </section>
@@ -641,13 +691,13 @@ ol.pv{margin:4px 0 8px;padding-left:22px}ol.pv li{margin:2px 0}
 
   <section class="panel" id="drills" hidden>
     <div class="lesson-head tab-head"><h2>Puzzles</h2></div>
-    <div id="drill-head"><label class="mode-pick">Puzzle type
+    <div id="drill-head"><div class="dh-row"><label class="mode-pick"><span class="vh">Puzzle type</span>
       <select id="drill-kind">
         <optgroup label="Chosen for you"><option value="daily">Today’s puzzle</option><option value="fam">Attack patterns</option><option value="deck">My mistakes</option><option value="pz-mine">My puzzles</option></optgroup>
         <optgroup label="One pattern" id="fam-opts"></optgroup>
         <optgroup label="From real games"><option value="pz-win2">Win in 2</option><option value="pz-win3">Win in 3</option><option value="pz-w3-one">Win in 3: one threat</option><option value="pz-w3-several">Win in 3: two threats, one answer</option><option value="pz-w3-quiet">Win in 3: quiet move</option><option value="pz-set-pair">Setups: one boop from a pair</option><option value="pz-set-y">Setups: the Y entry</option><option value="pz-set-backstop">Setups: backstop corner</option><option value="pz-save">Defend</option><option value="pz-both">Answer both</option><option value="pz-both-push">Answer both: push both</option><option value="pz-both-cross">Answer both: block the crossing</option><option value="pz-both-plug">Answer both: plug the other hole</option><option value="pz-both-counter">Counterattack</option></optgroup>
         <optgroup label="Basics"><option value="pz-fin-end">Win in 1: end extension</option><option value="pz-fin-push">Win in 1: push-in</option><option value="pz-fin-gap">Win in 1: backed gap</option><option value="c0">Cats vs kittens</option><option value="c1">Gray holds a cat</option><option value="k">Kitten graduation</option></optgroup>
-      </select></label><div class="side-pick" id="side-pick" role="group" aria-label="Attack or defend" hidden><button type="button" data-side="a"></button><button type="button" data-side="b">Both</button><button type="button" data-side="d"></button><button type="button" data-side="m"></button></div><div class="side-pick" id="depth-pick" role="group" aria-label="How long the win is" hidden><button type="button" data-depth="0">Any</button><button type="button" data-depth="2">Win in 2</button><button type="button" data-depth="3">Win in 3</button></div><button type="button" class="info-btn" id="drill-info-btn" aria-label="About this puzzle type" aria-expanded="false">${icon}</button>
+      </select></label><div class="side-pick" id="side-pick" role="group" aria-label="Attack or defend" hidden><button type="button" data-side="a"></button><button type="button" data-side="b">Both</button><button type="button" data-side="d"></button><button type="button" data-side="m"></button></div></div><div class="side-pick" id="depth-pick" role="group" aria-label="How long the win is" hidden><button type="button" data-depth="0">Any</button><button type="button" data-depth="2">Win in 2</button><button type="button" data-depth="3">Win in 3</button></div><button type="button" class="info-btn" id="drill-info-btn" aria-label="About this puzzle type" aria-expanded="false">${icon}</button>
     <p class="mode-desc" id="drill-desc"></p><p class="drill-info" id="drill-info" hidden></p>
     <details id="fam-pick-wrap" class="settings-box" hidden><summary id="fam-pick-summary">Pattern settings</summary><label class="set-row fam-name-row"><input type="checkbox" id="fam-show-name"><span><b>Name the pattern</b><small>Off: spotting it is part of the puzzle.</small></span></label><p class="grp-text" id="fam-pick-note"></p><div id="fam-picks" class="fam-picks"></div></details>
     <details id="shape-pick-wrap" class="settings-box" hidden><summary id="pick-summary">Shape settings</summary>
@@ -938,10 +988,22 @@ function lonelyMove(s,m){if(m.win)return false;const r=(m.cell/6)|0,c=m.cell%6;i
   for(let i=0;i<36;i++)if(s.b[i]){any=true;const dr=Math.abs(((i/6)|0)-r),dc=Math.abs(i%6-c);if(dr<=1&&dc<=1)return false;}return any;}
 // 2.16: loops. A position Gray has already been in this game scores LOOPS.pen points worse when Gray is level or ahead,
 // so it varies its play instead of shuffling (behind, a repeat is welcome). Off until the lab measures it.
+// 2.17 (lab): depth blend. Off until the loop job fits it. alpha maps a step (after the phase shift) to the weight of the 2-ply score:
+// score = (1-alpha)*1-ply + alpha*2-ply; a found win scores cap above the best ordinary move at its depth, so it doesn't swamp the average
+const BLEND={on:false,cap:150,alpha:{"4":0,"5":1}};
+function blendAlpha(x){const K=Object.keys(BLEND.alpha).map(Number).sort((a,b)=>a-b);if(!K.length)return null;if(x<=K[0])return BLEND.alpha[K[0]];if(x>=K[K.length-1])return BLEND.alpha[K[K.length-1]];
+  for(let i=1;i<K.length;i++)if(x<=K[i]){const t=(x-K[i-1])/(K[i]-K[i-1]);return BLEND.alpha[K[i-1]]*(1-t)+BLEND.alpha[K[i]]*t;}return null;}
 const LOOPS={on:false,pen:40};   // on: cfgFor adds loopPen to Gray's settings (the worker reads it from there)
 function sameState(a,b){if(a.turn!==b.turn||a.pool[0][0]!==b.pool[0][0]||a.pool[0][1]!==b.pool[0][1]||a.pool[1][0]!==b.pool[1][0]||a.pool[1][1]!==b.pool[1][1])return false;for(let i=0;i<36;i++)if(a.b[i]!==b.b[i])return false;return true;}
 function seenBefore(t){const H=self.HISTORY||[];for(const x of H)if(sameState(x,t))return true;return false;}
 // 2.15: moves a person would consider: touching a piece, or within two squares of the last move (or anywhere on an empty bed)
+// 2.17 (lab): an idle edge move puts a piece on the edge without knocking anything off or making a threat. People rarely play
+// one without a reason (a block counts as a reason), so the styled chooser skips them unless one scores best (or within STYLE.idleKeep of best) at its own depth
+function idleEdgeMove(s,m){if(m.win||m.opt)return false;const r=(m.cell/6)|0,c=m.cell%6;if(r>0&&r<5&&c>0&&c<5)return false;
+  const me=s.turn===0?1:-1,opp=t=>{let n=0;for(let i=0;i<36;i++)if(t.b[i]*me<0)n++;return n;};if(opp(m.s)<opp(s))return false;
+  const t=clone(m.s);t.turn=s.turn;if(genMoves(t).some(z=>z.win||(z.opt&&z.opt.kind==='line')))return false;
+  const thr=st=>{const u=clone(st);u.turn=1-s.turn;return genMoves(u).filter(z=>z.win||(z.opt&&z.opt.kind==='line')).length;};   // a block is never idle
+  return !(thr(m.s)<thr(s));}
 function plausibleMove(s,m,last){if(m.win)return true;if(lonelyMove(s,m))return false;const r=(m.cell/6)|0,c=m.cell%6;let any=false;
   for(let i=0;i<36;i++)if(s.b[i]){any=true;if(Math.abs(((i/6)|0)-r)<=1&&Math.abs(i%6-c)<=1)return true;}
   if(!any)return true;return last!=null&&Math.abs(((last/6)|0)-r)<=2&&Math.abs(last%6-c)<=2;}
@@ -972,8 +1034,12 @@ function chooseStyled(s,cfg,ms){const wins=ms.filter(m=>m.win);if(wins.length&&!
   for(const m of C){m.k1=-evaluate(m.s);m.raw=m.k1;}
   try{if(cfg.d>=2)for(const m of C)m.raw=-negamaxN(m.s,cfg.d-1,-Infinity,Infinity,1);}catch(e){if(e!==TIMEOUT)throw e;}
   DEADLINE=Infinity;NODE_CAP=Infinity;
+  if(cfg.alpha2!=null){   // depth blend (BLEND): a win counts as cap points better than the best ordinary move at that depth (a loss, cap worse than the worst)
+    const a=cfg.alpha2,sc=f=>{const V=C.map(f),N=V.filter(v=>Math.abs(v)<=WIN/2),hi=N.length?Math.max(...N):0,lo=N.length?Math.min(...N):0;return V.map(v=>v>WIN/2?hi+cfg.cap:v<-WIN/2?lo-cfg.cap:v);};
+    const v1=sc(m=>m.k1),v2=cfg.d>=2?sc(m=>m.raw):v1;C.forEach((m,i)=>{m.raw=(1-a)*v1[i]+a*v2[i];});}
   if(cfg.loopPen&&(self.HISTORY||[]).length)for(const m of C)if(m.raw>-50&&m.raw<WIN/2&&seenBefore(m.s)){m.raw-=cfg.loopPen;m.k1-=cfg.loopPen;}
-  const safe=cfg.unsafe?C:C.filter(m=>m.raw>-WIN/2);const P=safe.length?safe:C;
+  const safe=cfg.unsafe?C:C.filter(m=>m.raw>-WIN/2);let P=safe.length?safe:C;
+  if(cfg.idleEdge){const tp=Math.max(...P.map(m=>m.raw)),keep=cfg.idleKeep||0,P2=P.filter(m=>m.raw>=tp-keep||!idleEdgeMove(s,m));if(P2.length)P=P2;}   // idle edge moves only when they score best
   if(cfg.flaw&&Math.random()<cfg.flaw){let b=P[0];for(const m of P)if(m.k1>b.k1)b=m;return b;}   // looks best one ply deep
   const T=cfg.temp||0,top=Math.max(...P.map(m=>m.raw));if(!T||top>WIN/2)return P.find(m=>m.raw===top);
   const w=P.map(m=>Math.exp(Math.max(-50,(Math.max(-WIN/2,m.raw)-top)/T)));let r=Math.random()*w.reduce((a,b)=>a+b,0);
@@ -1008,7 +1074,8 @@ const WEAK=[{d:1,nodes:1e9,noise:300,blunder:0.60,topK:10,unsafe:true},{d:1,node
 // For the search levels up to 7: temp = mistakes chosen by score (softmax, points) from moves a person would consider,
 // not uniform picks; miss1 = chance to overlook a win in 1; flaw = chance to play the move that looks best one ply deep
 // (a good-looking move with a flaw the opponent can punish; Tommy's idea for the middle levels).
-const STYLE={on:true,dx:[0.5,0,-0.6],   // dx: fallback; tier shifts and lv from the 2.15 lab fit (research/r215/fit.json, 2,000 games per tier vs 2.14's Gray)
+const STYLE={on:true,idleEdge:false,idleKeep:0,   // idleEdge: 2.17 lab switch, see idleEdgeMove
+  dx:[0.5,0,-0.6],   // dx: fallback; tier shifts and lv from the 2.15 lab fit (research/r215/fit.json, 2,000 games per tier vs 2.14's Gray)
   dxTier:{"iron":[0.91,-0.51,-1.5],"bronze":[0.25,-0.16,-1.5],"silver":[1.04,-0.33,-1.5],"gold":[0.82,-0.6,-1.5],"plat":[1.5,-0.6,-1.5],"diamond":[1.5,-0.01,-1.5],"master":[1.5,-0.26,-1.5]},
   tmTier:{"gold":1.28,"plat":1.37},   // per-tier temp multiplier (lab stage C3)
   lv:{"0":{"temp":37,"miss1":0.06},"1":{"temp":14,"miss1":0.03},"2":{"temp":12,"miss1":0.02},"3":{"temp":7},"4":{"temp":5},"5":{"temp":8,"flaw":0.1},"6":{"temp":5,"flaw":0.08},"7":{"temp":0,"flaw":0.06},"-2":{"temp":63,"miss1":0.15},"-1":{"temp":52,"miss1":0.1}}};
@@ -1018,7 +1085,8 @@ function dxFor(x){const T=STYLE.dxTier;return T&&T[tierOfX(x)]||STYLE.dx;}
 function phaseOf(s){let c=s.pool[0][1]+s.pool[1][1];for(let i=0;i<36;i++)if(s.b[i]===2||s.b[i]===-2)c++;return c===0?0:c<10?1:2;}
 function cfgFor(x,s){const tm=STYLE.on&&STYLE.tmTier?STYLE.tmTier[tierOfX(x)]||1:1;if(s&&STYLE.on&&x<8){x=Math.max(-2,Math.min(8,x+dxFor(x)[phaseOf(s)]*Math.min(1,8-x)));}   // the deep and Alpha levels keep their settings
   const c0=cfgFor0(x),c=LOOPS.on?Object.assign({},c0,{loopPen:LOOPS.pen}):c0;if(!STYLE.on||c.deep||c.alpha)return c;
-  const k=c0===WEAK[0]?'-2':c0===WEAK[1]?'-1':String(LADDER.indexOf(c0)),h=STYLE.lv[k];if(!h)return c;const o=Object.assign({},c,{styled:1},h);if(tm!==1&&o.temp>0)o.temp=Math.max(1,Math.round(o.temp*tm));return o;}
+  const k=c0===WEAK[0]?'-2':c0===WEAK[1]?'-1':String(LADDER.indexOf(c0)),h=STYLE.lv[k];if(!h)return c;const o=Object.assign({},c,{styled:1},h);if(STYLE.idleEdge){o.idleEdge=1;o.idleKeep=STYLE.idleKeep||0;}if(tm!==1&&o.temp>0)o.temp=Math.max(1,Math.round(o.temp*tm));
+  if(BLEND.on){const a=blendAlpha(x);if(a!=null){o.alpha2=Math.max(0,Math.min(1,a));o.cap=BLEND.cap;if(o.alpha2>0)o.d=Math.max(o.d,2);}}return o;}
 function cfgFor0(x){if(x<0){const A=[WEAK[0],WEAK[1],LADDER[0]],lo=Math.max(0,Math.floor(x+2)),hi=Math.min(2,lo+1);return Math.random()<(x+2-lo)?A[hi]:A[lo];}
   const lo=Math.max(0,Math.min(LADDER.length-1,Math.floor(x))),hi=Math.min(LADDER.length-1,lo+1);
   return Math.random()<(x-lo)?LADDER[hi]:LADDER[lo];}
@@ -1033,6 +1101,8 @@ function chooseAIMove(s,level){
 }
 </script>
 <script>
+// 2.17: sandboxed previews (a file opened inside another app) refuse URL changes; the tab hash is a convenience, so ignore the refusal
+try{const rs=history.replaceState.bind(history),ps=history.pushState.bind(history);history.replaceState=function(...a){try{return rs(...a);}catch(e){}};history.pushState=function(...a){try{return ps(...a);}catch(e){}};}catch(e){}
 const MAIN_SRC=document.currentScript.textContent;
 // ===== Background thinking: Gray searches in a Web Worker so the page stays responsive =====
 // Falls back to thinking on the page if workers aren't available (some sandboxed hosts block them).
@@ -1573,7 +1643,7 @@ class Puzzle{
     this.root=root;
     root.innerHTML=`<div class="board-wrap"><p class="opp"></p><div class="bv"></div><div class="tray"></div></div>
       <div class="side"><p class="status" aria-live="polite"></p><div class="chooser"></div>
-      <div class="actions"><button class="btn" data-a="reset" aria-label="Reset">${icon('reset')}<span>Reset</span></button><button class="btn ghost" data-a="hint" aria-label="Hint">${icon('hint')}<span>Hint</span></button><button class="btn ghost" data-a="solve" aria-label="Show solution">${icon('eye')}<span>Solution</span></button></div>
+      <div class="actions"><button class="btn ghost" data-a="reset" aria-label="Reset">${icon('reset')}<span>Reset</span></button><button class="btn ghost" data-a="hint" aria-label="Hint">${icon('hint')}<span>Hint</span></button><button class="btn ghost" data-a="solve" aria-label="Show solution">${icon('eye')}<span>Solution</span></button></div>
       <div class="explain" hidden></div></div>`;
     this.view=new BoardView(root.querySelector('.bv'));
     this.tray=makeTray(root.querySelector('.tray'),()=>this.view.s);
@@ -2579,12 +2649,12 @@ class Play{
       <label class="check coach-wrap"><input type="checkbox" data-s="coach" checked> Coach marks</label>
       <label class="check evalbar-wrap"><input type="checkbox" data-s="evalbar"> Eval bar</label>
      </div>
-     <ul class="legend"><li><span class="lg win"></span>wins now</li><li><span class="lg force"></span>forces a win</li><li><span class="lg grad"></span>graduates</li><li><span class="lg danger"></span>Gray’s threat</li><li><span class="lg shp"></span>builds a shape</li><li><span class="lg gshp"></span>Gray could build one</li></ul>
+     <details class="legend-d"><summary>What the coach marks mean</summary><ul class="legend"><li><span class="lg win"></span>wins now</li><li><span class="lg force"></span>forces a win</li><li><span class="lg grad"></span>graduates</li><li><span class="lg danger"></span>Gray’s threat</li><li><span class="lg shp"></span>builds a shape</li><li><span class="lg gshp"></span>Gray could build one</li></ul></details>
      <section class="lk" hidden aria-labelledby="lk-title"><h3 id="lk-title">Link games</h3><ul class="lk-list"></ul></section>
      <section class="yg" hidden aria-labelledby="yg-title"><div class="yg-top"><h3 id="yg-title">Your games</h3><span class="yg-count"></span></div>
        <div class="yg-filter" role="group" aria-label="Which games"><button type="button" data-ygf="ranked">Ranked</button><button type="button" data-ygf="all">All games</button></div>
        <p class="yg-head"></p><p class="yg-deck" hidden></p><details class="yg-report"><summary>Full report</summary><div class="yg-body"></div></details>
-       <h4 class="yg-hist-t">Recent games</h4><ul class="yg-hist"></ul><button class="linkbtn yg-more" hidden>Show more</button></section>
+       <details class="yg-recent"><summary><span class="yg-hist-t">Recent games</span><span class="yg-strip" aria-hidden="true"></span></summary><ul class="yg-hist"></ul><button class="linkbtn yg-more" hidden>Show more</button></details></section>
      <p class="rated-note" hidden>Ranked games turn off coach marks and undo, and alternate who moves first. Gray is matched to your rank, so climbing gets harder as you go up. <button class="linkbtn" data-a="resetskill">Reset rank</button></p></div>`;
     this.view=new BoardView(root.querySelector('.bv'));
     this.tray=makeTray(root.querySelector('.tray'),()=>this.view.s,null,()=>this.linked?this.link.seat:this.pvp?this.view.s.turn:0);
@@ -2634,7 +2704,7 @@ class Play{
     try{this.ebChk.checked=localStorage.getItem('boop-evalbar')==='1';}catch(e){}
     this.ebChk.onchange=()=>{try{localStorage.setItem('boop-evalbar',this.ebChk.checked?'1':'0');}catch(e){}this.updateEval();};
     this.coachChk.checked=SETTINGS.coach!==false;
-    this.coachChk.onchange=()=>{SETTINGS.coach=this.coachChk.checked;saveSettings();this.view.clearMarks();this.root.querySelector('.legend').hidden=!this.coachChk.checked;this.coach();};
+    this.coachChk.onchange=()=>{SETTINGS.coach=this.coachChk.checked;saveSettings();this.view.clearMarks();this.root.querySelector('.legend-d').hidden=!this.coachChk.checked;this.coach();};
     this.gen=0;this.newGame(false);
   }
   ask(msg,yes,onYes){
@@ -2665,10 +2735,10 @@ class Play{
       return;
     }
     this.gen++;this.link=null;this.linkMsg=null;Think.cancel();DeepRev.stop();BgDeep.reset();this.reviewUid=null;this.gameId=(this.gameId||0)+1;this.gameUid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);this.steps=[];this.deckAdded=null;Analyst.prune();this.busy=false;this.hist=[];this.plies=0;this.chooser.innerHTML='';this.plyLog=[];this.reviewing=false;this.an=null;{const dk=this.root.querySelector('.an-dock');if(dk)dk.remove();this.root.querySelector('.tray').hidden=false;}
-    if(this.reviewBtn){this.reviewBtn.hidden=true;this.reviewBox.hidden=true;}if(this.saveBtn)this.saveBtn.hidden=true;
+    if(this.reviewBtn){this.reviewBtn.hidden=true;this.reviewBox.hidden=true;}if(this.saveBtn)this.saveBtn.hidden=true;this.postGame(false);
     const ad=this.adaptive;
-    this.root.querySelector('.first-wrap').hidden=ad;const pv=this.pvp;this.root.querySelector('.coach-wrap').hidden=ad||pv;this.root.querySelector('.evalbar-wrap').hidden=ad||pv;
-    this.root.querySelector('.legend').hidden=ad||pv||!this.coachChk.checked;this.root.querySelector('.rated-note').hidden=!ad;
+    this.root.querySelector('.first-wrap').hidden=ad;const pv=this.pvp;this.root.querySelector('.coach-wrap').hidden=true;this.root.querySelector('.evalbar-wrap').hidden=true;   // 2.17: these live in Settings
+    this.root.querySelector('.legend-d').hidden=ad||pv||!this.coachChk.checked;this.root.querySelector('.rated-note').hidden=!ad||(this.skill&&this.skill.games>0);   // 2.17: explained once, before your first ranked game
     this.undoBtn.hidden=ad;this.firstLabel=this.root.querySelector('.first-wrap');this.card.hidden=!ad;this.card.querySelector('.skill-result').hidden=true;
     let first=+this.firstSel.value;
     if(ad){const R=this.rank;
@@ -2699,6 +2769,8 @@ class Play{
         <span class="yg-desc">${x.friend?'Friend game':x.rated?'Ranked':'Practice'}${x.grayElo?' · Gray ~'+x.grayElo:''}${x.sweep?' <span class="sweep-chip">Sweep</span>':''}<small>${fmt(x.t)} · ${x.moves} moves · ${acc}% lost per move${(x.events||[]).length?` · ${x.events.length} key moment${x.events.length===1?'':'s'}`:''}</small></span>
         <span class="yg-go" aria-hidden="true">${x.mv?'›':''}</span></button></li>`;}).join('');
     box.querySelector('.yg-more').hidden=F.length<=this.ygShown;
+    // 2.17: the list stays folded; its summary shows the last ten results, oldest first
+    {const st=box.querySelector('.yg-strip');if(st)st.innerHTML=F.slice(-10).map(({x})=>`<i class="${x.result===1?'w':x.result===0?'l':''}"></i>`).join('');const rc=box.querySelector('.yg-recent');if(rc)rc.title=`Last ${Math.min(10,F.length)} results`;}
     if(!F.length)box.querySelector('.yg-hist').innerHTML='<li class="yg-note">No ranked games kept yet. Switch to All games to see Practice games.</li>';}
   // open a past game on the review board; nothing about it counts again (no rank, no summary, no My mistakes)
   // a game from a link: reviewed like a past game, not added to your games
@@ -2843,6 +2915,13 @@ class Play{
     const id=this.gameId;Analyst.whenIdle(()=>setTimeout(()=>{if(this.gameId!==id)return;
       const pl=job.pl,steps=pl.map((_,i)=>job.steps[i]||{ev:null,mo:null,sw:null});this.keepSummary(steps,job);b.textContent='Saved';},0));}
   setPending(i){const C=this.view.cellsEl.children;if(this.pendingCell!=null&&C[this.pendingCell])C[this.pendingCell].classList.remove('pending');this.pendingCell=i;if(i!=null&&C[i])C[i].classList.add('pending');}
+  // 2.17: after a ranked game the rank card leads: the result, your stars and what's next, with New game and Review in it
+  postGame(on){const card=this.card,side=card.parentNode,acts=this.actsEl||(this.actsEl=this.root.querySelector('.side>.actions')),ch=this.root.querySelector('.side>.chooser');
+    this.root.classList.toggle('post-game',on);card.classList.toggle('post',on);
+    if(this.reviewBtn)this.reviewBtn.classList.toggle('ghost',on);
+    if(on&&!acts.dataset.stop){acts.dataset.stop=1;acts.addEventListener('click',e=>{if(card.classList.contains('post'))e.stopPropagation();});}
+    if(on){side.prepend(card);card.append(acts);}else if(card.classList.contains('post')||acts.parentNode===card){ch.after(acts);acts.after(card);}
+    if(!on)this.root.classList.remove('post-review');}
   setCompact(on){const c=this.card;c.classList.toggle('compact',on);
     const f=c.querySelector('.rank-fold');f.setAttribute('aria-label',on?'Show your rank card':'Hide your rank card');f.tabIndex=on?-1:0;
     if(on){c.setAttribute('role','button');c.tabIndex=0;c.setAttribute('aria-label',`${c.querySelector('.rank-name').textContent}. Show your rank card`);}
@@ -2924,7 +3003,7 @@ class Play{
     else{ev=rankResult(R,S,k.rating);
       if(S===1&&!forfeit&&R.t<TOP&&!this.grayHadCat()){ev.sweep=true;g.sweep=true;rankAddStars(R,1,ev);ev.gain+=1;}
       g.rankEv=ev;g.won=S===1;rk=this.rankText(ev);}
-    saveRank(R);res.textContent=`${verdict} ${rk}`;res.hidden=false;this.setCompact(false);
+    saveRank(R);res.textContent=`${verdict} ${rk}`;res.hidden=false;this.setCompact(false);this.postGame(true);
     const opp=this.card.querySelector('.skill-opp');opp.textContent=`Next game: Gray will be set to about ${Math.round(xToElo(eloToX(nextGrayElo(R,k))))}. Hidden rating ${Math.round(P)} → ${Math.round(k.rating)}.`;
     this.card.querySelector('.skill-num').textContent=Math.round(k.rating);
     const keep=res.textContent,keepOpp=opp.textContent;this.renderCard();res.textContent=keep;opp.textContent=keepOpp;
@@ -3143,7 +3222,9 @@ class Play{
     dock.append(hand,box.querySelector('.an-nav'),box.querySelector('.an-info'));this.root.querySelector('.tray').hidden=true;
     // the win-chance graph: tap anywhere to jump to that move
     const gr=box.querySelector('.rv-graph');if(gr)gr.onclick=e=>{const r=gr.getBoundingClientRect();const N=this.an.plies.length;this.anGo(Math.round((e.clientX-r.left)/r.width*N));};
-    this.anGo(this.an.moments.length?this.an.moments[0].ply:0);
+    this.anGo(plies.length);   // 2.17: open on the result (the winning tactic); key moments are listed right below
+    this.root.classList.toggle('post-review',!this.reviewUid);
+    if(this.card.classList.contains('post'))this.setCompact(true);   // 2.17: while you review, the result shrinks to one row with New game in it
     this.deepReview(reviewMode());
   }
   momentsHTML(){const A=this.an;
@@ -3160,7 +3241,8 @@ class Play{
     if(!n){line.innerHTML='';return;}
     if(have){const top=steps.reduce((m,st)=>DEEP_RANK[st.dev.mode]<DEEP_RANK[m]?st.dev.mode:m,'deeper');doneLine(top);return;}
     let got=0,last=0;const t0=Date.now();
-    const prog=()=>{line.innerHTML=`<p class="an-sub">${icon('wait')} ${mode==='deeper'?'Going deeper':label[mode]}: checked ${got} of ${n} moves…</p>`;};prog();
+    const prog=()=>{const pc=Math.round(100*got/n),t=`${mode==='deeper'?'Going deeper':label[mode]}: checked ${got} of ${n} moves`;   // 2.17: a thin bar, not a sentence
+      line.innerHTML=`<div class="rv-pbar" role="progressbar" aria-label="${t}" title="${t}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><i style="width:${pc}%"></i></div>`;};prog();
     const refresh=final=>{if(g!==this.gen||this.an!==A)return;A.stats=null;const top=box.querySelector('.rv-top');if(top)top.innerHTML=this.anSummary();
       const gr=box.querySelector('.rv-graph');if(gr){gr.onclick=e=>{const r=gr.getBoundingClientRect();this.anGo(Math.round((e.clientX-r.left)/r.width*n));};
         const cur=gr.querySelector('.gcur'),x=(Math.min(A.k,n)/n*300).toFixed(1);if(cur){cur.setAttribute('x1',x);cur.setAttribute('x2',x);}}
@@ -3258,7 +3340,9 @@ class Play{
     const info=this.root.querySelector('.an-info');
     if(k===N){const w=st.winner;this.anBar(w===0?1:w===1?0:0.5,'Game over');{const cur=this.reviewBox.querySelector('.gcur');if(cur){cur.setAttribute('x1',300);cur.setAttribute('x2',300);}}
       let tac='';try{tac=w>=0?endTacticText(A,orange):'';}catch(e){if(e===TIMEOUT)DEADLINE=Infinity;}
-      info.innerHTML=`<p>${w===0?`${orange} won.`:w===1?'Gray won.':'Draw.'}</p>${tac}`;this.say('');return;}
+      // 2.17: the result leads the final page
+      const mine=w===0?(orange==='You'?'win':'o'):w===1?(A.pvp?'o':'loss'):'draw',word=w===0?(orange==='You'?'You won':'Orange won'):w===1?'Gray won':'Draw';
+      info.innerHTML=`<p class="an-result ${mine}"><span class="an-res-pill">${word}</span><span class="an-res-n">in ${Math.ceil(N/2)} moves</span></p>${tac}`;this.say('');return;}
     const p=A.plies[k],ev=A.per[k],mover=p.s.turn===0?orange:'Gray',me=p.s.turn;
     const toO=v=>me===0?vToP(v):1-vToP(v);
     const bv=ev.barV!=null?ev.barV:ev.bestV,lossV=ev.bestV-ev.playedV;
@@ -3286,7 +3370,10 @@ class Play{
       const what=mo.kind==='missed-win'?'Missed win':mo.kind==='missed-force3'?(mo.w3?`Win in 3: ${famById(mo.w3.bridge).name}${mo.w3.pattern&&famById(mo.w3.pattern)?` → ${famById(mo.w3.pattern).name}`:''}`:'Missed win in 3'):mo.kind==='missed-force'?(fam||'Missed win in 2'):mo.kind==='handed'?'Gray wins next':(fam||'Gray’s forced win');
       const where=mo.kind.startsWith('missed')?`${icon('ok')} ${mo.squares.slice(0,4).map(nm).join(', ')}`:`${mo.threat!=null?`Gray: ${nm(mo.threat)} · `:''}${icon('def')} ${mo.squares.slice(0,4).map(nm).join(', ')}`;
       const chipId=mo.kind==='missed-force3'?(mo.w3?mo.w3.bridge:null):(mo.fams&&mo.fams[0]);const chipAttr=chipId&&document.querySelector(`#fam-lib article[data-fam="${chipId}"]`)||chipId&&(famById(chipId)||W3_BRIDGES.some(x=>x.id===chipId))?` data-famchip="${chipId}" role="button" tabindex="0" title="Show this pattern’s card"`:'';
-      html+=`<p class="an-moment"><span class="shape-chip ${mo.kind==='missed-force3'?'w3-chip':att?'':'st-no-chip'}${chipAttr?' chip-link':''}"${chipAttr}>${icon(att?'att':'def')}${what}${chipAttr?icon('info'):''}</span><span class="an-sq">${where}</span></p>`;}
+      html+=`<p class="an-moment"><span class="shape-chip ${mo.kind==='missed-force3'?'w3-chip':att?'':'st-no-chip'}${chipAttr?' chip-link':''}"${chipAttr}>${icon(att?'att':'def')}${what}${chipAttr?icon('info'):''}</span><span class="an-sq">${where}</span></p>`;
+      // 2.17: name the defense that would have held, linked to its Defense card
+      if(!att&&mo.da&&mo.da.length){const D=mo.da.map(k=>DEF_BOTH.find(F=>F.id==='both-'+k)).filter(Boolean);
+        if(D.length)html+=`<p class="an-moment">${D.slice(0,2).map(F=>`<span class="shape-chip st-no-chip chip-link" data-famchip="${F.id}" role="button" tabindex="0" title="Show this defense’s card">${icon('def')}Missed defense: ${F.name}${icon('info')}</span>`).join(' ')}</p>`;}}
     // actions for this move
     const acts=[];const mine=me===0||A.pvp;
     const B=(a,ic,t,full,main)=>`<button class="btn small${main?'':' ghost'}" data-an-act="${a}" aria-label="${full}" title="${full}">${icon(ic)}<span>${t}</span></button>`;
@@ -3299,9 +3386,12 @@ class Play{
     acts.push(B('play','next','Play on','Play on from here'));
     acts.push(B('board','seen','Analyze','Analysis board'));
     acts.push(B('share','next','Share','Share this position'));
-    html+=`<div class="an-acts">${acts.join('')}</div><div class="an-line"></div>`;
+    // 2.17: two buttons for this move, the rest under More
+    if(!window.__anMoreClose){window.__anMoreClose=1;document.addEventListener('click',e=>{document.querySelectorAll('.an-more[open]').forEach(d=>{if(!d.contains(e.target))d.open=false;});});}
+    const lead=acts.filter(b=>/data-an-act="(best|refute|puzzle|explain)"/.test(b)).slice(0,2),rest=acts.filter(b=>!lead.includes(b));
+    html+=`<div class="an-acts">${lead.join('')}${rest.length?`<details class="an-more"><summary class="btn small ghost" aria-label="More actions for this move"><span>More</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="an-more-list">${rest.join('')}</div></details>`:''}</div><div class="an-line"></div>`;
     info.innerHTML=html;
-    info.querySelectorAll('[data-an-act]').forEach(b=>b.onclick=()=>{const a=b.dataset.anAct;
+    info.querySelectorAll('[data-an-act]').forEach(b=>b.onclick=()=>{const a=b.dataset.anAct;{const mm=b.closest('.an-more');if(mm)mm.open=false;}
       if(a==='explain'){const o=info.querySelector('.an-line');const who=me===1?'Gray':'You',opp=me===1?'you':'Gray';
         const lines=explainMove(p.s,p.m,who,opp);let extra='';
         if(!same&&ev&&ev.best&&lossPts>=3){const bl=explainMove(p.s,ev.best,who,opp);if(bl.length)extra=`<p class="an-sub">The best move, ${nm(ev.best.cell)}, instead:</p><ul class="an-why">${bl.map(t=>`<li>${t}</li>`).join('')}</ul>`;}
@@ -3356,7 +3446,7 @@ class Play{
     sc.mine.forEach((_,c)=>v.mark(c,'m-shape'));sc.gray.forEach((_,c)=>v.mark(c,'m-gshape'));
     if(sc.mine.size)items.push(`<span class="cm cm-shape"></span>Your shapes: ${fmt(sc.mine)}`);
     if(sc.gray.size)items.push(`<span class="cm cm-gshape"></span>Gray’s shapes: ${fmt(sc.gray)}`);
-    const render=()=>{this.coachList.innerHTML=items.map(t=>`<li>${t}</li>`).join('')||'<li>Nothing immediate</li>';this.coachBox.hidden=false;};
+    const render=()=>{this.coachList.innerHTML=items.map(t=>`<li>${t}</li>`).join('');this.coachBox.hidden=!items.length;};   // 2.17: no box when there's nothing to say
     render();
     if(wins.size)return;
     const g=this.gen;
@@ -4061,7 +4151,7 @@ function renderFamilies(){const box=document.getElementById('fam-lib');if(!box)r
     return `<p class="fam-stat">${bar(t.found,t.found+t.missed,'att','Found when you had it')}${bar(t.stopped,t.stopped+t.allowed,'def','Stopped when Gray had it')}</p>`;};
   const BROW={'Corner':'door','V':'v','Wedge':'wedge'};
   const BSTORY={'Pair':'block-pair','Gap':'block-gap','Corner':'block-corner','V':'block-v','Wedge':'block-wedge','Disarmed':'pair-disarmed','Patch':'pair-patch','Wall':'pair-wall'};
-  const block=([n,id,line])=>{const X=BLOCK_EX[id]||(famById(id)||{}).ex,sk=BSTORY[n];return `<div class="blk${sk&&CARD_STORY[sk]?' blk-story':''}" data-fam="blk-${BKEY[n]}">${sk&&CARD_STORY[sk]?storyHTML(sk):X?pair(X,96):''}<div><b>${n}</b><p>${line}</p>${view==='mine'?blockMine(n):`<p class="fam-stat"><span>${icon('win')} ${fmt(BROW[n]?NS.row[BROW[n]]:NS.blk[BKEY[n]])} <small>of games</small></span></p>`}</div></div>`;};
+  const block=([n,id,line])=>{const X=BLOCK_EX[id]||(famById(id)||{}).ex,sk=BSTORY[n];return `<div class="blk${sk&&CARD_STORY[sk]?' blk-story':''}" data-fam="blk-${BKEY[n]}"><b class="blk-name">${n}</b>${sk&&CARD_STORY[sk]?storyHTML(sk):X?pair(X,96):''}<div><p>${line}</p>${view==='mine'?blockMine(n):`<p class="fam-stat"><span>${icon('win')} ${fmt(BROW[n]?NS.row[BROW[n]]:NS.blk[BKEY[n]])} <small>of games</small></span></p>`}</div></div>`;};
   const ROWS=[['pair','Open pair'],['door','Corner'],['v','V'],['wedge','Wedge']],COLS=[['disarmed','Disarmed'],['patch','Patch'],['wall','Wall']];
     const NS=view==='level'?LV:ENGINE_STATS;const cellPct=id=>fmt(NS.cell[id]),rowPct=r=>fmt(NS.row[r]),colPct=c=>fmt(NS.col[c]);
   let sel=FP.cpSel||'pair-disarmed';if(!famById(sel)||!famById(sel).row)sel='pair-disarmed';
@@ -4497,6 +4587,26 @@ function loneAt(st,cell){const v=st.b[cell];if(!v)return false;const sg=v>0?1:-1
 function oppShapeNext(st){const t=mirror(st);t.turn=0;const kit=!t.b.some(x=>x===2)&&t.pool[0][1]===0;
   for(const m of genMoves(t)){const f=shapesFormed(t,m.s,false).concat(kit?shapesFormed(t,m.s,true):[]).filter(S=>S.id!=='far');if(f.length)return {cell:m.cell,shape:f[0]};}return null;}
 const pairNames=k=>k.split('-').map(Number).map(nm).join('–');
+// 2.17: graduation in 2. A move forces a graduation when every reply still leaves a line to graduate; its shape is named like the win-in-2 cards
+const isGradM=m=>!!(m&&m.opt&&m.opt.kind==='line');
+function gradThreats(st,me){const t=clone(st);t.turn=me;const seen=new Map();
+  for(const w of genMoves(t)){if(!isGradM(w))continue;const L=[...w.opt.cells].sort((a,b)=>a-b),k=L.join('-');if(!seen.has(k))seen.set(k,{L,q:w.cell,had:L.filter(i=>i!==w.cell&&st.b[i]&&(st.b[i]>0)===(me===0))});}
+  return [...seen.values()];}
+function forcesGrad(x,me){if(x.win||isGradM(x)||!gradThreats(x.s,me).length)return false;
+  for(const r of genMoves(x.s)){if(Date.now()>DEADLINE)throw TIMEOUT;if(r.win||isGradM(r))return false;const t=clone(r.s);t.turn=me;if(!genMoves(t).some(isGradM))return false;}return true;}
+function gradShape(x,me){const T=gradThreats(x.s,me);if(T.length<2)return {id:'single',name:'Single threat',with:'a single threat',text:'one line whose every block fails'};
+  const dir=L=>{const a=L[0],b=L[1],dr=((b/6)|0)-((a/6)|0),dc=b%6-a%6;return dr&&dc?'diag':'orth';};
+  let best=null;for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){const sh=T[i].had.filter(c=>T[j].had.includes(c)).length;if(!best||sh>best.sh)best={sh,a:T[i],b:T[j]};}
+  if(T.length>=3&&best.sh===1)return {id:'y',name:'The Y',with:'a Y',text:'three lines from one shape'};
+  if(best.sh>=2)return {id:'pair',name:'Open pair',with:'an open pair',text:'a pair with both ends free'};
+  if(best.sh===1){const da=dir(best.a.L),db=dir(best.b.L);return da==='diag'&&db==='diag'?{id:'v',name:'V',with:'a V',text:'two diagonal lines through one tip piece'}:da!==db?{id:'wedge',name:'Wedge',with:'a wedge',text:'a straight line and a diagonal through one piece'}:{id:'door',name:'Corner',with:'a corner',text:'two lines at a right angle through one corner piece'};}
+  return {id:'fronts',name:'Two fronts',with:'two fronts',text:'two lines too far apart to block with one move'};}
+function gradForceIn(st){const me=st.turn;for(const x of genMoves(st))if(forcesGrad(x,me))return x;return null;}
+function gradConcept(s,played,best,opp){const D0=DEADLINE;DEADLINE=Math.min(D0,Date.now()+500);const P=m=>`a ${m.cat?'cat':'kitten'} on ${nm(m.cell)}`;
+  try{const me=s.turn;
+    if(forcesGrad(best,me)&&!forcesGrad(played,me)){const g=gradShape(best,me);return {sub:'grad2',tag:'Graduation in 2',shape:g.id,text:`${capF(P(best))} forced a graduation with ${g.with} (${g.text}). ${opp} could stop only one.`};}
+    const og=gradForceIn(played.s);if(og&&!gradForceIn(best.s)){const g=gradShape(og,played.s.turn);return {sub:'grad2g',tag:`${opp}’s graduation in 2`,shape:g.id,danger:[og.cell],text:`This let ${opp} force a graduation from ${nm(og.cell)} with ${g.with} (${g.text}). ${capF(P(best))} avoided that.`};}
+  }catch(e){if(e!==TIMEOUT)throw e;}finally{DEADLINE=D0;}return null;}
 function describeSwing(s,played,best,opp){
   const L=c=>c.map(nm).join('–'),P=m=>`a ${m.cat?'cat':'kitten'} on ${nm(m.cell)}`;
   const kit=!s.b.some(x=>x===2)&&s.pool[0][1]===0;
@@ -4506,6 +4616,7 @@ function describeSwing(s,played,best,opp){
   const after=grayGradCells(played.s),afterB=grayGradCells(best.s);
   if(after.size&&!afterB.size){const pushed=place(s,played.cell,played.cat).moves.filter(([f,t])=>t>=0&&s.b[f]<0&&after.has(t));
     return {sub:'gift',tag:'Graduation',danger:[...after],text:pushed.length?`Your boop pushed ${opp}’s piece from ${nm(pushed[0][0])} to ${nm(pushed[0][1])}, lining it up for ${opp} to graduate next turn. ${capF(P(best))} avoided that.`:`This left ${opp} a graduation next turn. ${capF(P(best))} avoided that.`};}
+  {const g2=gradConcept(s,played,best,opp);if(g2)return g2;}
   const mineP=shapesFormed(s,played.s,kit).map(S=>S.id);const mine=shapesFormed(s,best.s,kit).filter(S=>!mineP.includes(S.id));
   if(mine.length)return {sub:'shape',tag:'Setup',text:`${capF(P(best))} would have set up a winning attack.`};
   const gs=oppShapeNext(played.s);if(gs&&!oppShapeNext(best.s))return {sub:'oppshape',tag:`${opp}’s setup`,danger:[gs.cell],text:`This let ${opp} set up a winning attack from ${nm(gs.cell)} next turn. ${capF(P(best))} would have taken that away.`};
@@ -4568,7 +4679,8 @@ function analyzeStep(p){const s=p.s,m=p.m;const ev=evalPly(s,m);const res={ev,mo
   if(allowed){let D=null;DEADLINE=Date.now()+3000;
     try{D=ms.filter(x=>x.win||(!genMoves(x.s).some(y=>y.win)&&!sideForces(x.s,'win')));}catch(e){if(e!==TIMEOUT)throw e;D=null;}DEADLINE=Infinity;
     if(D&&D.length){let gshape=[];const f=forcingMove(m.s,'win');if(f){const a=mirror(m.s),b=mirror(f.s);gshape=shapesFormed(a,b,false).map(S=>S.name);}
-      res.mo={kind:allowed,s,squares:[...new Set(D.map(x=>x.cell))],played:m.cell,shapes:gshape,threat:f?f.cell:null,fams:f?famsForGray(m.s,f):[],lineKey:f?mkey(f):null};return res;}}
+      res.mo={kind:allowed,s,squares:[...new Set(D.map(x=>x.cell))],played:m.cell,shapes:gshape,threat:f?f.cell:null,fams:f?famsForGray(m.s,f):[],lineKey:f?mkey(f):null,
+        da:dk&&dk.k==null?dk.a.filter(k=>k!=='other'):null};return res;}}   // 2.17: the named defenses that would have held (Tactics' Defense cards)
   // a threat stopped: had Gray been to move, it could have forced a win, and after your move it can't
   if(!allowed){const pass=clone(s);pass.turn=1-s.turn;let threat=false;DEADLINE=Date.now()+1000;try{threat=sideForces(pass,'win');}catch(e){if(e!==TIMEOUT)throw e;}DEADLINE=Infinity;
     if(threat){let gs=[];const f=forcingMove(pass,'win');if(f)gs=shapesFormed(mirror(pass),mirror(f.s),false).map(S=>S.name);res.def={shapes:gs,fams:f?famsForGray(pass,f):[]};}}
@@ -4654,8 +4766,8 @@ function endTacticText(A,orange){const t=endTactic(A);if(!t)return '';const you=
   const fid=t.type==='bed'?'full-bed':'fin-'+t.type;
   if(t.kind==='forced')return `<p class="an-end">Winning move: ${lk(fid,t.label)} on ${nm(t.cell)}. The win was forced from move ${t.from+1}.</p>`;
   return `<p class="an-end">Winning move: ${lk(fid,t.label)} on ${nm(t.cell)}.${stop}</p>`;}
-function momentShort(mo){const fam=famLabel(mo.fams,mo.reasons);
-  return `Move ${mo.num}${fam?` · ${fam}`:''}`;}
+function momentShort(mo){const fam=famLabel(mo.fams,mo.reasons);const D=(mo.da||[]).map(k=>DEF_BOTH.find(F=>F.id==='both-'+k)).filter(Boolean);
+  return `Move ${mo.num}${fam?` · ${fam}`:''}${D.length?` · defense: ${D[0].name}`:''}`;}
 function momentText(mo){const sq=a=>a.slice(0,4).map(nm).join(', ')+(a.length>4?` +${a.length-4}`:'');
   if(mo.kind==='swing')return `Move ${mo.num}: ${mo.text}`;
   if(mo.kind==='missed-win')return `Move ${mo.num} · missed win: ${sq(mo.squares)}`;
@@ -5055,7 +5167,7 @@ const TEACH_KEY='boop-teach-v1',TEACH_LIMIT=10,TEACH_MAX=40;
 class TeachGame{
   constructor(root){this.root=root;
     root.innerHTML=`<div class="board-wrap"><div class="tg-top"><p class="tg-mission"></p><p class="tg-say" aria-live="polite"></p></div><p class="opp"></p><div class="bv"></div><div class="tray"></div></div>
-      <div class="side"><div class="chooser"></div><ol class="tg-list" aria-label="Missions"></ol><div class="tg-end" hidden></div>
+      <div class="side"><div class="chooser"></div><details class="tg-all"><summary class="tg-sum">All missions</summary><ol class="tg-list" aria-label="Missions"></ol></details><div class="tg-end" hidden></div>
       <div class="actions"><button class="btn ghost small" data-g="restart">Start over</button></div></div>`;
     const q=x=>root.querySelector(x);this.q=q;
     this.view=new BoardView(q('.bv'));this.tray=makeTray(q('.tray'),()=>this.view.s);
@@ -5086,6 +5198,7 @@ class TeachGame{
   sync(){this.tray.update();this.q('.opp').innerHTML=oppHTML(this.view.s);
     const n=TEACH_IDS.indexOf(this.target)+1,T=TEACH[n-1];
     this.q('.tg-mission').innerHTML=this.over?'':`<span class="tg-n">Mission ${n} of ${TEACH.length}</span> ${T.m}`;
+    {const sm=this.q('.tg-sum');if(sm)sm.textContent=`All missions · ${this.done.size} of ${TEACH.length} done`;}   // 2.17: the list folds; the mission line above says what's next
     this.q('.tg-list').innerHTML=TEACH.map(x=>{const st=this.done.has(x.id)?'done':this.deferred.has(x.id)?'later':x.id===this.target&&!this.over?'now':'';
       return `<li class="${st}"><span class="tg-ck" aria-hidden="true">${st==='done'?'✓':''}</span>${x.m}${st==='later'?' <small>(after the game)</small>':''}</li>`;}).join('');}
   // when every move that shows the mission needs the other piece, point at its button until it's picked
@@ -5152,7 +5265,7 @@ class TeachGame{
     box.scrollIntoView({block:'nearest',behavior:REDUCED?'auto':'smooth'});}
 }
 // ===== Version & feedback =====
-const APP_VERSION='2.16';
+const APP_VERSION='2.17';
 // Leave empty to auto-detect from a github.io address (USERNAME/USERNAME.github.io); set to 'owner/repo' to override
 const FEEDBACK_REPO='';
 (function(){
@@ -5186,16 +5299,17 @@ function showTab(name){
   if(name==='play'&&!play)play=new Play(playRoot);
   if(name==='shapes'&&document.getElementById('fam-lib').innerHTML)renderFamilies();   // your family stats change as you play
   if(name==='patterns'&&!lesson){lesson=new Puzzle(document.getElementById('lesson-app'));
-    const nb=document.createElement('button');nb.className='btn ghost';nb.id='lesson-next2';nb.innerHTML=icon('next')+'<span>Next</span>';nb.setAttribute('aria-label','Next lesson');
-    const pb=document.createElement('button');pb.className='btn ghost';pb.id='lesson-prev2';pb.innerHTML=icon('prev')+'<span>Back</span>';pb.setAttribute('aria-label','Previous lesson');
-    lesson.root.querySelector('.actions').prepend(nb,pb);addAutoToggle(lesson);
+    // 2.17: Back and Next are arrows by the lesson number; once a lesson is solved, Next lesson joins Hint, Solution and Reset
+    document.getElementById('lesson-prev2').innerHTML=icon('prev');document.getElementById('lesson-next2').innerHTML=icon('next');
+    const go=document.createElement('button');go.className='btn';go.id='lesson-go';go.hidden=true;go.innerHTML=icon('next')+'<span>Next lesson</span>';
+    lesson.root.querySelector('.actions').prepend(go);
     lesson.onAuto=()=>{if(curLesson<LESSONS.length-1){openLesson(curLesson+1);window.scrollTo(0,0);}};
     // 2.9: open at the first lesson you haven't done (later visits this session keep the lesson you were on)
     {let i=LESSONS.findIndex(L=>L.mode!=='intro'&&!LDONE.includes(L.title));   // 2.14: the least advanced unsolved lesson; its chapter intro first if unseen
       if(i>0&&LESSONS[i-1].mode==='intro'&&LESSONS[i-1].ch===LESSONS[i].ch&&!LDONE.includes(LESSONS[i-1].title))i--;openLesson(i<0?0:i);}}
   if(name==='drills'&&!drill){drill=new Puzzle(document.getElementById('drill-app'));placeDrillHead();
     const nb=document.createElement('button');nb.className='btn';nb.innerHTML=icon('next')+'<span>Next</span>';nb.setAttribute('aria-label','Next puzzle');nb.onclick=()=>nextDrill();
-    const acts=drill.root.querySelector('.actions');acts.insertBefore(nb,acts.firstChild);addAutoToggle(drill);drill.onAuto=()=>nextDrill();newDrill();}
+    const acts=drill.root.querySelector('.actions');acts.insertBefore(nb,acts.firstChild);drill.onAuto=()=>nextDrill();newDrill();}
   if(name==='shapes'&&!shapePuzzle)buildShapesTab();
   if(name==='rules'&&!tutorial){tutorial=new Tutorial(document.getElementById('tut-app'));teach=new TeachGame(document.getElementById('teach-app'));}
   if(location.hash.slice(1)!==name)history.replaceState(null,'','#'+name);
@@ -5239,6 +5353,9 @@ function setLessonMenu(open){lessonNav.hidden=!open;const b=document.getElementB
 function openLesson(i){
   if(lesson&&lesson.view.cancelChoose)lesson.view.cancelChoose();
   curLesson=i;const L=LESSONS[i];renderLessonNav(i);
+  {const n2=document.getElementById('lesson-next2'),p2=document.getElementById('lesson-prev2');n2.disabled=i===LESSONS.length-1;p2.disabled=i===0;
+   n2.onclick=()=>{if(i<LESSONS.length-1){openLesson(i+1);window.scrollTo(0,0);}};p2.onclick=()=>{if(i>0){openLesson(i-1);window.scrollTo(0,0);}};
+   const go=document.getElementById('lesson-go');if(go){go.hidden=!LDONE.includes(L.title)||i===LESSONS.length-1;go.onclick=()=>{openLesson(i+1);window.scrollTo(0,0);};}}
   const intro=L.mode==='intro';document.getElementById('lesson-app').hidden=intro;
   if(intro){document.getElementById('lesson-title').textContent=L.title;document.getElementById('lesson-intro').innerHTML=L.intro;linkTerms(document.getElementById('lesson-intro'));
     const firstOfCh=LESSONS.findIndex(x=>x.ch===L.ch)===i;document.getElementById('lesson-kind').textContent=`${L.ch}: ${firstOfCh?'chapter intro':'note'}`;
@@ -5252,7 +5369,7 @@ function openLesson(i){
   const num=LESSONS.slice(0,i+1).filter(x=>x.mode!=='intro').length;
   document.getElementById('lesson-kind').textContent=`Lesson ${num}`;
   const shape=L.shape?SHAPES.find(x=>x.id===L.shape):null;
-  const def={linkTerms:true,s:stateFrom(L),n:L.n,goal:L.goal,after:L.after,fam:L.fam,firstKeys:L.firstKeys,script:L.script,hintSkip:L.hintSkip||0,pieceChoice:L.pieceChoice,onSolved:own=>{if(own)markLesson(i);if(L.discover){const sl=document.getElementById('lesson-shape');if(sl.dataset.ready)sl.hidden=false;}}};
+  const def={linkTerms:true,s:stateFrom(L),n:L.n,goal:L.goal,after:L.after,fam:L.fam,firstKeys:L.firstKeys,script:L.script,hintSkip:L.hintSkip||0,pieceChoice:L.pieceChoice,onSolved:own=>{if(own)markLesson(i);{const go=document.getElementById('lesson-go');if(go&&i<LESSONS.length-1)go.hidden=false;}if(L.discover){const sl=document.getElementById('lesson-shape');if(sl.dataset.ready)sl.hidden=false;}}};
   if(L.mode==='try')Object.assign(def,{mode:'try',need:L.need,predict:!!L.predict,tryHint:L.tryHint});
   def.shape=shape;def.nameKnown=!!L.fam&&!L.discover;if(L.hints)def.hints=L.hints.map(st=>({text:st.text,marks:(st.marks||[]).map(([n,c])=>[sqi(n),c])}));
   if(L.mode==='defend'){def.mode='defend';def.threat=L.threat?L.threat.map(sqi):null;Object.assign(def,{need:L.need,needSay:L.needSay,spot:L.spot,okSay:L.okSay});}
@@ -5267,8 +5384,7 @@ function openLesson(i){
   document.getElementById('lesson-next').onclick=()=>{openLesson(i+1);window.scrollTo(0,0);};
   // puzzles: the Next button sits with Reset and Show solution, so you needn't scroll past the explanation
   document.getElementById('lesson-next').hidden=true;
-  const n2=document.getElementById('lesson-next2');n2.hidden=i===LESSONS.length-1;n2.onclick=()=>{openLesson(i+1);window.scrollTo(0,0);};
-  document.getElementById('lesson-prev').hidden=true;const p2=document.getElementById('lesson-prev2');p2.hidden=i===0;p2.onclick=()=>{openLesson(i-1);window.scrollTo(0,0);};
+  document.getElementById('lesson-prev').hidden=true;
 }
 {const _ol=openLesson;openLesson=function(...a){const r=_ol.apply(this,a);try{placeLessonHead();}catch(e){}return r;};}
 // drills
@@ -5296,7 +5412,7 @@ function nextDrill(){if(drillKind.startsWith('pz-')||drillKind.startsWith('fam')
 let pzAdvance=false;
 {const og=document.getElementById('fam-opts');og.innerHTML=FAMILIES.map(F=>`<option value="fam1:${F.id}">${F.name}</option>`).join('');
   for(const [k,v] of Object.entries(PZ_SETS))if(k.startsWith('fa-')||k.startsWith('fd-'))DRILL_DESC['pz-'+k]=v.desc;
-  const sp=document.getElementById('side-pick');sp.querySelector('[data-side=a]').innerHTML=icon('att')+'<span>Attack</span>';sp.querySelector('[data-side=d]').innerHTML=icon('def')+'<span>Defend</span>';sp.querySelector('[data-side=m]').innerHTML=icon('star')+'<span>Best move</span>';
+  const sp=document.getElementById('side-pick');sp.querySelector('[data-side=a]').innerHTML=icon('att')+'<span>Attack</span>';sp.querySelector('[data-side=d]').innerHTML=icon('def')+'<span>Defend</span>';sp.querySelector('[data-side=m]').innerHTML=icon('star')+'<span>Best move</span>';[['a','Attack'],['d','Defend'],['m','Best move']].forEach(([k,t])=>{const b=sp.querySelector(`[data-side=${k}]`);b.setAttribute('aria-label',t);b.title=t;});
   sp.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>{drillKind=kindFromUI(kindSel.value,b.dataset.side);pzAdvance=false;newDrill();});
   document.querySelectorAll('#depth-pick [data-depth]').forEach(b=>b.onclick=()=>{deckDepth=+b.dataset.depth;try{localStorage.setItem('boop-deck-depth',String(deckDepth));}catch(e){}pzAdvance=false;newDrill();});}
 document.querySelectorAll('.ic-slot').forEach(s=>s.outerHTML=icon(s.dataset.ic));
@@ -5456,6 +5572,7 @@ function openSettings(){let d=document.getElementById('settings-dlg');if(d)d.rem
     <section><h4>Playing</h4>
       <label class="set-row"><input type="checkbox" data-set="confirm" ${SETTINGS.confirm?'checked':''}><span><b>Confirm each move</b><small>Tap twice to place.</small></span></label>
       <label class="set-row"><input type="checkbox" data-set="anim" ${SETTINGS.anim?'checked':''}><span><b>Animations</b>${SYS_REDUCED?'<small>Your device asks for reduced motion.</small>':''}</span></label>
+      <label class="set-row"><input type="checkbox" data-set="autonext" ${autoNext()?'checked':''}><span><b>Auto-continue</b><small>After you solve a lesson or puzzle, the next one opens by itself.</small></span></label>
       <label class="set-row"><input type="checkbox" data-set="ponder" ${SETTINGS.ponder!==false?'checked':''}><span><b>Let Gray think on your time</b><small>Faster Hard and Expert replies. Same moves, a little more battery.</small></span></label>
       <label class="set-row"><input type="checkbox" data-set="rules" ${SETTINGS.rules?'checked':''}><span><b>Rules overlay</b><small>Draws what each move does: arrows for boops, “no room”, “too heavy”, and the lines that graduate. Busy, but it helps while you learn.</small></span></label>
       <label class="set-row"><input type="checkbox" data-set="coach" ${SETTINGS.coach?'checked':''}><span><b>Coach marks in Practice</b><small>Marks threats, and asks twice before a move that lets Gray win.</small></span></label>
@@ -5475,11 +5592,12 @@ function openSettings(){let d=document.getElementById('settings-dlg');if(d)d.rem
       <details class="set-parts"><summary>Reset part of your data</summary><div class="set-btns set-reset-list">${RESETS.map(r=>`<button class="btn small ghost" data-reset="${r.id}">${r.label}</button>`).join('')}</div></details>
       <div class="set-danger"><button class="btn small danger" data-act="reset">Reset everything</button></div>
     </section>
-    <div class="set-foot"><a class="btn ghost set-about" href="./about" target="_blank" rel="noopener">What is boop.tool?</a><button class="btn" data-act="close">Done</button></div>`;
+    <div class="set-foot"><a class="btn ghost set-about" href="./about" target="_blank" rel="noopener">What is boop.tool?</a><button class="btn ghost" data-act="close" hidden>Done</button></div>`;   // 2.17: Done lives at the top
   document.body.appendChild(d);const msg=d.querySelector('.set-msg'),say=t=>{msg.textContent=t;};
   d.querySelector('[data-act=speed]').onclick=()=>{d.close();d.remove();openSpeedTest();};
   d.querySelectorAll('[data-rvmode]').forEach(c=>c.onchange=()=>{if(c.checked){SETTINGS.review=c.dataset.rvmode;saveSettings();}});
   d.querySelectorAll('[data-set]').forEach(c=>c.onchange=()=>{const k=c.dataset.set;
+    if(k==='autonext'){try{localStorage.setItem('boop-autonext',c.checked?'1':'0');}catch(e){}if(!c.checked){if(lesson)clearTimeout(lesson.autoT);if(drill)clearTimeout(drill.autoT);}return;}
     if(k==='evalbar'){try{localStorage.setItem('boop-evalbar',c.checked?'1':'0');}catch(e){}if(play){play.ebChk.checked=c.checked;play.ebChk.onchange();}return;}
     SETTINGS[k]=c.checked;saveSettings();
     if(k==='anim')applyAnim();
