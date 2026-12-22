@@ -174,6 +174,10 @@ details.rules li{margin:4px 0}
 .skillcard.post :is(.rank-last,.skill-rec,.rank-focus){display:none}
 .skillcard.post>.actions{margin:12px 0 0}
 .skillcard.compact.post{flex-direction:row;align-items:center;gap:8px;padding:8px 10px 8px 12px}
+/* 2.18: folded before you open the review, both buttons share a row under the rank line instead of running off the card */
+.skillcard.compact.post:has(>.actions [data-a=review]:not([hidden])){flex-wrap:wrap}
+.skillcard.compact.post:has(>.actions [data-a=review]:not([hidden]))>.actions{flex:1 1 100%;display:flex;gap:8px}
+.skillcard.compact.post:has(>.actions [data-a=review]:not([hidden]))>.actions .btn{flex:1 1 0;justify-content:center}
 .skillcard.compact.post>.actions{order:8;margin:0;flex:none}.skillcard.compact.post>.actions .btn{margin:0;padding:8px 14px;font-size:15px}
 .skillcard.compact.post .rank-fold{display:none}.skillcard.compact.post .rank-badge{width:36px;height:36px}
 .skillcard.compact.post .rank-name{font-size:18px;white-space:nowrap}
