@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script>/* 2.18: Appearance setting; applied before the page paints */try{const t=localStorage.getItem('boop-theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;document.documentElement.dataset.themeSet='1';}}catch(e){}</script>
 <style>
 :root{
   --bg:#E7EBF5;--ink:#1C2442;--muted:#56618A;--panel:#F7F9FD;--rule:#CDD4E6;
@@ -270,6 +271,12 @@ details.rules li{margin:4px 0}
 .side-pick button[aria-pressed=true]{background:color-mix(in srgb,var(--me) 20%,var(--panel));color:var(--ink)}.side-pick .ic{margin:0}
 .fav-btn{border:0;background:none;color:var(--gold);padding:4px;min-width:36px;min-height:36px;cursor:pointer;margin-left:auto}.fav-btn[aria-pressed=false]{color:var(--muted)}
 .set-parts{margin:10px 0}.set-parts>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}.set-reset-list{flex-wrap:wrap}
+.set-theme{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.set-row .theme-seg{flex-direction:row;flex:none}.set-theme{cursor:default}.set-theme>span:first-child{align-self:center}
+.theme-seg{display:inline-flex;border:1.5px solid var(--rule);border-radius:999px;overflow:hidden}
+.theme-seg button{border:0;background:none;color:var(--ink);font:600 14px var(--display);padding:8px 14px;min-height:40px;cursor:pointer}
+.theme-seg button+button{border-left:1.5px solid var(--rule)}
+.theme-seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .set-parts>summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 0 4px 12px;transition:transform .2s}.set-parts[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
 .lesson-head.beside h2{font-size:24px;margin:2px 0 4px}.lesson-head.beside .intro{margin:0 0 10px}
 .an-line-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.an-line-head .an-sub{margin:0}
@@ -399,6 +406,7 @@ details.rules li{margin:4px 0}
 .shape-card .stat{color:var(--muted);font-size:13.5px}
 .shape-card .prog{color:var(--me-edge);font:600 13px var(--display)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .shape-card .prog{color:var(--me)}}
+:root[data-theme="dark"] .shape-card .prog{color:var(--me)}
 .shape-card .btn{align-self:flex-start;margin-top:auto}
 .minis{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;margin-bottom:4px}
 .mini{display:block}
@@ -5573,12 +5581,17 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h.startsWit
 
 // ===== Settings: playing options, and the data in this browser (back up, restore, reset) =====
 function boopKeys(){const k=[];for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n&&n.startsWith('boop-'))k.push(n);}return k;}
+// 2.18: Appearance. System follows the device; Light or Dark is kept on this device only
+const themePick=()=>{try{const t=localStorage.getItem('boop-theme');return t==='light'||t==='dark'?t:'system';}catch(e){return 'system';}};
+function setTheme(t){const r=document.documentElement;try{if(t==='system')localStorage.removeItem('boop-theme');else localStorage.setItem('boop-theme',t);}catch(e){}
+  if(t==='system'){if(r.dataset.themeSet)delete r.dataset.theme;delete r.dataset.themeSet;}else{r.dataset.theme=t;r.dataset.themeSet='1';}}
 function openSettings(){let d=document.getElementById('settings-dlg');if(d)d.remove();
   d=document.createElement('dialog');d.id='settings-dlg';d.className='settings-dlg';d.setAttribute('aria-labelledby','set-title');
   const ev=(()=>{try{return localStorage.getItem('boop-evalbar')==='1';}catch(e){return false;}})();
   d.innerHTML=`<div class="set-head"><h3 id="set-title">Settings</h3><button class="btn small" data-act="close-top">Done</button></div>
     <section><h4>Playing</h4>
       <label class="set-row"><input type="checkbox" data-set="confirm" ${SETTINGS.confirm?'checked':''}><span><b>Confirm each move</b><small>Tap twice to place.</small></span></label>
+      <div class="set-row set-theme" role="group" aria-label="Appearance"><span><b>Appearance</b></span><span class="theme-seg">${['system','light','dark'].map(t=>`<button type="button" data-theme-pick="${t}" aria-pressed="${themePick()===t}">${({system:'System',light:'Light',dark:'Dark'})[t]}</button>`).join('')}</span></div>
       <label class="set-row"><input type="checkbox" data-set="anim" ${SETTINGS.anim?'checked':''}><span><b>Animations</b>${SYS_REDUCED?'<small>Your device asks for reduced motion.</small>':''}</span></label>
       <label class="set-row"><input type="checkbox" data-set="autonext" ${autoNext()?'checked':''}><span><b>Auto-continue</b><small>After you solve a lesson or puzzle, the next one opens by itself.</small></span></label>
       <label class="set-row"><input type="checkbox" data-set="ponder" ${SETTINGS.ponder!==false?'checked':''}><span><b>Let Gray think on your time</b><small>Faster Hard and Expert replies. Same moves, a little more battery.</small></span></label>
@@ -5604,6 +5617,7 @@ function openSettings(){let d=document.getElementById('settings-dlg');if(d)d.rem
   document.body.appendChild(d);const msg=d.querySelector('.set-msg'),say=t=>{msg.textContent=t;};
   d.querySelector('[data-act=speed]').onclick=()=>{d.close();d.remove();openSpeedTest();};
   d.querySelectorAll('[data-rvmode]').forEach(c=>c.onchange=()=>{if(c.checked){SETTINGS.review=c.dataset.rvmode;saveSettings();}});
+  d.querySelectorAll('[data-theme-pick]').forEach(b=>b.onclick=()=>{setTheme(b.dataset.themePick);d.querySelectorAll('[data-theme-pick]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
   d.querySelectorAll('[data-set]').forEach(c=>c.onchange=()=>{const k=c.dataset.set;
     if(k==='autonext'){try{localStorage.setItem('boop-autonext',c.checked?'1':'0');}catch(e){}if(!c.checked){if(lesson)clearTimeout(lesson.autoT);if(drill)clearTimeout(drill.autoT);}return;}
     if(k==='evalbar'){try{localStorage.setItem('boop-evalbar',c.checked?'1':'0');}catch(e){}if(play){play.ebChk.checked=c.checked;play.ebChk.onchange();}return;}
