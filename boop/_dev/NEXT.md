@@ -3,6 +3,7 @@
 Running notes for players, added as changes land. The release text is written from these.
 
 - **Rank card folded after a game:** New game and Review game share a row under your rank instead of running off the card.
+- **Fairer defense puzzles:** each defense set now starts with positions where you're still in the game after the right answer (785 of 1,745). The rest come later, tagged *survive*: the defense works, but Gray stays well ahead. After solving, the puzzle says which it was ("You held, and you're still in the game, about 62% to win").
 
 ## Waiting on the lab
 
