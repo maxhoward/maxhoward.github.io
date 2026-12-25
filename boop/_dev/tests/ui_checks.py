@@ -24,7 +24,7 @@ async def main():
         await pg.click('[data-tsub=win2]');sub['after']=await pg.evaluate("[...document.querySelectorAll('#fam-lib .tsub')].filter(d=>!d.hidden).map(d=>d.dataset.sub)")
         check('Tactics: four subtabs, Basics first, switching works',sub['tabs']=='Basics|Win in 2|Setups|Defense|Win in 3' and sub['shown']==['basics'] and sub['after']==['win2'],sub)
         n=await pg.evaluate("({cells:document.querySelectorAll('#fam-lib .cp-cell').length,blocks:document.querySelectorAll('#fam-lib .blk').length,cards:document.querySelectorAll('#fam-lib .fam-cards .fam-card').length,folds:document.querySelectorAll('#fam-lib .rare-fold').length})")
-        check('Tactics: 12 grid cells, 8 blocks, 36 cards, 1 fold, no Snap back',n=={'cells':12,'blocks':8,'cards':36,'folds':1} and not (await pg.evaluate("document.getElementById('fam-lib').innerText.includes('Snap back')")),n)
+        check('Tactics: 12 grid cells, 8 blocks, 37 cards, 1 fold, no Snap back',n=={'cells':12,'blocks':8,'cards':37,'folds':1} and not (await pg.evaluate("document.getElementById('fam-lib').innerText.includes('Snap back')")),n)
         await pg.click('[data-fv="level"]');await pg.wait_for_timeout(200);await pg.click('[data-flv="bronze"]');await pg.wait_for_timeout(200)
         lv=await pg.evaluate("({chips:document.querySelectorAll('#fam-lib .lv-chip').length,note:(document.querySelector('#fam-lib .lv-note')||{}).textContent||'',cell:document.querySelector('[data-cp=\"pair-disarmed\"] small').textContent})")
         check('Tactics by level: 8 level chips, a note, cell numbers',lv['chips']==8 and 'Bronze' in lv['note'] and lv['cell'].endswith('%'),lv)
@@ -35,7 +35,7 @@ async def main():
         check('Tactics: Defend opens the right practice',True)
         # 3. puzzle menu and switch
         g=await pg.evaluate("[...document.querySelectorAll('#drill-kind optgroup')].map(g=>g.label+':'+g.children.length)")
-        check('Puzzles: menu groups',g==['Chosen for you:4','One pattern:14','From real games:14','Basics:6'],g)
+        check('Puzzles: menu groups',g==['Chosen for you:4','One pattern:14','From real games:15','Basics:6'],g)
         await pg.select_option('#drill-kind','fam1:y');await pg.wait_for_timeout(200);await pg.click('#side-pick [data-side=a]');await pg.wait_for_function("drillKind==='pz-fa-y'",timeout=5000)
         check('Puzzles: one pattern + Attack switch',True)
         # 4. hint ladder

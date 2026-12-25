@@ -5,6 +5,7 @@ Running notes for players, added as changes land. The release text is written fr
 - **Rank card folded after a game:** New game and Review game share a row under your rank instead of running off the card.
 - **Fairer defense puzzles:** each defense set now starts with positions where you're still in the game after the right answer (785 of 1,745). The rest come later, tagged *survive*: the defense works, but Gray stays well ahead. After solving, the puzzle says which it was ("You held, and you're still in the game, about 62% to win").
 - **Appearance setting:** System (follows your device), Light or Dark, in Settings.
+- **New win in 3: Disarmed pivot.** Gray has no cats, so it must block your pair with a kitten; then you turn the pair into an open pair facing a new way. A Tactics card, a lesson (Turn the pair) and a puzzle set of 37 positions from engine games. About 8% of mined wins in 3; the review and hints now name it instead of Boop the blocker or Threat elsewhere.
 
 ## Waiting on the lab
 
@@ -13,3 +14,4 @@ The loop job (`lab/claude-code-216-loops.md`) fits these; they stay off until it
 - `LOOPS` (loop penalty), deep-level and Alpha contempt
 - `BLEND` (depth blend for levels 3–6)
 - `STYLE.idleEdge` (idle edge moves)
+- Win-in-3 bridge shares (engine and by-level stats): rerun `level_ext.js` and the engine-games ext with this build so Disarmed pivot gets its own share and the other bridges shrink. Until then its card shows "–".

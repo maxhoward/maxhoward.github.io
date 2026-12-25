@@ -28,6 +28,10 @@ In 2.15's engine games, games that reached the 200-move cap: levels 0–6, 3 of 
    c. Try `idleKeep` 0 and 10; pick the smaller one that stays in range.
 7. **Alpha levels:** in the 2.15 run, about 44% of Alpha Max self-play games were two-position shuffles from about ply 38 (its search has no repetition awareness). Measure the threefold rate for Alpha boop and Alpha Max (200 games each, plies 3–6 sampled at temperature 0.5 as in `alpha215.js`), then try the same contempt at the root of the Alpha search: a child whose position has already occurred this game gets its value moved by −C (side to move level or ahead) or +C (behind), C in {0.02, 0.05, 0.1} on the value scale. Report the loop rate and strength (Alpha with contempt vs without, 200 games, SPRT if you like). Also try to steer it: from 20 drawn-loop positions, can a weaker side (Gray step 7) hold the loop for a draw?
 
+## Also: re-split the win-in-3 bridges
+
+2.18 adds a fifth bridge, Disarmed pivot (`w3-pivot` in `win3Of`). Rerun the Tactics win-in-3 stats with the 2.18 build: `level_ext.js` for every step (as in the 2.15 job) and the engine-games `ext` (Gray level 5, as for 2.14), and report the new `w3-*` shares next to the old ones. In the 450 mined wins in 3 it takes about 8%, mostly from Threat elsewhere and Boop the blocker.
+
 ## Report
 
 Lead with the decisions: `LOOPS.pen`, the deep contempt C, the Alpha contempt, the depth blend (cap, the `BLEND.alpha` table, re-fitted `STYLE` values for steps 3–6) with its monotonic check, `STYLE.idleEdge` and `idleKeep` (and any `tmTier` change), the loop rate before and after per level, and the strength checks with intervals. Then any position types where loops still happen (a short description and one example board each).
