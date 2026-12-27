@@ -2791,8 +2791,8 @@ class Play{
         <span class="yg-desc">${x.friend?'Friend game':x.rated?'Ranked':'Practice'}${x.grayElo?' · Gray ~'+x.grayElo:''}${x.sweep?' <span class="sweep-chip">Sweep</span>':''}<small>${fmt(x.t)} · ${x.moves} moves · ${acc}% lost per move${(x.events||[]).length?` · ${x.events.length} key moment${x.events.length===1?'':'s'}`:''}</small></span>
         <span class="yg-go" aria-hidden="true">${x.mv?'›':''}</span></button></li>`;}).join('');
     box.querySelector('.yg-more').hidden=F.length<=this.ygShown;
-    // 2.17: the list stays folded; its summary shows the last ten results, oldest first
-    {const st=box.querySelector('.yg-strip');if(st)st.innerHTML=F.slice(-10).map(({x})=>`<i class="${x.result===1?'w':x.result===0?'l':''}"></i>`).join('');const rc=box.querySelector('[data-ygt=hist]');if(rc)rc.title=`Last ${Math.min(10,F.length)} results`;}
+    // 2.18: the History tab shows the last ten results newest first, in the same order as the list under it
+    {const st=box.querySelector('.yg-strip');if(st)st.innerHTML=F.slice(-10).reverse().map(({x})=>`<i class="${x.result===1?'w':x.result===0?'l':''}"></i>`).join('');const rc=box.querySelector('[data-ygt=hist]');if(rc)rc.title=`Last ${Math.min(10,F.length)} results, newest first`;}
     if(!F.length)box.querySelector('.yg-hist').innerHTML='<li class="yg-note">No ranked games kept yet. Switch to All games to see Practice games.</li>';}
   // open a past game on the review board; nothing about it counts again (no rank, no summary, no My mistakes)
   // a game from a link: reviewed like a past game, not added to your games

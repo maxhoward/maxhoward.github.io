@@ -14,6 +14,7 @@ Running notes for players, added as changes land. The release text is written fr
 - **Your games tabs:** the card has Report and History tabs instead of two folded sections. The report opens first once there is one (History before that), the last tab picked is kept, and the Ranked / All switch moves up beside the title. After a game the card still shows just the headline.
 - **About page ranks:** the rating bar chart is now a vertical timeline: each rank's badge, starting rating and the one thing that decides games there (from the rank card), with a gap marker before Alpha.
 - **Bronze rank card:** now "no free graduations". In 150 engine games at Bronze strength (~760), about 1.2 graduations a game were free (one block would have stopped them, and the side that allowed it got no graduation or win threat back that move or the next), against about 0.45 made possible by booping the opponent's pieces into place. The card opens Stop the graduation; the kitten-phase intro says the same.
+- **Results strip order:** the ten squares on the History tab run newest first, like the game list under them (they ran oldest first, so the first square didn't match the first game).
 
 ## Waiting on the lab
 
