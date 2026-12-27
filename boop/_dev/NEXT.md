@@ -9,6 +9,8 @@ Running notes for players, added as changes land. The release text is written fr
 - **Review numbering matches:** the move counter in the review says "Move 14", the same numbering Key moments use (your 14th move and Gray's 14th are both move 14), instead of a placement count like 29 / 56.
 - **Forced-win link:** "The win was forced from move 28" uses the same move numbers (it used to count placements) and is a link that jumps to that move, so you can step through the forced line.
 - **Key moments keep up:** while the deeper review runs, each Key moment's loss chip updates to match the move panel instead of keeping the quick pass's number.
+- **No more "Wedge, other":** the rare cards for Open pair, V and Wedge are now "· Rare" and explain their two causes. Review labels name the one that happened: "Wedge · Out of reach" (no single move touches both threats) or "Wedge · Snap back" (Gray's boop moves the cats into a new line).
+- **Stats from:** the "Your games opens after 10 analyzed games" note sat inside the switch and crushed it on phones (live in 2.17); it now sits under it.
 
 ## Waiting on the lab
 
