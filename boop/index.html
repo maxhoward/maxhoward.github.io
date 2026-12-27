@@ -621,7 +621,7 @@ ol.pv{margin:4px 0 8px;padding-left:22px}ol.pv li{margin:2px 0}
 .an-nav .btn.key{border-color:var(--gold)}
 .an-nav .btn:disabled{opacity:.35}
 .an-pos{flex:1.4!important}
-.an-pos.is-key{color:var(--me-edge)}
+.an-pos.is-key{color:var(--me-edge)}.an-pos{white-space:nowrap}
 .an-pos{flex:1;text-align:center;font:600 14px var(--display)}
 .an-info p{margin:6px 0;font-size:15px}
 .an-good{color:#2E8B57;font-weight:700}
@@ -3348,7 +3348,9 @@ class Play{
     const st=k<N?A.plies[k].s:A.final;this.view.setState(st);this.sync();
     if(k<N&&this.view.rulesOn){const m=A.plies[k].m;if(m)this.view.moveArrows(m.cell,!!m.cat);}
     const box=this.reviewBox,orange=A.pvp?'Orange':'You';
-    this.root.querySelector('.an-pos').textContent=k<N?`${k+1} / ${N}`:'End';
+    // 2.18: number moves the way key moments do: your 14th move and Gray's 14th are both move 14 (the row below says whose)
+    {const pos=this.root.querySelector('.an-pos');if(k<N){const w=A.plies[k].who;let n=0;for(let i=0;i<=k;i++)if(A.plies[i].who===w)n++;
+      pos.textContent=`Move ${n}`;pos.title=`${w===0?orange:'Gray'}’s move ${n} (placement ${k+1} of ${N})`;}else{pos.textContent='End';pos.title='';}}
     const pk=this.root.querySelector('[data-an=pkey]'),nk=this.root.querySelector('[data-an=nkey]');
     if(pk){pk.disabled=!A.keys.some(i=>i<k);nk.disabled=!A.keys.some(i=>i>k);const isKey=A.keys.includes(k);this.root.querySelector('.an-pos').classList.toggle('is-key',isKey);}
     box.querySelectorAll('[data-mo]').forEach(b=>b.setAttribute('aria-current',A.moments[+b.dataset.mo].ply===k));

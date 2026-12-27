@@ -6,6 +6,7 @@ Running notes for players, added as changes land. The release text is written fr
 - **Fairer defense puzzles:** each defense set now starts with positions where you're still in the game after the right answer (785 of 1,745). The rest come later, tagged *survive*: the defense works, but Gray stays well ahead. After solving, the puzzle says which it was ("You held, and you're still in the game, about 62% to win").
 - **Appearance setting:** System (follows your device), Light or Dark, in Settings.
 - **New win in 3: Disarmed pivot.** Gray has no cats, so it must block your pair with a kitten; then you turn the pair into an open pair facing a new way. A Tactics card, a lesson (Turn the pair) and a puzzle set of 37 positions from engine games. About 8% of mined wins in 3; the review and hints now name it instead of Boop the blocker or Threat elsewhere.
+- **Review numbering matches:** the move counter in the review says "Move 14", the same numbering Key moments use (your 14th move and Gray's 14th are both move 14), instead of a placement count like 29 / 56.
 
 ## Waiting on the lab
 
