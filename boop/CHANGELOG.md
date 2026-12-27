@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.18 — 2026-12-27
+
+- **New win in 3, Disarmed pivot:** when Gray has no cats, make a pair it must block with a kitten, then pivot that pair into a new open line. New Tactics card, lesson ("Turn the pair") and puzzles, and the review names it.
+- **Your games, in tabs:** Report and History are tabs, so the report is right there; Ranked / All sits by the title, and the results strip runs newest first like the list.
+- **Review numbers moves like Key moments:** the counter reads "Move 14" instead of "29 / 56"; "The win was forced from move 28" uses the same numbering and jumps to that move; Key moment losses update with the deeper review.
+- **Appearance setting:** System, Light or Dark, in Settings.
+- **Fairer defense puzzles:** each defense set starts with positions where you're still in the game after the save; the rest carry a "survive" tag.
+- **Clearer names:** the rare Open pair, V and Wedge cards are "· Rare", and review says which cause applied (Out of reach or Snap back). The Bronze rank card is now about free graduations, from new engine-game counts.
+- **Fixes:** the folded rank card's buttons share a row after a game; the "Your games opens after 10 games" note no longer squeezes the Stats from switch on phones.
+- **About page:** the ranks are a timeline of what each rank teaches.
+
 ## 2.17 — 2026-12-21
 
 - **A calmer page after ranked games:** the result and your rank lead, with New game and Review right there; the review opens on the final position, headed by a green "You won" (or red "Gray won") and the winning tactic; while you review, the rank card shrinks to one row with New game; each move shows two buttons with the rest under More; review progress is a thin bar; the ranked explainer shows only before your first ranked game.
