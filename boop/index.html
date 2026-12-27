@@ -185,7 +185,7 @@ details.rules li{margin:4px 0}
 .skillcard.compact.post .rank-stars{margin:0 0 0 auto;gap:2px;flex-wrap:nowrap}.skillcard.compact.post .rank-stars svg{width:16px;height:16px}
 .post-game .side>.status{display:none}
 .post-game .board-wrap>.tray{display:none}
-:is(.post-review,.post-game) .yg .yg-recent{display:none}
+:is(.post-review,.post-game) .yg :is(.yg-tabs,.yg-pane[data-pane=hist],.yg-body){display:none}:is(.post-review,.post-game) .yg .yg-pane[data-pane=report]{display:block}
 .rv-pbar{height:4px;border-radius:2px;background:var(--rule);overflow:hidden;margin:6px 0 2px}.rv-pbar i{display:block;height:100%;background:var(--accent,#F28C28);transition:width .4s}
 .an-more{display:inline-block;position:relative}.an-more>summary{list-style:none;cursor:pointer}.an-more>summary::-webkit-details-marker{display:none}
 .an-more[open]>summary{background:var(--rule)}.an-more[open]>summary svg{transform:rotate(180deg)}
@@ -294,10 +294,15 @@ details.rules li{margin:4px 0}
 .lk-name{display:flex;align-items:center;gap:8px;margin:2px 0 4px;font-size:14px;color:var(--muted)}.lk-name input{flex:1;min-width:0;max-width:220px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:6px 10px}
 .lk-note{margin:6px 0 0;color:var(--muted);font-size:14px}.lk-who{color:var(--muted);font-size:14px}.lk-who b{color:var(--ink);font-weight:700}
 .yg{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:12px 16px;margin:0 0 10px}
-.yg-top{display:flex;align-items:baseline;justify-content:space-between}.yg h3{margin:0;font:700 20px var(--display)}.yg-count{color:var(--muted);font-size:14px}
+.yg-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.yg-foot{display:flex;justify-content:space-between;align-items:center;margin:8px 0 0;color:var(--muted);font-size:13px}.yg h3{margin:0;font:700 20px var(--display)}.yg-count{color:var(--muted);font-size:14px}
 .yg-head{margin:6px 0 8px;font:600 16px/1.3 var(--display)}
-.yg-filter{display:flex;gap:6px;margin:8px 0 2px}.yg-filter button{border:2px solid var(--rule);background:var(--panel);border-radius:999px;padding:4px 12px;min-height:34px;font:600 14px var(--display);color:var(--ink);cursor:pointer}
-.yg-filter button[aria-pressed=true]{border-color:var(--me);background:color-mix(in srgb,var(--me) 14%,var(--panel))}
+.yg-tabs{display:flex;align-items:flex-end;gap:4px;margin:10px 0 4px;padding:0;background:none;border:0;border-bottom:1.5px solid var(--rule);border-radius:0}
+.yg-tabs [role=tab]{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:8px 10px 9px;margin-bottom:-1.5px;border-bottom:3px solid transparent;border-radius:0;font:600 15px var(--display);color:var(--muted);cursor:pointer;white-space:nowrap}
+.yg-tabs [role=tab][aria-selected=true]{background:none;color:var(--ink);border-bottom-color:var(--me)}
+.yg-tabs .yg-strip i{width:7px;height:7px;border-radius:2px}
+.yg-filter{display:flex;gap:0;margin:0;border:1.5px solid var(--rule);border-radius:999px;overflow:hidden}.yg-filter button{border:0;background:var(--panel);padding:3px 10px;min-height:28px;font:600 13px var(--display);color:var(--muted);cursor:pointer}.yg-filter button+button{border-left:1.5px solid var(--rule)}
+.yg-filter button[aria-pressed=true]{color:var(--ink);background:color-mix(in srgb,var(--me) 18%,var(--panel))}
+.yg-pane{padding-top:4px}.yg-pane .yg-hist{margin-top:6px}
 .yg-report summary{cursor:pointer;color:var(--muted);font:600 14px var(--display);margin-bottom:6px}
 .sk-chart{width:100%;max-width:420px;display:block;margin:4px auto 0}.sk-ring{fill:none;stroke:color-mix(in srgb,var(--ink) 14%,transparent);stroke-width:1}.sk-axis{stroke:color-mix(in srgb,var(--ink) 14%,transparent);stroke-width:1}
 .sk-you{fill:none;stroke:var(--gold);stroke-width:1.5;stroke-dasharray:4 4}.sk-shape{fill:color-mix(in srgb,#F28C28 28%,transparent);stroke:#F28C28;stroke-width:2;stroke-linejoin:round}.sk-dot{fill:#F28C28}.sk-dot.none{fill:var(--card,#18213A);stroke:#F28C28;stroke-width:1.5}
@@ -313,11 +318,8 @@ details.rules li{margin:4px 0}
 .cl-you{text-align:right}.cl-base{grid-column:1/-1;color:var(--muted);font-size:14px}.cl-row .btn{grid-column:1/-1;justify-self:start}
 .cl-row.behind .cl-you b{color:var(--danger)}
 .yg-deck{margin:6px 0 0;color:var(--muted);font-size:14px}
-.yg-hist-t{margin:0;font:700 16px var(--display)}
-.yg-recent{margin-top:12px}.yg-recent>summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 0;list-style:none}.yg-recent>summary::-webkit-details-marker{display:none}
-.yg-recent>summary::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}.yg-recent[open]>summary::after{transform:rotate(225deg)}
 .yg-strip{display:flex;gap:3px}.yg-strip i{width:10px;height:10px;border-radius:3px;background:color-mix(in srgb,var(--muted) 35%,var(--panel))}.yg-strip i.w{background:#2E9E5B}.yg-strip i.l{background:#C2412E}
-.yg-recent .yg-hist{margin-top:6px}.yg-hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.yg-hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .yg-game{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:none;border:1px solid var(--rule);border-radius:12px;padding:8px 10px;color:var(--ink);cursor:pointer;font:inherit}
 .yg-game:disabled{cursor:default;opacity:.7}.yg-res{min-width:44px;text-align:center;font:700 14px var(--display);border-radius:8px;padding:3px 0;background:color-mix(in srgb,var(--muted) 14%,var(--panel))}
 .yg-res.w{background:color-mix(in srgb,#2E9E5B 18%,var(--panel))}.yg-res.l{background:color-mix(in srgb,#C2412E 14%,var(--panel))}
@@ -2666,10 +2668,10 @@ class Play{
      </div>
      <details class="legend-d"><summary>What the coach marks mean</summary><ul class="legend"><li><span class="lg win"></span>wins now</li><li><span class="lg force"></span>forces a win</li><li><span class="lg grad"></span>graduates</li><li><span class="lg danger"></span>Gray’s threat</li><li><span class="lg shp"></span>builds a shape</li><li><span class="lg gshp"></span>Gray could build one</li></ul></details>
      <section class="lk" hidden aria-labelledby="lk-title"><h3 id="lk-title">Link games</h3><ul class="lk-list"></ul></section>
-     <section class="yg" hidden aria-labelledby="yg-title"><div class="yg-top"><h3 id="yg-title">Your games</h3><span class="yg-count"></span></div>
-       <div class="yg-filter" role="group" aria-label="Which games"><button type="button" data-ygf="ranked">Ranked</button><button type="button" data-ygf="all">All games</button></div>
-       <p class="yg-head"></p><p class="yg-deck" hidden></p><details class="yg-report"><summary>Full report</summary><div class="yg-body"></div></details>
-       <details class="yg-recent"><summary><span class="yg-hist-t">Recent games</span><span class="yg-strip" aria-hidden="true"></span></summary><ul class="yg-hist"></ul><button class="linkbtn yg-more" hidden>Show more</button></details></section>
+     <section class="yg" hidden aria-labelledby="yg-title"><div class="yg-top"><h3 id="yg-title">Your games</h3><div class="yg-filter" role="group" aria-label="Which games"><button type="button" data-ygf="ranked">Ranked</button><button type="button" data-ygf="all">All</button></div></div>
+       <div class="yg-tabs" role="tablist" aria-label="Your games"><button type="button" role="tab" id="ygt-report" data-ygt="report" aria-controls="ygp-report">Report</button><button type="button" role="tab" id="ygt-hist" data-ygt="hist" aria-controls="ygp-hist">History <span class="yg-strip" aria-hidden="true"></span></button></div>
+       <div class="yg-pane" id="ygp-report" data-pane="report" role="tabpanel" aria-labelledby="ygt-report"><p class="yg-head"></p><p class="yg-deck" hidden></p><div class="yg-body"></div></div>
+       <div class="yg-pane" id="ygp-hist" data-pane="hist" role="tabpanel" aria-labelledby="ygt-hist" hidden><ul class="yg-hist"></ul><p class="yg-foot"><span class="yg-count"></span><button class="linkbtn yg-more" hidden>Show more</button></p></div></section>
      <p class="rated-note" hidden>Ranked games turn off coach marks and undo, and alternate who moves first. Gray is matched to your rank, so climbing gets harder as you go up. <button class="linkbtn" data-a="resetskill">Reset rank</button></p></div>`;
     this.view=new BoardView(root.querySelector('.bv'));
     this.tray=makeTray(root.querySelector('.tray'),()=>this.view.s,null,()=>this.linked?this.link.seat:this.pvp?this.view.s.turn:0);
@@ -2680,7 +2682,8 @@ class Play{
     this.view.onCell=i=>this.click(i);
     this.abInit();
     this.yg=q('.yg');this.ygShown=8;try{this.ygFilter=localStorage.getItem('boop-yg-filter')||'ranked';}catch(e){this.ygFilter='ranked';}
-    this.yg.addEventListener('click',e=>{const f=e.target.closest('[data-ygf]');if(f){this.ygFilter=f.dataset.ygf;try{localStorage.setItem('boop-yg-filter',this.ygFilter);}catch(e2){}this.ygShown=8;this.renderYourGames();return;}
+    this.yg.addEventListener('click',e=>{const t=e.target.closest('[data-ygt]');if(t){this.ygTab=t.dataset.ygt;try{localStorage.setItem('boop-yg-tab',this.ygTab);}catch(e2){}this.renderYourGames();return;}
+      const f=e.target.closest('[data-ygf]');if(f){this.ygFilter=f.dataset.ygf;try{localStorage.setItem('boop-yg-filter',this.ygFilter);}catch(e2){}this.ygShown=8;this.renderYourGames();return;}
       const b=e.target.closest('[data-yg],[data-open],.yg-more');if(!b)return;
       if(b.classList.contains('yg-more')){this.ygShown+=12;this.renderYourGames();return;}
       if(b.dataset.open!=null){this.openPast(+b.dataset.open);return;}
@@ -2776,7 +2779,11 @@ class Play{
     {const sw=F.filter(o=>o.x.sweep).length;if(sw)box.querySelector('.yg-head').insertAdjacentHTML('beforeend',` <span class="sweep-chip">${sw} sweep${sw===1?'':'s'}</span>`);}
     {const dk=box.querySelector('.yg-deck'),c={w2:0,w3:0,def:0,best:0};for(const d of SP.deck)c[deckBucket(d)]++;const parts=[[c.w2,'win in 2','wins in 2'],[c.w3,'win in 3','wins in 3'],[c.def,'defense','defenses'],[c.best,'best move','best moves']].filter(x=>x[0]);
       dk.hidden=!parts.length;if(parts.length)dk.innerHTML=`In My mistakes: ${parts.map(([n,a,b])=>`${n} ${n===1?a:b}`).join(' · ')} <button class="linkbtn" data-yg="deck">Practice</button>`;}
-    const det=box.querySelector('.yg-report');det.hidden=!rep;if(rep)box.querySelector('.yg-body').innerHTML=rep.html;
+    box.querySelector('.yg-body').innerHTML=rep?rep.html:'';
+    // 2.18: Report and History are tabs; the report opens first once there is one, and the last tab picked is kept
+    {let tab=this.ygTab;if(!tab){try{tab=localStorage.getItem('boop-yg-tab');}catch(e){}}if(tab!=='report'&&tab!=='hist')tab=rep?'report':'hist';
+      box.querySelectorAll('[data-ygt]').forEach(b=>{const on=b.dataset.ygt===tab;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;});
+      box.querySelectorAll('.yg-pane').forEach(p=>p.hidden=p.dataset.pane!==tab);}
     const fmt=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
     const items=F.slice().reverse().slice(0,this.ygShown);
     box.querySelector('.yg-hist').innerHTML=items.map(({x,i})=>{const res=x.result===1?'Won':x.result===0?'Lost':'Draw',acc=x.me&&x.me.length?(x.me.reduce((a,v)=>a+v[0],0)/x.me.length).toFixed(1):'–';
@@ -2785,7 +2792,7 @@ class Play{
         <span class="yg-go" aria-hidden="true">${x.mv?'›':''}</span></button></li>`;}).join('');
     box.querySelector('.yg-more').hidden=F.length<=this.ygShown;
     // 2.17: the list stays folded; its summary shows the last ten results, oldest first
-    {const st=box.querySelector('.yg-strip');if(st)st.innerHTML=F.slice(-10).map(({x})=>`<i class="${x.result===1?'w':x.result===0?'l':''}"></i>`).join('');const rc=box.querySelector('.yg-recent');if(rc)rc.title=`Last ${Math.min(10,F.length)} results`;}
+    {const st=box.querySelector('.yg-strip');if(st)st.innerHTML=F.slice(-10).map(({x})=>`<i class="${x.result===1?'w':x.result===0?'l':''}"></i>`).join('');const rc=box.querySelector('[data-ygt=hist]');if(rc)rc.title=`Last ${Math.min(10,F.length)} results`;}
     if(!F.length)box.querySelector('.yg-hist').innerHTML='<li class="yg-note">No ranked games kept yet. Switch to All games to see Practice games.</li>';}
   // open a past game on the review board; nothing about it counts again (no rank, no summary, no My mistakes)
   // a game from a link: reviewed like a past game, not added to your games

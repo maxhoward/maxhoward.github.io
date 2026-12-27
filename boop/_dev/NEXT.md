@@ -11,6 +11,7 @@ Running notes for players, added as changes land. The release text is written fr
 - **Key moments keep up:** while the deeper review runs, each Key moment's loss chip updates to match the move panel instead of keeping the quick pass's number.
 - **No more "Wedge, other":** the rare cards for Open pair, V and Wedge are now "· Rare" and explain their two causes. Review labels name the one that happened: "Wedge · Out of reach" (no single move touches both threats) or "Wedge · Snap back" (Gray's boop moves the cats into a new line).
 - **Stats from:** the "Your games opens after 10 analyzed games" note sat inside the switch and crushed it on phones (live in 2.17); it now sits under it.
+- **Your games tabs:** the card has Report and History tabs instead of two folded sections. The report opens first once there is one (History before that), the last tab picked is kept, and the Ranked / All switch moves up beside the title. After a game the card still shows just the headline.
 
 ## Waiting on the lab
 
