@@ -13,7 +13,7 @@ Running notes for players, added as changes land. The release text is written fr
 - **Stats from:** the "Your games opens after 10 analyzed games" note sat inside the switch and crushed it on phones (live in 2.17); it now sits under it.
 - **Your games tabs:** the card has Report and History tabs instead of two folded sections. The report opens first once there is one (History before that), the last tab picked is kept, and the Ranked / All switch moves up beside the title. After a game the card still shows just the headline.
 - **About page ranks:** the rating bar chart is now a vertical timeline: each rank's badge, starting rating and the one thing that decides games there (from the rank card), with a gap marker before Alpha.
-- **Bronze rank card:** now "no free graduations". In 150 engine games at Bronze strength (~760), about 2 graduations a game could have been stopped with one block, against about 0.5 made possible by booping the opponent's pieces into place; the card opens Stop the graduation.
+- **Bronze rank card:** now "no free graduations". In 150 engine games at Bronze strength (~760), about 1.2 graduations a game were free (one block would have stopped them, and the side that allowed it got no graduation or win threat back that move or the next), against about 0.45 made possible by booping the opponent's pieces into place. The card opens Stop the graduation; the kitten-phase intro says the same.
 
 ## Waiting on the lab
 

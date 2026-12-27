@@ -1982,7 +1982,7 @@ const LESSONS=[
    intro:'Make a threat: a move that leaves a square where your next cat finishes a line. Every boop moves Gray’s pieces too.',
    after:'d4, a3, b3, a2, a1 or e1 makes a threat and gives Gray nothing. e2 and e3 make threats too, but push Gray’s d3 cat next to b4, and Gray wins first. Look both ways: what does your move do for Gray?'},
  {ch:'Kitten phase',mode:'intro',title:'The race to the first cats',
-  intro:'Before anyone has cats, kittens push kittens, and a kitten line breaks as easily as it forms. So who gets the first cats? In engine games, pushing your opponent’s kittens into a line was one of the commonest mistakes at every rank.'},
+  intro:'Before anyone has cats, kittens push kittens, and a kitten line breaks as easily as it forms. So who gets the first cats? In engine games, at every rank, leaving a kitten line unblocked gave away more than twice as many graduations as booping the other side’s kittens into one.'},
  {ch:'Kitten phase',discover:1,title:'Stop the graduation',mode:'defend',goal:'line',you:["c3"],them:["b5","a4","a2"],pool:[[7, 0], [5, 0]],
   intro:'Gray’s kittens on a4 and b5 need c6 to graduate. Stop it.',
   after:'A kitten on c6 holds for one move, but Gray still has a graduation it can force. Boop a4 or b5 out of the line instead. With kittens, breaking the line beats blocking the square: in real games a boop is the best answer about 70% of the time, and a block almost never.'},
@@ -2253,7 +2253,7 @@ const TIERS=[{id:'iron',name:'Iron',base:300,stars:3},{id:'bronze',name:'Bronze'
   {id:'plat',name:'Platinum',base:1500,stars:4},{id:'diamond',name:'Diamond',base:1800,stars:5},{id:'master',name:'Master',base:2100,stars:5},{id:'top',name:'Top Cat',base:2400,stars:0}];
 // 2.13: what decides games at each rank, from engine games analyzed move by move (lab, Dec 2026), and the lesson that practices it
 const RANK_FOCUS={iron:{head:'To climb from Iron: look both ways.',text:'Most games here end on a threat nobody looked at. Before each move: can you win, and does your move let Gray win?',lesson:'Block it'},
-  bronze:{head:'To climb from Bronze: no free graduations.',text:'Bronze games hand over about two graduations each that one block would have stopped, four times as often as a boop that pushes Gray into a line. When Gray is one placement from a line, block it.',lesson:'Stop the graduation'},
+  bronze:{head:'To climb from Bronze: no free graduations.',text:'Bronze games give away about one graduation each that a block would have stopped, with no graduation or threat back in return. That costs more than twice as often as booping Gray into a line. When Gray is one placement from a line, block it or trade.',lesson:'Stop the graduation'},
   silver:{head:'To climb from Silver: keep pieces on the bed.',text:'Losses here often start with booping your own pieces off, or Gray’s cats, which go straight back to Gray.',lesson:'Off the bed goes home'},
   gold:{head:'To climb from Gold: find the win in 2.',text:'Gold games still pass up about one win in 2 each. Two threats that share a cat, patched or with Gray disarmed, win most of them.',lesson:'No cat to push with'},
   plat:{head:'To climb from Platinum: count cats.',text:'The side with no cat in hand at the decisive moment loses most games here. Spend Gray’s cats; keep one of yours.',lesson:'Keep a cat in reserve'},
