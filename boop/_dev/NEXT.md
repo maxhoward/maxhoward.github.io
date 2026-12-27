@@ -12,6 +12,7 @@ Running notes for players, added as changes land. The release text is written fr
 - **No more "Wedge, other":** the rare cards for Open pair, V and Wedge are now "· Rare" and explain their two causes. Review labels name the one that happened: "Wedge · Out of reach" (no single move touches both threats) or "Wedge · Snap back" (Gray's boop moves the cats into a new line).
 - **Stats from:** the "Your games opens after 10 analyzed games" note sat inside the switch and crushed it on phones (live in 2.17); it now sits under it.
 - **Your games tabs:** the card has Report and History tabs instead of two folded sections. The report opens first once there is one (History before that), the last tab picked is kept, and the Ranked / All switch moves up beside the title. After a game the card still shows just the headline.
+- **About page ranks:** the rating bar chart is now a vertical timeline: each rank's badge, starting rating and the one thing that decides games there (from the rank card), with a gap marker before Alpha.
 
 ## Waiting on the lab
 
