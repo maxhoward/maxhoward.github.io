@@ -7,6 +7,8 @@ Running notes for players, added as changes land. The release text is written fr
 - **Appearance setting:** System (follows your device), Light or Dark, in Settings.
 - **New win in 3: Disarmed pivot.** Gray has no cats, so it must block your pair with a kitten; then you turn the pair into an open pair facing a new way. A Tactics card, a lesson (Turn the pair) and a puzzle set of 37 positions from engine games. About 8% of mined wins in 3; the review and hints now name it instead of Boop the blocker or Threat elsewhere.
 - **Review numbering matches:** the move counter in the review says "Move 14", the same numbering Key moments use (your 14th move and Gray's 14th are both move 14), instead of a placement count like 29 / 56.
+- **Forced-win link:** "The win was forced from move 28" uses the same move numbers (it used to count placements) and is a link that jumps to that move, so you can step through the forced line.
+- **Key moments keep up:** while the deeper review runs, each Key moment's loss chip updates to match the move panel instead of keeping the quick pass's number.
 
 ## Waiting on the lab
 

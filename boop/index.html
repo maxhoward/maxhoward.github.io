@@ -621,7 +621,7 @@ ol.pv{margin:4px 0 8px;padding-left:22px}ol.pv li{margin:2px 0}
 .an-nav .btn.key{border-color:var(--gold)}
 .an-nav .btn:disabled{opacity:.35}
 .an-pos{flex:1.4!important}
-.an-pos.is-key{color:var(--me-edge)}.an-pos{white-space:nowrap}
+.an-pos.is-key{color:var(--me-edge)}.an-pos{white-space:nowrap}.go-ply{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 .an-pos{flex:1;text-align:center;font:600 14px var(--display)}
 .an-info p{margin:6px 0;font-size:15px}
 .an-good{color:#2E8B57;font-weight:700}
@@ -3262,7 +3262,9 @@ class Play{
       const gr=box.querySelector('.rv-graph');if(gr){gr.onclick=e=>{const r=gr.getBoundingClientRect();this.anGo(Math.round((e.clientX-r.left)/r.width*n));};
         const cur=gr.querySelector('.gcur'),x=(Math.min(A.k,n)/n*300).toFixed(1);if(cur){cur.setAttribute('x1',x);cur.setAttribute('x2',x);}}
       if(final){if(!A.pvp)A.moments=assembleMoments(plies,steps);A.keys=(A.moments.length?[...new Set(A.moments.map(m=>m.ply))]:[]).sort((a,b)=>a-b);
-        const mm=box.querySelector('.rv-moments');if(mm){mm.innerHTML=this.momentsHTML();this.bindMoments();}if(!this.anBusy)this.anGo(A.k);}};
+        const mm=box.querySelector('.rv-moments');if(mm){mm.innerHTML=this.momentsHTML();this.bindMoments();}if(!this.anBusy)this.anGo(A.k);}
+      // 2.18: key moments show the same loss as the move panel while the deeper review fills in
+      else box.querySelectorAll('.rv-moments [data-mo]').forEach(b=>{const mo=A.moments[+b.dataset.mo];if(!mo)return;mo.lossAt=this.lossAt(mo.ply);const c=b.querySelector('.mo-loss');if(c)c.innerHTML=mo.lossAt>=5?lossChip(mo.lossAt):'';});};
     const known=!this.reviewUid&&this.game&&!this.game.past&&plies.length===this.plyLog.length?BgDeep.take(this.gameId,mode):null;
     DeepRev.run(plies,mode,(i,ev)=>{if(g!==this.gen||this.an!==A)return;const st=steps[i];if(!st)return;
         ev.mode=mode;st.dev=ev;st.dsw=deepSwing(plies[i],st,ev);A.per[i]=ev;got++;prog();
@@ -3349,7 +3351,7 @@ class Play{
     if(k<N&&this.view.rulesOn){const m=A.plies[k].m;if(m)this.view.moveArrows(m.cell,!!m.cat);}
     const box=this.reviewBox,orange=A.pvp?'Orange':'You';
     // 2.18: number moves the way key moments do: your 14th move and Gray's 14th are both move 14 (the row below says whose)
-    {const pos=this.root.querySelector('.an-pos');if(k<N){const w=A.plies[k].who;let n=0;for(let i=0;i<=k;i++)if(A.plies[i].who===w)n++;
+    {const pos=this.root.querySelector('.an-pos');if(k<N){const w=A.plies[k].who,n=plyMoveNum(A,k);
       pos.textContent=`Move ${n}`;pos.title=`${w===0?orange:'Gray'}’s move ${n} (placement ${k+1} of ${N})`;}else{pos.textContent='End';pos.title='';}}
     const pk=this.root.querySelector('[data-an=pkey]'),nk=this.root.querySelector('[data-an=nkey]');
     if(pk){pk.disabled=!A.keys.some(i=>i<k);nk.disabled=!A.keys.some(i=>i>k);const isKey=A.keys.includes(k);this.root.querySelector('.an-pos').classList.toggle('is-key',isKey);}
@@ -3359,7 +3361,7 @@ class Play{
       let tac='';try{tac=w>=0?endTacticText(A,orange):'';}catch(e){if(e===TIMEOUT)DEADLINE=Infinity;}
       // 2.17: the result leads the final page
       const mine=w===0?(orange==='You'?'win':'o'):w===1?(A.pvp?'o':'loss'):'draw',word=w===0?(orange==='You'?'You won':'Orange won'):w===1?'Gray won':'Draw';
-      info.innerHTML=`<p class="an-result ${mine}"><span class="an-res-pill">${word}</span><span class="an-res-n">in ${Math.ceil(N/2)} moves</span></p>${tac}`;this.say('');return;}
+      info.innerHTML=`<p class="an-result ${mine}"><span class="an-res-pill">${word}</span><span class="an-res-n">in ${Math.ceil(N/2)} moves</span></p>${tac}`;info.querySelectorAll('[data-goply]').forEach(b=>b.onclick=()=>this.anGo(+b.dataset.goply));this.say('');return;}
     const p=A.plies[k],ev=A.per[k],mover=p.s.turn===0?orange:'Gray',me=p.s.turn;
     const toO=v=>me===0?vToP(v):1-vToP(v);
     const bv=ev.barV!=null?ev.barV:ev.bestV,lossV=ev.bestV-ev.playedV;
@@ -4781,12 +4783,15 @@ function endTactic(A){const N=A.plies.length,L=N-1,last=A.plies[L];if(!last||!la
   const type=finishType(last.s,last.m);if(!type)return null;
   const pre=A.per[L-1],stoppable=!forced.length&&!!pre&&pre.bestV>-WIN/2;
   return {kind:forced.length?'forced':'one',w,label:FINISH_NAMES[type],type,from:forced.length?forced[forced.length-1]:L,stoppable,cell:last.m.cell};}
+// 2.18: "move N" counts the winner's own moves (as Key moments do) and jumps to that position
+function plyMoveNum(A,k){const w=A.plies[k].who;let n=0;for(let i=0;i<=k;i++)if(A.plies[i].who===w)n++;return n;}
+function goMove(A,k){return A.plies[k]?`<button type="button" class="term-link go-ply" data-goply="${k}">move ${plyMoveNum(A,k)}</button>`:`move ${k+1}`;}
 function endTacticText(A,orange){const t=endTactic(A);if(!t)return '';const you=orange==='You';
   const lk=(id,txt)=>id?`<b class="term-link" data-famchip="${id}" role="button" tabindex="0">${txt}</b>`:`<b>${txt}</b>`;
-  if(t.kind==='forced'&&!t.type)return `<p class="an-end">Winning tactic: ${lk(t.fam,t.label)}. The win was forced from move ${t.from+1}.</p>`;
+  if(t.kind==='forced'&&!t.type)return `<p class="an-end">Winning tactic: ${lk(t.fam,t.label)}. The win was forced from ${goMove(A,t.from)}.</p>`;
   const stop=t.stoppable?(t.w===0?' It was one threat, so Gray could have stopped it.':you?' It was one threat, so you could have stopped it.':' It was one threat, so Orange could have stopped it.'):'';
   const fid=t.type==='bed'?'full-bed':'fin-'+t.type;
-  if(t.kind==='forced')return `<p class="an-end">Winning move: ${lk(fid,t.label)} on ${nm(t.cell)}. The win was forced from move ${t.from+1}.</p>`;
+  if(t.kind==='forced')return `<p class="an-end">Winning move: ${lk(fid,t.label)} on ${nm(t.cell)}. The win was forced from ${goMove(A,t.from)}.</p>`;
   return `<p class="an-end">Winning move: ${lk(fid,t.label)} on ${nm(t.cell)}.${stop}</p>`;}
 function momentShort(mo){const fam=famLabel(mo.fams,mo.reasons);const D=(mo.da||[]).map(k=>DEF_BOTH.find(F=>F.id==='both-'+k)).filter(Boolean);
   return `Move ${mo.num}${fam?` · ${fam}`:''}${D.length?` · defense: ${D[0].name}`:''}`;}
