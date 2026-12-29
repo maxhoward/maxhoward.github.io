@@ -615,7 +615,7 @@ ol.pv{margin:4px 0 8px;padding-left:22px}ol.pv li{margin:2px 0}
 .cmp-lbl small{flex-basis:100%;font-size:11.5px;color:var(--muted)}
 .cmp-bar{height:10px;border-radius:999px;background:var(--rule);overflow:hidden}
 .cmp-bar i{display:block;height:100%;border-radius:999px}
-.cmp-row.best .cmp-bar i{background:var(--gold)}.cmp-row.played .cmp-bar i{background:var(--danger)}.cmp-row.played.best .cmp-bar i{background:#2E8B57}
+.cmp-row.best .cmp-bar i{background:var(--gold)}.cmp-row.alt .cmp-bar i{background:var(--muted);opacity:.5}.cmp-row.played .cmp-bar i{background:var(--danger)}.cmp-row.played.best .cmp-bar i{background:#2E8B57}
 .cmp-pc{text-align:right;font:700 15px var(--display)}
 .an-nav{display:flex;align-items:center;gap:6px;margin:6px 0}
 .an-nav{gap:4px}
@@ -3384,14 +3384,19 @@ class Play{
     const row=(m,pc,cls,lab)=>`<div class="cmp-row ${cls}"><span class="cmp-lbl">${pic(m)}<span><b>${nm(m.cell)}</b> <em>${lab}</em>${note(m)}</span></span><span class="cmp-bar"><i style="width:${pc}%"></i></span><b class="cmp-pc">${pc}%</b></div>`;
     const mb=Math.round(100*vToP(bv)),mp=Math.round(100*vToP(moverAfter));
     const whose=me===0?(A.pvp?'Orange’s':'Your'):'Gray’s';
-    let html=`<div class="cmp"><div class="cmp-h"><span class="cmp-who">${icon('turn')}<b>${mover}</b></span>${same||lossPts<=1?`<span class="cmp-delta good">${icon('ok')}${same?'Top move':'≈ Top'}</span>`:`<span class="cmp-delta bad lc-${lossGrade(lossPts)}">−${lossPts}</span>`}</div>`+
-      (same?row(p.m,mp,'played best','played · best'):row(ev.best,mb,'best','best')+row(p.m,mp,'played','played'))+`</div>`;
-    if(!(same||lossPts<=1)){
+    // 2.19: when the move played wins by force too, it isn't worse than the engine's, only slower (and a lost position is lost either way)
+    const W2=WIN/2,bothWin=!same&&ev.bestV>=W2&&ev.playedV>=W2,bothLose=!same&&ev.bestV<=-W2&&ev.playedV<=-W2;
+    const delta=bothWin?`<span class="cmp-delta good">${icon('ok')}Wins by force</span>`:bothLose?`<span class="cmp-delta">Lost either way</span>`:same||lossPts<=1?`<span class="cmp-delta good">${icon('ok')}${same?'Top move':'≈ Top'}</span>`:`<span class="cmp-delta bad lc-${lossGrade(lossPts)}">−${lossPts}</span>`;
+    let html=`<div class="cmp"><div class="cmp-h"><span class="cmp-who">${icon('turn')}<b>${mover}</b></span>${delta}</div>`+
+      (same?row(p.m,mp,'played best','played · best'):bothWin?row(p.m,mp,'played best','played · wins')+row(ev.best,mb,'best alt','wins sooner'):bothLose?row(p.m,mp,'played','played'):row(ev.best,mb,'best','best')+row(p.m,mp,'played','played'))+`</div>`;
+    if(bothWin)html+=`<p class="an-concept">Both moves win by force; ${nm(ev.best.cell)} just gets there sooner.</p>`;
+    else if(bothLose)html+=`<p class="an-concept">Every move here loses to a forced win for ${me===0?'Gray':orange}.</p>`;
+    if(!(same||lossPts<=1||bothWin||bothLose)){
       // plain-English concepts for your own moves (and for both players in pass-and-play)
       const keyMo=A.moments.find(x=>x.ply===k&&x.kind!=='swing');
       if((me===0||A.pvp)&&!keyMo){const ck=A.concepts[k]||(A.concepts[k]=conceptFor(p,ev,me===0?'Gray':'Orange')||{});
         if(ck.text&&lossPts>=3&&ck.sub!=='swing')html+=`<p class="an-concept"><span class="tag swg">${ck.tag}</span>${A.pvp?`To ${mover}: `:''}${ck.text}</p>`;}}
-    const mo=A.moments.find(x=>x.ply===k&&x.kind!=='swing');
+    const mo=bothWin&&A.moments.some(x=>x.ply===k&&x.kind.startsWith('missed-force'))?null:A.moments.find(x=>x.ply===k&&x.kind!=='swing');
     if(mo){const fam=famLabel(mo.fams,mo.reasons),att=mo.kind.startsWith('missed');
       const what=mo.kind==='missed-win'?'Missed win':mo.kind==='missed-force3'?(mo.w3?`Win in 3: ${famById(mo.w3.bridge).name}${mo.w3.pattern&&famById(mo.w3.pattern)?` → ${famById(mo.w3.pattern).name}`:''}`:'Missed win in 3'):mo.kind==='missed-force'?(fam||'Missed win in 2'):mo.kind==='handed'?'Gray wins next':(fam||'Gray’s forced win');
       const where=mo.kind.startsWith('missed')?`${icon('ok')} ${mo.squares.slice(0,4).map(nm).join(', ')}`:`${mo.threat!=null?`Gray: ${nm(mo.threat)} · `:''}${icon('def')} ${mo.squares.slice(0,4).map(nm).join(', ')}`;
@@ -4709,7 +4714,7 @@ function analyzeStep(p){const s=p.s,m=p.m;const ev=evalPly(s,m);const res={ev,mo
   if(m.win)return res;
   let forced=null;DEADLINE=Date.now()+1500;try{forced=allForcedG(s,2,'win');}catch(e){if(e!==TIMEOUT)throw e;forced=null;}DEADLINE=Infinity;
   if(forced&&forced.length&&forced.some(x=>mkey(x)===mkey(m))){res.found={shapes:shapesFormed(s,m.s,false).map(S=>S.name),fams:famsOf(s,m),reasons:reasonsOf(s,m),setup:setupOf(s,m)};return res;}
-  if(forced&&forced.length&&!forced.some(x=>mkey(x)===mkey(m))&&stillWinning(m.s,2500,3)){res.slow=2;return res;}
+  if(forced&&forced.length&&!forced.some(x=>mkey(x)===mkey(m))&&stillWinning(m.s,2500,3)){res.slow=2;if(ev&&ev.playedV<WIN/2)ev.playedV=ev.bestV-2;return res;}
   if(forced&&forced.length&&!forced.some(x=>mkey(x)===mkey(m))){
     const shapes=[...new Set(forced.flatMap(f=>shapesFormed(s,f.s,false).map(S=>S.name)))];
     const lead=forced.slice(0,4).map(f=>({f,fa:famsOf(s,f)})).find(x=>x.fa.length)||{f:forced[0],fa:famsOf(s,forced[0])};
@@ -4717,7 +4722,7 @@ function analyzeStep(p){const s=p.s,m=p.m;const ev=evalPly(s,m);const res={ev,mo
   if(forced&&!forced.length&&ev&&ev.best&&1/(1+Math.exp(-TEX_K*ev.bestV))>=0.6){let f3=null;DEADLINE=Date.now()+2000;
     try{f3=allForcedG(s,3,'win');}catch(e){if(e!==TIMEOUT)throw e;f3=null;}DEADLINE=Infinity;
     if(f3&&f3.length&&f3.some(x=>mkey(x)===mkey(m))){let w3=null;try{w3=win3Of(s,m);}catch(e){if(e!==TIMEOUT)throw e;}DEADLINE=Infinity;if(w3)res.f3={k:W3_KIND(w3),b:w3.bridge,ok:1};}
-    if(f3&&f3.length&&!f3.some(x=>mkey(x)===mkey(m))&&stillWinning(m.s,3000,3)){res.slow=3;return res;}
+    if(f3&&f3.length&&!f3.some(x=>mkey(x)===mkey(m))&&stillWinning(m.s,3000,3)){res.slow=3;if(ev&&ev.playedV<WIN/2)ev.playedV=ev.bestV-2;return res;}
     if(f3&&f3.length&&!f3.some(x=>mkey(x)===mkey(m))){let w3=null;try{w3=win3Of(s,f3[0]);}catch(e){if(e!==TIMEOUT)throw e;}DEADLINE=Infinity;
       if(w3)res.f3={k:W3_KIND(w3),b:w3.bridge,ok:0};res.mo={kind:'missed-force3',s,squares:[...new Set(f3.map(f=>f.cell))],played:m.cell,shapes:[],fams:w3?[w3.bridge].concat(w3.pattern?[w3.pattern]:[]):[],w3,lineKey:mkey(f3[0])};return res;}}
   const gw=genMoves(m.s).some(x=>x.win);let allowed=gw?'handed':null;
