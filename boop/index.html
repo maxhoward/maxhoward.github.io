@@ -4684,6 +4684,17 @@ function forcedSwing(p,ev){if(!ev||!ev.best||mkey(ev.best)===mkey(p.m)||p.m.win)
   if(ev.playedV<=-WIN/2&&ev.bestV>-WIN/2)return {kind:'swing',sub:'forced',tag:'Forced loss',s:p.s,squares:[ev.best.cell],played:p.m.cell,danger:[],loss,text:`After ${nm(p.m.cell)}, Gray can force a win, too far ahead to spot at a glance. ${cap(B)} ${ev.bestV>=WIN/2?'was a forced win for you':'kept the game going'}.`};
   if(ev.bestV>=WIN/2&&ev.playedV<WIN/2)return {kind:'swing',sub:'forced',tag:'Missed win',s:p.s,squares:[ev.best.cell],played:p.m.cell,danger:[],loss,text:`${cap(B)} was a forced win, a longer one than the usual win in 2 or 3.`};
   return null;}
+// 2.19: a miss only counts if it cost something. stillWinning: after your move, every reply still leaves you a forced win in 2
+// (n=3 for a missed win in 3: a win one move slower still counts as kept); lostAnyway: every defense the solver found still loses to a win in 3, or the quick eval
+// already has the position all but lost (so a "missed defense" in a lost game isn't counted). A timeout keeps the old answer.
+// In the review's worker the WebAssembly engine is there too: its search sees forced wins several moves further than the solver
+const deepMate=(s,ms)=>{const W=typeof self!=='undefined'&&self.BOOP_W;if(!W||!W.chooseDeep)return 0;try{const r=W.chooseDeep(s,{d:12,nodes:1e15,time:ms,ext:0},[]);
+  return r.raw>=WIN/2?1:r.raw<=-WIN/2?-1:0;}catch(e){return 0;}};   // 1: side to move wins by force, -1: loses by force
+function stillWinning(after,ms,n=2){if(after.winner<0&&deepMate(after,Math.round(ms*0.4))===-1)return true;DEADLINE=Date.now()+ms;try{if(after.winner>=0)return after.winner!==after.turn;
+    for(const r of genMoves(after)){if(r.win)return false;if(r.s.winner>=0){if(r.s.winner===after.turn)return false;continue;}if(!forcedG(r.s,n,'win'))return false;}return true;}
+  catch(e){if(e!==TIMEOUT)throw e;return false;}finally{DEADLINE=Infinity;}}
+function lostAnyway(D,ev,ms,s){if(ev&&1/(1+Math.exp(-TEX_K*ev.bestV))<=0.05)return true;if(s&&deepMate(s,Math.round(ms*0.4))===-1)return true;DEADLINE=Date.now()+ms;
+  try{return D.every(d=>!d.win&&d.s.winner<0&&!!forcedG(d.s,3,'win'));}catch(e){if(e!==TIMEOUT)throw e;return false;}finally{DEADLINE=Infinity;}}
 function analyzeStep(p){const s=p.s,m=p.m;const ev=evalPly(s,m);const res={ev,mo:null,sw:null};
   // 2.16: the skill chart's data, for both sides: threat made, win available and kept, defense owed and made, win handed over
   let dk=null;{DEADLINE=Date.now()+(p.who===0?1500:600);try{dk=defInfo(s,m);}catch(e){if(e!==TIMEOUT)throw e;dk=null;}DEADLINE=Infinity;}
@@ -4698,6 +4709,7 @@ function analyzeStep(p){const s=p.s,m=p.m;const ev=evalPly(s,m);const res={ev,mo
   if(m.win)return res;
   let forced=null;DEADLINE=Date.now()+1500;try{forced=allForcedG(s,2,'win');}catch(e){if(e!==TIMEOUT)throw e;forced=null;}DEADLINE=Infinity;
   if(forced&&forced.length&&forced.some(x=>mkey(x)===mkey(m))){res.found={shapes:shapesFormed(s,m.s,false).map(S=>S.name),fams:famsOf(s,m),reasons:reasonsOf(s,m),setup:setupOf(s,m)};return res;}
+  if(forced&&forced.length&&!forced.some(x=>mkey(x)===mkey(m))&&stillWinning(m.s,2500,3)){res.slow=2;return res;}
   if(forced&&forced.length&&!forced.some(x=>mkey(x)===mkey(m))){
     const shapes=[...new Set(forced.flatMap(f=>shapesFormed(s,f.s,false).map(S=>S.name)))];
     const lead=forced.slice(0,4).map(f=>({f,fa:famsOf(s,f)})).find(x=>x.fa.length)||{f:forced[0],fa:famsOf(s,forced[0])};
@@ -4705,13 +4717,15 @@ function analyzeStep(p){const s=p.s,m=p.m;const ev=evalPly(s,m);const res={ev,mo
   if(forced&&!forced.length&&ev&&ev.best&&1/(1+Math.exp(-TEX_K*ev.bestV))>=0.6){let f3=null;DEADLINE=Date.now()+2000;
     try{f3=allForcedG(s,3,'win');}catch(e){if(e!==TIMEOUT)throw e;f3=null;}DEADLINE=Infinity;
     if(f3&&f3.length&&f3.some(x=>mkey(x)===mkey(m))){let w3=null;try{w3=win3Of(s,m);}catch(e){if(e!==TIMEOUT)throw e;}DEADLINE=Infinity;if(w3)res.f3={k:W3_KIND(w3),b:w3.bridge,ok:1};}
+    if(f3&&f3.length&&!f3.some(x=>mkey(x)===mkey(m))&&stillWinning(m.s,3000,3)){res.slow=3;return res;}
     if(f3&&f3.length&&!f3.some(x=>mkey(x)===mkey(m))){let w3=null;try{w3=win3Of(s,f3[0]);}catch(e){if(e!==TIMEOUT)throw e;}DEADLINE=Infinity;
       if(w3)res.f3={k:W3_KIND(w3),b:w3.bridge,ok:0};res.mo={kind:'missed-force3',s,squares:[...new Set(f3.map(f=>f.cell))],played:m.cell,shapes:[],fams:w3?[w3.bridge].concat(w3.pattern?[w3.pattern]:[]):[],w3,lineKey:mkey(f3[0])};return res;}}
   const gw=genMoves(m.s).some(x=>x.win);let allowed=gw?'handed':null;
   if(!allowed){DEADLINE=Date.now()+1500;try{if(sideForces(m.s,'win'))allowed='allowed';}catch(e){if(e!==TIMEOUT)throw e;}DEADLINE=Infinity;}
   if(allowed){let D=null;DEADLINE=Date.now()+3000;
     try{D=ms.filter(x=>x.win||(!genMoves(x.s).some(y=>y.win)&&!sideForces(x.s,'win')));}catch(e){if(e!==TIMEOUT)throw e;D=null;}DEADLINE=Infinity;
-    if(D&&D.length){let gshape=[];const f=forcingMove(m.s,'win');if(f){const a=mirror(m.s),b=mirror(f.s);gshape=shapesFormed(a,b,false).map(S=>S.name);}
+    if(D&&D.length&&lostAnyway(D,ev,2500,s))res.lost=1;
+    else if(D&&D.length){let gshape=[];const f=forcingMove(m.s,'win');if(f){const a=mirror(m.s),b=mirror(f.s);gshape=shapesFormed(a,b,false).map(S=>S.name);}
       res.mo={kind:allowed,s,squares:[...new Set(D.map(x=>x.cell))],played:m.cell,shapes:gshape,threat:f?f.cell:null,fams:f?famsForGray(m.s,f):[],lineKey:f?mkey(f):null,
         da:dk&&dk.k==null?dk.a.filter(k=>k!=='other'):null};return res;}}   // 2.17: the named defenses that would have held (Tactics' Defense cards)
   // a threat stopped: had Gray been to move, it could have forced a win, and after your move it can't

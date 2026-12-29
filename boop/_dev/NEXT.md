@@ -1,6 +1,8 @@
 # Next release: 2.19
 
-Nothing yet. 2.18 shipped on 2026-12-27; see boop/CHANGELOG.md.
+2.18 shipped on 2026-12-27; see boop/CHANGELOG.md.
+
+- **Misses count only when they cost something:** a missed win in 2 or 3 no longer counts when your move still won by force (just more slowly), and a missed defense no longer counts when the game was already lost. The review's worker asks the WebAssembly search (about a second) and falls back to the solver. On Max's 60-game backup this drops 56 flagged misses to 29, and none of the moves the deep history review found really costly were dropped. Games reviewed before 2.19 keep their old counts until they age out of the last 60. The engine benchmarks on the card (e.g. Platinum 2.3 missed wins in 2) were counted the old way and wait for the lab job's re-count.
 
 ## Waiting on the lab
 
