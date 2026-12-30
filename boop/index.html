@@ -2593,6 +2593,21 @@ function skillChart(R,ph){const rt=skillRatings(R,ph),have=SKILLS.filter(k=>rt[k
   const say=rt[b.id]-rt[w.id]<80?'Your skills are about even.':`Strongest: ${b.name}. Most to gain: ${w.name}.`;
   return `<div class="yg-card"><h4>Skills</h4><svg viewBox="-40 -6 ${W+80} ${W+12}" class="sk-chart" role="img" aria-label="Skill chart: ${SKILLS.map(k=>k.name+' '+(rt[k.id]!=null?rankName(Object.assign({placed:true},rankAt(rt[k.id]))):'not enough games')).join(', ')}">${rings}${you}${shape}${lab}</svg>
     <p class="sk-tip" hidden></p><p class="yg-note">${say} Tap a skill to see what it measures. Each skill is rated like Strength by phase: you against Gray in the same games. The dashed outline is your rank.</p>${w.act&&rt[b.id]-rt[w.id]>=80?`<button class="btn small ghost" data-yg="${w.act[1]}">Practice: ${w.act[0]}</button>`:''}</div>`;}
+// 2.19: board presence and board control. A piece on the bed counts by where it sits: edge 1, the next ring in 1.7, the center four 2.1,
+// fitted on 7,640 engine games (win ~ cat lead + pieces per ring, all at once; logistic weights 0.32 / 0.53 / 0.67).
+// Presence: each side's weighted pieces, averaged over every position of the game. Control: your weighted pieces minus Gray's, position by position.
+const RING_W=[1,1.7,2.1];
+function boardWeight(b,sg){let v=0;for(let i=0;i<36;i++)if(b[i]*sg>0)v+=RING_W[Math.min((i/6)|0,i%6,5-((i/6)|0),5-i%6)];return v;}
+function ygBoard(R){const A=R.filter(x=>x.mv);if(A.length<5)return '';let n=0,me=0,gr=0,ahead=0,even=0;const ph=[[0,0],[0,0],[0,0]];
+  for(const x of A){const d=decodeGame(x.mv);if(!d||d.error||!d.plies)continue;
+    for(const p of d.plies){const b=p.m.s.b,a=boardWeight(b,1),g=boardWeight(b,-1),k=gamePhase(p.m.s);n++;me+=a;gr+=g;if(a-g>0.5)ahead++;else if(a-g>=-0.5)even++;ph[k][0]+=a-g;ph[k][1]++;}}
+  if(!n)return '';const f=v=>v.toFixed(1),sgn=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1),pc=v=>Math.round(100*v/n);
+  const row=(l,a,b,tip)=>`<div class="hd-row"><span>${l}<small>${tip}</small></span><b>${a}</b><b>${b}</b></div>`;
+  return `<div class="yg-card"><h4>Board</h4><div class="hd-row hd-head"><span></span><b>You</b><b>Gray</b></div>
+    ${row('Board presence',f(me/n),f(gr/n),'Pieces you keep on the bed, central ones counting up to twice an edge piece, on average')}
+    ${row('Board control',pc(ahead)+'%',pc(n-ahead-even)+'%','Positions where your pieces on the bed outweigh the other side’s')}
+    ${['Opening','Middlegame','Endgame'].map((l,k)=>ph[k][1]>=20?`<p class="yg-line"><span>${l}: average lead on the bed</span><b>${sgn(ph[k][0]/ph[k][1])}</b></p>`:'').join('')}
+    <p class="yg-note">In engine games each point of lead on the bed is worth about 8% win chance. From your last ${A.length} games.</p></div>`;}
 // 2.19: hand management, you against Gray in the same games (games reviewed from 2.19 on)
 function ygHand(R){const A=R.filter(x=>x.ax&&x.ax.hd);if(A.length<5)return '';const S=(sd,k)=>A.reduce((a,x)=>a+x.ax.hd[sd][k],0);
   const per10=(sd,k)=>(10*S(sd,k)/A.length).toFixed(1),pc=(sd)=>Math.round(100*S(sd,'ko')/Math.max(1,S(sd,'n')));
@@ -2649,6 +2664,7 @@ function ygReport(G){const A=G.filter(x=>x.grayElo&&x.me&&x.me.length&&Array.isA
     ${skillChart(R,ph)}
     <div class="yg-card"><h4>Strength by phase</h4>${ph.map((x,i)=>x?`<p class="yg-line"><span>${names[i]}</span><b>${x.name}</b></p>`:'').join('')}
       </div>
+    ${ygBoard(R)}
     ${ygHand(R)}
     ${causes.length?`<div class="yg-card"><h4>Where your games turn</h4>${causes.map(([c,v])=>bar(c,v,top)).join('')}${pr}</div>`:''}
     ${shapes.length||held+lost?`<div class="yg-card"><h4>Patterns</h4>${shapes.length?`<div class="yg-chips">${shapes.map(x=>`<span class="yg-chip ${x.f/x.t>=0.6?'good':'miss'}">${x.s} <small>${x.f} of ${x.t}</small></span>`).join('')}</div>`:''}
