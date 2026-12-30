@@ -2604,7 +2604,7 @@ function ygBoard(R){const A=R.filter(x=>x.mv);if(A.length<5)return '';let n=0,me
   if(!n)return '';const f=v=>v.toFixed(1),sgn=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1),pc=v=>Math.round(100*v/n);
   const row=(l,a,b,tip)=>`<div class="hd-row"><span>${l}<small>${tip}</small></span><b>${a}</b><b>${b}</b></div>`;
   return `<div class="yg-card"><h4>Board</h4><div class="hd-row hd-head"><span></span><b>You</b><b>Gray</b></div>
-    ${row('Board presence',f(me/n),f(gr/n),'Pieces you keep on the bed, central ones counting up to twice an edge piece, on average')}
+    ${row('Board presence',f(me/n),f(gr/n),'Your pieces on the bed, averaged over the game. An edge piece counts 1, one a ring in 1.7, one in the center four 2.1')}
     ${row('Board control',pc(ahead)+'%',pc(n-ahead-even)+'%','Positions where your pieces on the bed outweigh the other side’s')}
     ${['Opening','Middlegame','Endgame'].map((l,k)=>ph[k][1]>=20?`<p class="yg-line"><span>${l}: average lead on the bed</span><b>${sgn(ph[k][0]/ph[k][1])}</b></p>`:'').join('')}
     <p class="yg-note">In engine games each point of lead on the bed is worth about 8% win chance. From your last ${A.length} games.</p></div>`;}
