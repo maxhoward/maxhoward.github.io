@@ -2553,10 +2553,10 @@ function ygClimb(R){if(!CLIMB_BASE)return '';let rk=null;try{rk=loadRank();}catc
       <span class="cl-you">you <b>${r.fmt(r.you)}</b></span><span class="cl-base">${cur.name} ${r.fmt(r.b)}${top||r.only?'':` · ${nm2} ${r.fmt(r.nx)}`}</span>${behind?r.act:''}</div>`;}).join('')}
     <p class="yg-note">Rank numbers come from engine games played at each rank’s level and checked with this review. Lower is better.${slip==null?' The cats line appears after 5 analyzed losses.':''}</p></div>`;}
 // 2.16: skill chart. Six skills, each a rating on the same yardstick as Strength by phase: you against Gray in the same games.
-// Order puts skills that move together side by side, so shapes stay smooth: Opening, Pressure, Attack, Endgame, Hand management, Defense
+// Order puts skills that move together side by side, so shapes stay smooth: Opening, Pressure, Attack, Endgame, Cats (the cat lead; id 'hand' kept for saved data), Defense
 const SKILLS=[{id:'open',name:'Opening',tip:'Kitten-phase play'},{id:'press',name:'Pressure',tip:'Moves that make a threat',act:['Setups','pz-set-pair']},
   {id:'att',name:'Attack',tip:'Wins you see and keep',act:['Win in 2','pz-win2']},{id:'end',name:'Endgame',tip:'Play once cats are out'},
-  {id:'hand',name:'Hand',tip:'Cats you own against Gray’s',act:['Lines don’t wait','lesson:Lines don’t wait']},{id:'def',name:'Defense',tip:'Threats you stop, wins you don’t hand over',act:['Defend','pz-save']}];
+  {id:'hand',name:'Cats',tip:'Your cats against Gray’s, on the bed and in hand, at your 10th, 15th and 20th moves',act:['Lines don’t wait','lesson:Lines don’t wait']},{id:'def',name:'Defense',tip:'Threats you stop, wins you don’t hand over',act:['Defend','pz-save']}];
 function skillRatings(R,ph){const A=R.filter(x=>x.ax&&x.grayElo);const out={open:ph[0]&&ph[0].r,end:ph[2]&&ph[2].r};if(A.length<4)return out;
   const el=A.reduce((a,x)=>a+x.grayElo,0)/A.length,S=k=>A.reduce((a,x)=>a+(x.ax[k.split('.')[0]][k.split('.')[1]]||0),0),lg=(a,b)=>{const p=(a+0.5)/(b+1);return Math.log(p/(1-p));},
     cl=v=>Math.round(Math.max(el-700,Math.min(el+700,v)));
