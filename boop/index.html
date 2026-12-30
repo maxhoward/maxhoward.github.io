@@ -306,7 +306,8 @@ details.rules li{margin:4px 0}
 .yg-report summary{cursor:pointer;color:var(--muted);font:600 14px var(--display);margin-bottom:6px}
 .sk-chart{width:100%;max-width:420px;display:block;margin:4px auto 0}.sk-ring{fill:none;stroke:color-mix(in srgb,var(--ink) 14%,transparent);stroke-width:1}.sk-axis{stroke:color-mix(in srgb,var(--ink) 14%,transparent);stroke-width:1}
 .sk-you{fill:none;stroke:var(--gold);stroke-width:1.5;stroke-dasharray:4 4}.sk-shape{fill:color-mix(in srgb,#F28C28 28%,transparent);stroke:#F28C28;stroke-width:2;stroke-linejoin:round}.sk-dot{fill:#F28C28}.sk-dot.none{fill:var(--card,#18213A);stroke:#F28C28;stroke-width:1.5}
-.sk-l{font:600 13px Fredoka,system-ui,sans-serif;fill:var(--ink)}.sk-v{font-size:11.5px;fill:var(--muted)}.sk-v.none{font-style:italic}
+.sk-l{font:600 13px Fredoka,system-ui,sans-serif;fill:var(--ink)}.sk-i{font-size:10px;fill:var(--muted)}.sk-lab{cursor:pointer}.sk-hit{fill:transparent}.sk-lab.on .sk-l{fill:var(--me-edge)}.sk-lab:focus{outline:none}.sk-lab:focus-visible .sk-hit{stroke:var(--me);stroke-width:2;rx:8}
+.sk-tip{margin:2px 0 8px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--me) 10%,var(--panel));font-size:14px}.sk-tip b{font-family:var(--display)}.sk-v{font-size:11.5px;fill:var(--muted)}.sk-v.none{font-style:italic}
 .yg-card{border-top:1px dashed var(--rule);padding:10px 0;display:flex;flex-direction:column;gap:6px}.yg-card h4{margin:0;font:700 16px var(--display)}
 .yg-line{margin:0;display:flex;justify-content:space-between;gap:10px;font-size:15px}.yg-note{margin:0;color:var(--muted);font-size:13px}
 .yg-bar{position:relative;display:flex;justify-content:space-between;font-size:14px;padding:3px 0 9px}.yg-bar i{position:absolute;left:0;bottom:2px;height:5px;border-radius:9px;background:var(--me);opacity:.75}
@@ -2554,9 +2555,10 @@ function ygClimb(R){if(!CLIMB_BASE)return '';let rk=null;try{rk=loadRank();}catc
     <p class="yg-note">Rank numbers come from engine games played at each rank’s level and checked with this review. Lower is better.${slip==null?' The cats line appears after 5 analyzed losses.':''}</p></div>`;}
 // 2.16: skill chart. Six skills, each a rating on the same yardstick as Strength by phase: you against Gray in the same games.
 // Order puts skills that move together side by side, so shapes stay smooth: Opening, Pressure, Attack, Endgame, Cats (the cat lead; id 'hand' kept for saved data), Defense
-const SKILLS=[{id:'open',name:'Opening',tip:'Kitten-phase play'},{id:'press',name:'Pressure',tip:'Moves that make a threat',act:['Setups','pz-set-pair']},
-  {id:'att',name:'Attack',tip:'Wins you see and keep',act:['Win in 2','pz-win2']},{id:'end',name:'Endgame',tip:'Play once cats are out'},
-  {id:'hand',name:'Cats',tip:'Your cats against Gray’s, on the bed and in hand, at your 10th, 15th and 20th moves',act:['Lines don’t wait','lesson:Lines don’t wait']},{id:'def',name:'Defense',tip:'Threats you stop, wins you don’t hand over',act:['Defend','pz-save']}];
+// 2.19: each tip says what is measured; all are you against Gray in the same games, rated on the rank scale
+const SKILLS=[{id:'open',name:'Opening',tip:'Kitten-phase play: the win chance your moves give away before anyone has a cat'},{id:'press',name:'Pressure',tip:'How often your moves make a threat Gray has to answer',act:['Setups','pz-set-pair']},
+  {id:'att',name:'Attack',tip:'Forced wins you find and finish, out of the ones you had',act:['Win in 2','pz-win2']},{id:'end',name:'Endgame',tip:'The win chance your moves give away once ten or more cats are out'},
+  {id:'hand',name:'Cats',tip:'Your cats against Gray’s, on the bed and in hand, at your 10th, 15th and 20th moves',act:['Lines don’t wait','lesson:Lines don’t wait']},{id:'def',name:'Defense',tip:'Gray’s threats you stop, and graduations and wins you don’t hand over',act:['Defend','pz-save']}];
 function skillRatings(R,ph){const A=R.filter(x=>x.ax&&x.grayElo);const out={open:ph[0]&&ph[0].r,end:ph[2]&&ph[2].r};if(A.length<4)return out;
   const el=A.reduce((a,x)=>a+x.grayElo,0)/A.length,S=k=>A.reduce((a,x)=>a+(x.ax[k.split('.')[0]][k.split('.')[1]]||0),0),lg=(a,b)=>{const p=(a+0.5)/(b+1);return Math.log(p/(1-p));},
     cl=v=>Math.round(Math.max(el-700,Math.min(el+700,v)));
@@ -2573,14 +2575,14 @@ function skillChart(R,ph){const rt=skillRatings(R,ph),have=SKILLS.filter(k=>rt[k
   const ring=e=>`<polygon points="${SKILLS.map((k,i)=>P(i,rad(e)).map(v=>v.toFixed(1)).join(',')).join(' ')}" class="sk-ring"/>`;
   const pts=SKILLS.map((k,i)=>P(i,rad(rt[k.id]!=null?rt[k.id]:me)));
   const lab=SKILLS.map((k,i)=>{const [x,y]=P(i,Rm+30),v=rt[k.id];const nm=v!=null?rankName(Object.assign({placed:true},rankAt(v))):'Not enough games';
-    return `<text x="${x.toFixed(1)}" y="${(y-6).toFixed(1)}" class="sk-l" text-anchor="middle"><title>${k.tip}</title>${k.name}</text><text x="${x.toFixed(1)}" y="${(y+9).toFixed(1)}" class="sk-v${v==null?' none':''}" text-anchor="middle">${nm}</text>`;}).join('');
+    return `<g class="sk-lab" data-sk="${k.id}" role="button" tabindex="0" aria-label="${k.name}: ${k.tip}"><title>${k.tip}</title><rect x="${(x-48).toFixed(1)}" y="${(y-22).toFixed(1)}" width="96" height="36" class="sk-hit"/><text x="${x.toFixed(1)}" y="${(y-6).toFixed(1)}" class="sk-l" text-anchor="middle">${k.name}<tspan class="sk-i" dx="3">ⓘ</tspan></text><text x="${x.toFixed(1)}" y="${(y+9).toFixed(1)}" class="sk-v${v==null?' none':''}" text-anchor="middle">${nm}</text></g>`;}).join('');
   const rings=[600,1200,1800,2400].map(ring).join('')+SKILLS.map((k,i)=>{const [x,y]=P(i,Rm);return `<line x1="${C}" y1="${C}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="sk-axis"/>`;}).join('');
   const you=`<polygon points="${SKILLS.map((k,i)=>P(i,rad(me)).map(v=>v.toFixed(1)).join(',')).join(' ')}" class="sk-you"/>`;
   const shape=`<polygon points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" class="sk-shape"/>`+pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" class="sk-dot${rt[SKILLS[i].id]==null?' none':''}"/>`).join('');
   const b=have.reduce((a,k)=>rt[k.id]>rt[a.id]?k:a),w=have.reduce((a,k)=>rt[k.id]<rt[a.id]?k:a);
   const say=rt[b.id]-rt[w.id]<80?'Your skills are about even.':`Strongest: ${b.name}. Most to gain: ${w.name}.`;
   return `<div class="yg-card"><h4>Skills</h4><svg viewBox="-40 -6 ${W+80} ${W+12}" class="sk-chart" role="img" aria-label="Skill chart: ${SKILLS.map(k=>k.name+' '+(rt[k.id]!=null?rankName(Object.assign({placed:true},rankAt(rt[k.id]))):'not enough games')).join(', ')}">${rings}${you}${shape}${lab}</svg>
-    <p class="yg-note">${say} Each skill is rated like Strength by phase: you against Gray in the same games. The dashed outline is your rank.</p>${w.act&&rt[b.id]-rt[w.id]>=80?`<button class="btn small ghost" data-yg="${w.act[1]}">Practice: ${w.act[0]}</button>`:''}</div>`;}
+    <p class="sk-tip" hidden></p><p class="yg-note">${say} Tap a skill to see what it measures. Each skill is rated like Strength by phase: you against Gray in the same games. The dashed outline is your rank.</p>${w.act&&rt[b.id]-rt[w.id]>=80?`<button class="btn small ghost" data-yg="${w.act[1]}">Practice: ${w.act[0]}</button>`:''}</div>`;}
 function ygReport(G){const A=G.filter(x=>x.grayElo&&x.me&&x.me.length&&Array.isArray(x.gray));if(A.length<YG_MIN)return null;
   const R=A.slice(-30),n=R.length,pct=(a,b)=>Math.round(100*a/Math.max(1,b));
   // strength by phase: the same yardstick as placement, your loss against Gray's in the same games
@@ -2682,7 +2684,11 @@ class Play{
     this.view.onCell=i=>this.click(i);
     this.abInit();
     this.yg=q('.yg');this.ygShown=8;try{this.ygFilter=localStorage.getItem('boop-yg-filter')||'ranked';}catch(e){this.ygFilter='ranked';}
-    this.yg.addEventListener('click',e=>{const t=e.target.closest('[data-ygt]');if(t){this.ygTab=t.dataset.ygt;try{localStorage.setItem('boop-yg-tab',this.ygTab);}catch(e2){}this.renderYourGames();return;}
+    this.yg.addEventListener('keydown',e=>{const sk=(e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('[data-sk]');if(sk){e.preventDefault();sk.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
+    this.yg.addEventListener('click',e=>{const sk=e.target.closest('[data-sk]');if(sk){const card=sk.closest('.yg-card'),tip=card&&card.querySelector('.sk-tip'),K=SKILLS.find(x=>x.id===sk.dataset.sk);
+        if(tip&&K){const on=sk.classList.contains('on');card.querySelectorAll('.sk-lab.on').forEach(g=>g.classList.remove('on'));
+          if(on)tip.hidden=true;else{sk.classList.add('on');tip.innerHTML=`<b>${K.name}:</b> ${K.tip}`;tip.hidden=false;}}return;}
+      const t=e.target.closest('[data-ygt]');if(t){this.ygTab=t.dataset.ygt;try{localStorage.setItem('boop-yg-tab',this.ygTab);}catch(e2){}this.renderYourGames();return;}
       const f=e.target.closest('[data-ygf]');if(f){this.ygFilter=f.dataset.ygf;try{localStorage.setItem('boop-yg-filter',this.ygFilter);}catch(e2){}this.ygShown=8;this.renderYourGames();return;}
       const b=e.target.closest('[data-yg],[data-open],.yg-more');if(!b)return;
       if(b.classList.contains('yg-more')){this.ygShown+=12;this.renderYourGames();return;}
