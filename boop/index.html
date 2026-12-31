@@ -2464,7 +2464,7 @@ function gameSummary(plies,steps,meta){const me=[],gray=[],events=[],found=[],he
 // ===== Your games: the report and the match history =====
 const YG_MIN=10;   // analyzed games against Gray before the report appears
 const CAUSE={'missed-win':'Missed wins','missed-force':'Missed forced wins','missed-force3':'Missed wins in 3',handed:'Missed defenses',allowed:'Missed defenses',
-  knock:'Knock-offs given away',gift:'Handing Gray a graduation',grad:'Graduation chances missed',center:'Center control',contact:'Lone pieces',forced:'Long forced lines',
+  knock:'Knock-offs given away',catback:'Cats handed back',gift:'Handing Gray a graduation',grad:'Graduation chances missed',center:'Center control',contact:'Lone pieces',forced:'Long forced lines',
   self:'Booping your own pieces',piece:'Kitten or cat choice',shape:'Shapes you could have built',oppshape:'Gray’s shapes',opppair:'Gray’s shapes',swing:'Other big swings'};
 // 2.9: a finished game's move-by-move review is kept beside it, so reopening the game is instant. Positions and moves are
 // stored as references to the game's own plies ($s = the position, $t = after the move, $m = a move from either).
@@ -4701,6 +4701,9 @@ function describeSwing(s,played,best,opp){
   if(mine.length)return {sub:'shape',tag:'Setup',text:`${capF(P(best))} would have set up a winning attack.`};
   const gs=oppShapeNext(played.s);if(gs&&!oppShapeNext(best.s))return {sub:'oppshape',tag:`${opp}’s setup`,danger:[gs.cell],text:`This let ${opp} set up a winning attack from ${nm(gs.cell)} next turn. ${capF(P(best))} would have taken that away.`};
   const offB=offBoops(s,best).filter(x=>x.v<0),offP=offBoops(s,played).filter(x=>x.v<0);
+  // 2.19: a cat booped off the bed goes straight back to its owner's hand; in the middlegame and endgame that spare cat can be worth a lot
+  {const cb=offP.find(x=>x.v===-2);if(cb&&!offB.some(x=>x.v===-2)&&gamePhase(s)>=1)
+    return {sub:'catback',tag:'Cat handed back',danger:[cb.cell],text:`Your boop sent ${opp}’s cat on ${nm(cb.cell)} back to ${opp}’s hand, free to be placed anywhere. ${capF(P(best))} left it on the bed.`};}
   if(offB.length>offP.length){const x=offB[0];return {sub:'knock',tag:'Knock-off',text:`${capF(P(best))} would have knocked ${opp}’s ${x.v===-2?'cat':'kitten'} on ${nm(x.cell)} off the bed. Pieces on the bed count for more than pieces in hand${x.v===-2?`, though a cat booped off does go back to ${opp}’s hand`:''}.`};}
   const ownOff=offBoops(s,played).filter(x=>x.v>0);
   if(ownOff.length&&!offBoops(s,best).some(x=>x.v>0))return {sub:'self',tag:'Own piece',text:`Your move booped your own ${ownOff[0].v===2?'cat':'kitten'} off the bed from ${nm(ownOff[0].cell)}. ${capF(P(best))} kept everything on.`};
